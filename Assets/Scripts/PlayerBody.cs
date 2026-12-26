@@ -61,7 +61,7 @@ public class PlayerBody : MonoBehaviour
     }
 
     // Distance between two line pieces, and the closest point on the first.
-    static float Closest(Vector3 p, Vector3 q, Vector3 a, Vector3 b, out Vector3 on)
+    internal static float Closest(Vector3 p, Vector3 q, Vector3 a, Vector3 b, out Vector3 on)
     {
         Vector3 u = q - p, v = b - a, w = p - a; float uu = u.sqrMagnitude, vv = v.sqrMagnitude, vw = Vector3.Dot(v, w), s = 0, t = 0;
         if (uu < 1e-8f) t = vv < 1e-8f ? 0 : Mathf.Clamp01(vw / vv);

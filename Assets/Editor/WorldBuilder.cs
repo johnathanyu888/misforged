@@ -20,7 +20,7 @@ public static class WorldBuilder
             if (!assetPath.StartsWith(Art)) return;
             var m = (ModelImporter)assetImporter;
             m.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription; m.importAnimation = false; m.animationType = Enemies.Append("Gauntlet").Contains(Path.GetFileNameWithoutExtension(assetPath)) ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None; m.avatarSetup = ModelImporterAvatarSetup.NoAvatar; m.optimizeGameObjects = false;
-            m.importTangents = ModelImporterTangents.CalculateMikk; m.importNormals = ModelImporterNormals.Import; m.indexFormat = ModelImporterIndexFormat.Auto; m.isReadable = Enemies.Contains(Path.GetFileNameWithoutExtension(assetPath));      // clothes are cut while playing
+            m.importTangents = ModelImporterTangents.CalculateMikk; m.importNormals = ModelImporterNormals.Import; m.indexFormat = ModelImporterIndexFormat.Auto; m.isReadable = Enemies.Append("Props").Contains(Path.GetFileNameWithoutExtension(assetPath));      // clothes are cut while playing
             m.importLights = m.importCameras = false; m.generateSecondaryUV = false;
         }
         void OnPreprocessTexture()
