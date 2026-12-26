@@ -40,6 +40,7 @@ If you die, your sword breaks but you get its materials back. Then you retry the
 
 ### Gathering
 - **Starting area:** bronze ore and pine lie around on the ground. Reach toward a piece and close your fist, and it jumps to your hand. Carry it to the forge, one piece in each hand.
+- **Pickaxe:** a pickaxe stands by the forge. Swing it at an ore rock to break pieces off: bigger swings break off more.
 - **After a round:** pull drops to your hand the same way. They then land in a pile beside the forge, so you don't make ten trips (suggested, not decided).
 
 ### Starting a round: no time limit (suggested, not decided)
@@ -107,6 +108,7 @@ Every sword's weight, balance point and swing come from the exact shape you forg
 - **Short and light:** follows your hand almost instantly, but cuts shallow and has little reach.
 - **Balance fixes:** taper the blade toward the tip, or use a heavier guard or handle, to bring the balance point back to your hand.
 - **Two hands** (suggested, not decided): on a long handle, a second hand gives you much more control. The catch is that you can't cast with it. That makes handle length a real choice.
+- **Near misses cut cloth:** a blade that misses the body still slices any cape, skirt or tabard it passes through, and the piece falls to the floor.
 - **Edges:** curved edges slice, points stab, and thick parts bash.
 - **Waving faster doesn't help.** Hits use how the sword itself moves, and a heavy sword can't move faster than its weight allows.
 - **Any sword can be used.** A ridiculous one can drag its tip on the ground, and you can still heave it around.
@@ -316,9 +318,9 @@ Every enemy is built from the material it drops. You can see what you'll get bef
 - **Skeletons:** rusty iron bones. Drop iron.
 - **Goblins:** carved from oak. In round 7, from glowing moonwood.
 - **Haunted armor:** empty steel suits with firelight inside. Drop steel.
-- **Bandits:** leather with yew plates and clubs. Drop yew.
+- **Bandits:** stolen linen and wool, a hood, a scarf over the face and a yew club. No armor. Drop yew.
 - **Knights:** wear the best metal of that round: iron, then steel, then skysteel. They drop what they wear.
-- **Wizards:** robes over glowing crystal bodies. Drop mana crystals: cloudy, then clear.
+- **Wizards:** a hood and robes over bodies of ice crystal. No armor. Drop mana crystals: cloudy, then clear.
 - **The dragon:** forged from skysteel, with a bright crystal heart burning in its chest.
 
 When you cut them, the edges glow like hot metal. That means no blood, which suits a public contest, and it matches the forge.
@@ -330,7 +332,7 @@ When you cut them, the edges glow like hot metal. That means no blood, which sui
 - Keep every source file. A public GitHub repo for the headset prizes can then include everything.
 
 ### Other new art
-The forging box and slab, a water barrel, a sword rack, a bell, ore, four metals, four woods, three crystals, three guards, a hammer, a carving knife, your gauntlets, a training dummy, and simple looks for fifteen elements.
+The forging box and slab, a water barrel, a sword rack, a bell, ore, four metals, four woods, three crystals, three guards, a hammer, a pickaxe, a carving knife, your gauntlets (steel and gold, with a joint in every finger so they follow your tracked hands), a training dummy, and simple looks for fifteen elements.
 
 ---
 
@@ -339,7 +341,7 @@ The forging box and slab, a water barrel, a sword rack, a bell, ore, four metals
 | Part | Use |
 |---|---|
 | Track | Unity |
-| Engine | Unity 6000.6 (latest seen: 6000.6.12f1) with Android Build Support, SDK, NDK and OpenJDK |
+| Engine | Unity 6000.3.25f1 with Android Build Support, SDK, NDK and OpenJDK |
 | Starting project | PICO's official `PICOXR` template |
 | PICO SDK | `com.bytedance.pico.xr` (6.3.2 seen), pinned to one commit |
 | Hands | Unity XR Hands, 26 joints per hand |
@@ -351,7 +353,7 @@ The forging box and slab, a water barrel, a sword rack, a bell, ore, four metals
 
 - The contest rules require PICO's platform and Unity or another engine that builds for it. The exact 6000.6 version comes from the official setup guide.
 - The Unity 6000.7 already on this PC won't work here. The guide says not to use 6.7, and that copy has no Android support.
-- The template was made in 6000.3.25f1. If 6000.6 breaks it, use that version.
+- The template was made in 6000.3.25f1, and that's what we use. We tried 6000.6.12f1: PICO's packages didn't compile in it.
 - Not needed: Android Studio, or the old PICO Integration SDK.
 
 ### Starting point
@@ -361,6 +363,7 @@ The forging box and slab, a water barrel, a sword rack, a bell, ore, four metals
 
 ### How the hard parts work
 - **Blade hits:** check the whole path between two frames, so fast swings can't skip through.
+- **Your body:** nothing is drawn but your gauntlets. `PlayerBody` works out a head, chest and belly from the headset alone, so leaning, ducking and sidestepping really dodge. Every enemy blade and spell calls `PlayerBody.Hit`.
 - **Cuts:** split the piece that was hit along the blade's path and cap it with a glowing surface. Limit loose pieces and reuse them.
 - **Hand shapes:** both PICO and Quest track 26 points per hand. Unity turns them into a 0 to 1 curl for each finger, with a tolerance. Signs need the palm toward the face and a 0.3 second hold, with separate on and off limits so they don't flicker.
 - **Jogging:** the same app has both jogging and W A S D, so it works on a real headset and in the emulator. Watch only the headset's height and never the hands, so arms can't start, stop or slow a run. Two quick, even bounces in a row start a run, and a missed bounce stops it. One dip is a duck and a sideways move is a dodge, so neither counts. The direction follows your view slowly, so a quick glance doesn't steer you.

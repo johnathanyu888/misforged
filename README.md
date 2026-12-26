@@ -6,6 +6,6 @@ First-person, bare-hands sword fighting for PICO, made in Unity. See [PLAN.md](P
 
 ## Setup
 
-- Unity 6000.6.12f1 with Android Build Support, SDK, NDK and OpenJDK
+- Unity 6000.3.25f1 with Android Build Support, SDK, NDK and OpenJDK
 - PICO CLI (`@picoxr/pico-cli`) and PICO Emulator 6.3
 - Git LFS: run `git lfs install` before cloning
