@@ -1,0 +1,220 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public partial class Enemy : Hittable
+{
+    public class Kind { public string name, drop; public float health, pace, armor, harm, windup, mass; public Color light; }
+    public static readonly Dictionary<string, Kind> Kinds = new Kind[] {
+        new() { name = "Skeleton", mass = 25, drop = "Iron", health = 2, pace = 1.15f, armor = 0, harm = 1, windup = .75f, light = new(1.2f, 1.9f, 2.6f) },
+        new() { name = "Goblin", mass = 35, drop = "Oak", health = 1.5f, pace = 1.9f, armor = 0, harm = .75f, windup = .55f, light = new(1.4f, 2.4f, .7f) },
+        new() { name = "Bandit", mass = 75, drop = "Yew", health = 2, pace = 1.4f, armor = 0, harm = 1, windup = .65f, light = new(2.4f, 1.6f, .7f) },
+        new() { name = "HauntedArmor", mass = 90, drop = "Steel", health = 3, pace = .95f, armor = .5f, harm = 1.5f, windup = .95f, light = new(3f, 1.2f, .3f) },
+        new() { name = "Knight", mass = 105, drop = "Metal", health = 4, pace = 1.15f, armor = 1, harm = 1.5f, windup = .8f, light = new(1.6f, 1.2f, 2.8f) },
+        new() { name = "Wizard", mass = 70, drop = "Crystal", health = 1.5f, pace = 1.2f, armor = 0, harm = 1, windup = 1.3f, light = new(1.2f, 1.6f, 3f) } }.ToDictionary(k => k.name);
+
+    public enum State { Coming, Waiting, Closing, Winding, Striking, Recovering, Reeling, Guarding, Dodging, Dead }
+    public State Now { get; private set; } public Kind kind; public float health; public bool Alive => Now != State.Dead; public Stance rig; public Garment coat; public float slowed, held, blind, frozen, burning;
+    public int Blow => blow; public float Blades => blades * transform.lossyScale.y; public Vector3 Chest => rig.chest.position; public bool Threat => Now is State.Winding or State.Striking;
+    public System.Action<Enemy> Fell;
+
+    class Limb { public string name; public Transform a, b, root; public float r, worth; public bool gone; public Vector3 past; }
+    Limb[] limbs; Material hot; Player player; PlayerBody target; readonly Queue<Vector3> path = new(); Vector3 push, was, lastHilt, lastTip; Stance.Pose from, pose, ready; float clock, step, spin, reach, near, blades, tilt, tiltTo, gashAt = -1, swipeAt = -1; int blow; bool landed, armed = true, met; Vector3 ground; float stride; Rounds rounds; CapsuleCollider body;
+    static readonly Dictionary<string, float> Length = new();
+
+    public static Enemy Make(GameObject prefab, string who, Material hot, Player player, Rounds rounds, Vector3[] way, float grown = 1)
+    {
+        var g = Instantiate(prefab, way[0], Quaternion.identity); g.name = who; g.SetActive(false); g.transform.localScale = Vector3.one * grown; var e = g.AddComponent<Enemy>(); e.kind = Kinds[who]; e.mind = Styles[who]; e.restless = e.mind.patience * Random.Range(.4f, 1); e.health = e.kind.health; e.hot = hot; e.player = player; e.target = player.GetComponent<PlayerBody>(); e.rounds = rounds; e.coat = g.GetComponent<Garment>(); e.coat.skin.updateWhenOffscreen = true;
+        e.rig = new Stance(g, who); e.blades = Tip(e); for (int i = 1; i < way.Length; i++) e.path.Enqueue(way[i]); var r = e.rig; e.pose = e.from = e.ready = Stance.Ready(who); e.ground = way[0];
+        Limb L(string n, Transform a, Transform b, float rad, float worth, Vector3 past = default) => new() { name = n, a = a, b = b, root = a, r = rad * r.size, worth = worth, past = past };
+        e.limbs = new[] { L("Head", r.neck, r.head, .11f, 99, Vector3.up * .16f * r.size), L("Forearm", r.foreR, r.handR, .06f, 1), L("Forearm", r.foreL, r.handL, .06f, 1), L("Arm", r.armR, r.foreR, .075f, 1), L("Arm", r.armL, r.foreL, .075f, 1), L("Shin", r.shinR, r.footR, .075f, 99), L("Shin", r.shinL, r.footL, .075f, 99), L("Thigh", r.legR, r.shinR, .10f, 99), L("Thigh", r.legL, r.shinL, .10f, 99), L("Waist", r.spine, r.chest, .17f, 99), L("Chest", r.chest, r.neck, .18f, 1) };
+        if (way.Length > 1) g.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(way[1] - way[0], Vector3.up)); e.body = new GameObject("Body") { layer = Sword.Stops }.AddComponent<CapsuleCollider>(); e.body.transform.SetParent(g.transform, false); e.body.center = Vector3.up * 1.05f * r.size; e.body.height = .9f * r.size; e.body.radius = .08f; e.body.excludeLayers = 1 << Ragdoll.Layer; e.Fit(); g.SetActive(true); e.Place(0); return e;
+    }
+
+    static float Tip(Enemy e)
+    {
+        if (Length.TryGetValue(e.kind.name, out float far)) return far; var skin = e.coat.skin; var m = skin.sharedMesh; int hand = System.Array.IndexOf(skin.bones, e.rig.handR); var to = skin.transform.localToWorldMatrix; var v = m.vertices; var w = m.boneWeights; far = .3f;
+        for (int i = 0; i < v.Length; i++) if (w[i].boneIndex0 == hand) far = Mathf.Max(far, Vector3.Dot(to.MultiplyPoint3x4(v[i]) - e.rig.handR.position, e.rig.Weapon)); return Length[e.kind.name] = far / e.transform.lossyScale.y;
+    }
+
+    void Go(State s) { Turning(s); Now = s; clock = 0; from = pose; }
+    static Vector3 V(float x, float y, float z) => new(x, y, z);
+
+    void Update()
+    {
+        float dt = Time.deltaTime; if (dt <= 0) return; if (Now == State.Dead) { if (falls) Fall(dt); return; } if (stall > 0) { stall -= dt; return; } if (frozen > 0) { frozen -= dt; Wounded(dt); return; }
+        slowed -= dt; held -= dt; blind -= dt; if (slowed > 0) dt *= .45f; clock += dt; Wounded(dt); if (Now == State.Dead) return; Sense(dt); if (turned > 0) { motion.Cut(turned); turned = 0; }
+        var eye = player.Head; var to = Vector3.ProjectOnPlane(eye - transform.position, Vector3.up); float far = to.magnitude; var way = far > .01f ? to / far : transform.forward; float k = rig.size, arm = (.52f + blades * .60f) * transform.lossyScale.y; Vector3 go = Vector3.zero; bool wizard = kind.name == "Wizard"; var hold = begun ? goal : ready; begun = true; Look(dt);
+        switch (Now)
+        {
+            case State.Coming:
+                if (path.Count == 0) { Go(State.Waiting); break; } var next = path.Peek() - transform.position; float drop = next.y; next.y = 0; if (next.magnitude < .3f) { ground.y = path.Dequeue().y; break; }
+                way = next.normalized; go = way * kind.pace * 1.35f; ground.y = Mathf.MoveTowards(ground.y, path.Peek().y, dt * .8f); hold = Idle(dt, far); if (path.Count <= 1 && far < 5) path.Clear(); break;
+            case State.Waiting:
+                hold = Idle(dt, far); near = (wizard ? player.jogs ? 6.5f : 3.8f : arm + 1.1f) + (wary > 0 ? 1.2f : 0) + (health < Full * .5f ? .4f * (1 - mind.nerve) : 0); restless -= dt * (Open ? 2 : 1); if (burning > 0 && mind.nerve < .6f) { go = (transform.right * Mathf.Sin(clock * 5) - way * .4f) * kind.pace * 1.4f; break; } if (blind > 0) { go = transform.right * .5f; break; }
+                go = way * Mathf.Clamp((far - near) * 1.5f, -kind.pace * .7f, kind.pace) + Circle(way, far); bool close = wizard && far < 1.7f; if (armed && clock > .3f && (restless <= 0 && wary <= 0 && far < near + 1.2f || close) && rounds && (!wizard || close || Clear()) && rounds.Turn(this)) { plan = Choose(far); if (wizard) Begin(); else Go(State.Closing); } break;
+            case State.Closing:
+                hold = Stalk(dt, far); go = way * kind.pace * 1.5f; if (far < Want(moves[plan]) + .12f) Begin(); else if (clock > 3) Leave(State.Waiting); break;
+            case State.Winding:
+                hold = move.At(clock, wind); if (move.Casts) { if (clock > wind) { rounds.Bolt(this, castSide); Go(State.Recovering); } break; }
+                if (feints && clock > wind * .62f) { feints = false; Attack(Choose(far, true), false); break; } go = way * Mathf.Clamp((far - Want(move)) * 2.5f, -.5f, 1.1f); if (clock > wind) { Go(State.Striking); Launch(far); lastHilt = rig.handR.position; lastTip = lastHilt + rig.Weapon * Blades; if (rounds) rounds.Swing(this); } break;
+            case State.Striking:
+                hold = move.At(wind + clock, wind); go = way * (clock < move.strike * move.cut && far > .55f ? dash * (.35f + 1.3f * clock / (move.strike * move.cut)) : 0); if (clock > move.strike) Go(State.Recovering); break;
+            case State.Recovering:
+                hold = move.At(wind + move.strike + clock, wind); if (clock < .18f && far > .85f) go = way * (Mathf.Min(dash, 1.6f) * .5f * (1 - clock / .18f)); if (chains > 0 && clock > .26f && far < arm + .5f && armed && !move.Casts) { chains--; feints = false; Attack(Follow(far), true); break; }
+                if (clock > move.rest) { restless = mind.patience * Random.Range(.6f, 1.5f); if (mind.dodge > .5f && far < near && Random.value < .7f) Hop(Vector3.zero); else Leave(State.Waiting); } break;
+            case State.Guarding: hold = Guard(); go = way * Mathf.Clamp((far - arm) * 1.5f, -.6f, .3f); if (clock > .75f) { if (riposte && rounds && far < arm + .6f && rounds.Turn(this)) { plan = Choose(far); Begin(); } else { riposte = false; Go(State.Waiting); } } break;
+            case State.Dodging: hold = Ducking(clock); go = hop * Bound(clock); if (clock > (rolls ? .60f : .46f)) { if (!wizard && restless > .3f) restless = .3f; Go(State.Waiting); } break;
+            case State.Reeling: hold = Reel(); if (clock > 1.05f) { rounds?.Done(this); Go(State.Waiting); } break;
+        }
+        if (held > 0) go = Vector3.zero; goal = pose = hold; step = go.magnitude; if (Now is State.Winding or State.Striking) way = Quaternion.AngleAxis(-move.Aside(rig.size, blades), Vector3.up) * way; Move(go, way, dt); Place(dt); if (Now == State.Striking) { if (move.with == Form.Part.Blade) Bite(); else Thump(); }
+    }
+    static float Ease(float t) => Mathf.SmoothStep(0, 1, t);
+
+    public int castSide;
+    public Vector3 CastHand => rig.handL.position;
+
+    void Move(Vector3 go, Vector3 way, float dt)
+    {
+        foreach (var o in rounds ? rounds.Alive : None) if (o != this) { var d = transform.position - o.transform.position; d.y = 0; if (d.magnitude < 1.1f && d != Vector3.zero) go += d.normalized * (1.1f - d.magnitude) * 2; }
+        var toYou = transform.position - player.Head; toYou.y = 0; if (Now != State.Coming && toYou.magnitude < .7f) go += toYou.normalized * (.7f - toYou.magnitude) * 5; push = Vector3.Lerp(push, Vector3.zero, 1 - Mathf.Exp(-dt * (Now == State.Reeling ? Mathf.Sqrt(9.81f / High) : 5))); go += push;
+        float len = go.magnitude; if (len > .02f)
+        {
+            var chest = transform.position + Vector3.up * .8f; if (Now != State.Coming && Physics.SphereCast(chest, .25f, go / len, out var hit, .5f, 1 << Sword.Stops) && !hit.collider.GetComponentInParent<Enemy>()) { var along = Vector3.ProjectOnPlane(go, Vector3.ProjectOnPlane(hit.normal, Vector3.up).normalized); if (along.magnitude < len * .3f) along = Vector3.Cross(Vector3.up, hit.normal) * len * (GetInstanceID() % 2 == 0 ? 1 : -1); go = along; }
+            transform.position += new Vector3(go.x, 0, go.z) * dt;
+        }
+        going = Vector3.ProjectOnPlane(go, Vector3.up);
+        transform.position = new(transform.position.x, Mathf.Lerp(transform.position.y, ground.y, 1 - Mathf.Exp(-dt * 8)), transform.position.z);
+        if (blind <= 0) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(way), dt * (Now == State.Striking ? 40 : 220));
+    }
+
+    void Place(float dt)
+    {
+        sway += (-bent * 130 - sway * 11) * dt; bent = Vector2.ClampMagnitude(bent + sway * dt, 38); var v = dt > 0 ? (transform.position - was) / dt : Vector3.zero; v.y = 0; was = transform.position; Animate(dt, v);
+    }
+
+    Vector2 bent, sway; void Rock(Vector3 v, Vector3 on) { var way = transform.InverseTransformDirection(Vector3.ClampMagnitude(v * (75 / Weight), 14)); var at = transform.InverseTransformDirection(on - Chest); sway += new Vector2(way.x * -14 + at.x * way.z * 30, way.z * 14 + Mathf.Max(0, -way.y) * 9) * .6f; motion?.Jolt(way.normalized, at / High, Mathf.Clamp01(way.magnitude / 8) * 1.4f); }
+
+    void Parried(Vector3 at) { Effects.Now?.Land(Hit.Clang, at, rig.Weapon * 5); player.sword.Knock(.35f, at, Vector3.ClampMagnitude((rig.handR.position + rig.Weapon * blades * transform.lossyScale.y - lastTip) / Time.deltaTime * .25f, 2.5f)); player.sword.Wear(1.5f); Stagger(-transform.forward * 1.6f); }
+    public void Stagger(Vector3 shove) { if (Now == State.Dead) return; push += Vector3.ProjectOnPlane(shove, Vector3.up); if (Now == State.Reeling) return; float fast = push.magnitude; reel = fast > .1f ? transform.InverseTransformDirection(push / fast) : Vector3.back; caught = Mathf.Clamp(fast * Mathf.Sqrt(High / 9.81f) / High, .2f, .4f); Reeled(); Go(State.Reeling); }
+
+    const float Arm = 5; Vector3 reel = Vector3.back, hitOn, hitP; float caught = .28f, hitAt = -1, kickedAt = -1;
+    float High => rig.size * transform.lossyScale.y; float Whole => kind.mass * Mathf.Pow(transform.lossyScale.y, 3);
+    float Weight { get { float left = 0; foreach (var l in limbs) if (!l.gone) left += Mass(l.name); return Whole * Mathf.Max(left / 75, .1f); } }
+    bool Tips(Vector3 going) => !Balanced(0, going.magnitude, High, .2f * High);
+    void Shoved(Vector3 v, Sword by, Vector3 on, float part)
+    {
+        hitOn = on; hitP = v * ((by ? by.Body.mass + (by.Thrown ? 0 : Arm) : 1.24f + Arm) * part); hitAt = Time.time; if (Time.time < kickedAt + .15f) return; kickedAt = Time.time; stall = Tuning.FoeStop;
+        push += Vector3.ProjectOnPlane(hitP / Weight, Vector3.up); Rock(v * (by ? by.Heft : 1), on); if (Tips(push)) Stagger(Vector3.zero);
+    }
+
+    static readonly int Frost = Shader.PropertyToID("_Frost"), Fire = Shader.PropertyToID("_Fire"); MaterialPropertyBlock look; float frost, fire;
+    void Show(float dt) { float a = Mathf.MoveTowards(frost, frozen > 0 ? 1 : 0, dt * 4), b = Mathf.MoveTowards(fire, burning > 0 ? 1 : 0, dt * 3); if (a == frost && b == fire) return; frost = a; fire = b; look ??= new(); look.SetFloat(Frost, a); look.SetFloat(Fire, b); coat.skin.SetPropertyBlock(look); }
+    void Wounded(float dt) { Show(dt); if (burning > 0) { burning -= dt; if (Random.value < dt * 26) Effects.Now?.Wisp(Elements.Fire, Chest + Random.insideUnitSphere * .35f, Vector3.up * Random.Range(.2f, .8f), .22f); Harm(dt * .45f, Vector3.zero); } }
+
+    public void Harm(float much, Vector3 shove)
+    {
+        if (Now == State.Dead) return; health -= much; push += Vector3.ProjectOnPlane(shove, Vector3.up); if (health <= 0) Die(shove);
+    }
+
+    public override Hit Strike(Vector3 hilt0, Vector3 tip0, Vector3 hilt1, Vector3 tip1, Vector3 edge, float dt, Sword by = null)
+    {
+        if (Now == State.Dead) return Hit.None; float len = (tip1 - hilt1).magnitude; if ((Chest - hilt1).sqrMagnitude > (len + 1.4f) * (len + 1.4f)) return Hit.None;
+        if (!by || !by.Extra) coat.Sweep(hilt1, tip1); swipeAt = Time.time; Trim(); hull.Place(); int kinds = by && Time.time < barredAt + .1f ? Hull.Shield | Hull.Weapon : Hull.All; bool guards = Now == State.Guarding && clock > .05f, front = Now is State.Waiting or State.Closing or State.Coming or State.Guarding or State.Winding or State.Striking;
+        while (hull.Sweep(hilt0, tip0, hilt1, tip1, by ? by.Half : .004f, kinds, out var c, guards ? .05f : 0))
+        {
+            var (h, e) = At(hilt0, tip0, hilt1, tip1, c.t); var blade = (e - h) / len; float f = c.f, bite = by ? by.Bite : 1, heft = by ? by.Heft : 1; var on = c.on; var v = Moving(hilt0, tip0, hilt1, tip1, f, blade, dt); float speed = v.magnitude; int what = hull.forms[c.i].kind; Facet = c.n; Hard = Tuning.Plate;
+            if (what == Hull.Shield)
+            {
+                if (!front || speed < 1 || Vector3.Dot(v, c.n) > 0) { kinds &= ~Hull.Shield; continue; } Where = on; Way = v; Shoved(v, by, on, 1); if (speed * heft > 9) Stagger(Vector3.zero); return Barred();
+            }
+            if (what == Hull.Weapon)
+            {
+                if (speed < 1.5f || c.gap < -.03f || Vector3.Dot(v, c.n) > 0) { kinds &= ~Hull.Weapon; continue; } bool swings = Now is State.Winding or State.Striking;
+                if (guards) { Where = on; Way = v; Blocked(v, speed * heft, on); return Barred(); }
+                if (swings && by) { Where = on; Way = v; if (Now == State.Striking) { landed = true; Stagger(v * .15f); } else Rock(v * (.35f * heft), on); return Barred(); }
+                if (Time.time > grazedAt + .25f) { grazedAt = Time.time; Effects.Now?.Land(Hit.Clang, on, v * .35f); Rock(v * .2f, on); } kinds &= ~Hull.Weapon; continue;
+            }
+            var l = owner[c.i]; Where = on; Way = v; Girth = l.r * (1 + kind.armor); Hard = kind.name switch { "Skeleton" => Tuning.Bone, "HauntedArmor" => Tuning.Plate, _ => Plated(c, l) ? Tuning.Plate : Tuning.Flesh }; if (speed < MinSpeed) Graze(speed, on, v, f, by, c, l); if (Now == State.Dead || speed < 1.2f) return Hit.Bash;
+            bool cuts = Cuts(v, edge, f, by), chest = l.name == "Chest", through = cuts && speed * bite >= MinSpeed + kind.armor * (!Plated(c, l) ? Tuning.ArmorJoint : by && Game.Now && Game.Now.magic && Game.Now.magic.OnBlade > 0 ? Tuning.ArmorMagic : Tuning.ArmorPlate), deep = through && (!chest || health <= .8f * bite); Shoved(v, by, on, deep ? .35f : 1);
+            if (!cuts) { if (speed * heft > 5) { Splinter(on, v, 2); Harm(.4f * heft, Vector3.zero); if (Now != State.Dead) Stagger(Vector3.zero); } return Hit.Bash; }
+            if (!through && Plated(c, l)) { if (Time.time > grazedAt + .25f) { grazedAt = Time.time; Harm(.12f * bite, Vector3.zero); } return Barred(); }
+            by?.Touched(this, on); if (Now == State.Dead) return Hit.Gash; if (chest) l.worth = 99; Splinter(on, v, deep ? 5 : 3);
+            if (!deep) { Score(on, h, blade, len, v.normalized, l); Harm(chest ? .8f * bite : .35f * bite, Vector3.zero); if (Now != State.Dead && Now != State.Striking) Stagger(Vector3.zero); return Hit.Gash; }
+            var n = Vector3.Cross(blade, v); Off(l, Across(l, on, n), n, v, by); return Hit.Cut;
+        }
+        return Hit.None;
+    }
+
+    bool Fleshy => kind.name is "Goblin" or "Bandit" or "Wizard" or "Knight"; public bool Bleeds => Fleshy && frozen <= 0 && Hard == Tuning.Flesh;
+    void Splinter(Vector3 on, Vector3 v, int many)
+    {
+        if (kind.name != "Skeleton" || !Application.isPlaying) return; var m = coat.skin.sharedMesh; var uv = m.uv; var p = m.vertices; int near = 0; float far = 1e9f; var at = coat.skin.transform.InverseTransformPoint(on); for (int i = 0; i < p.Length; i += 3) { float d = (p[i] - at).sqrMagnitude; if (d < far) { far = d; near = i; } }
+        for (int i = 0; i < many; i++) Cuttable.Loose(Cuttable.Chunk(Random.Range(.018f, .040f), uv[near]), on + Random.insideUnitSphere * .03f, Random.rotation, Vector3.one, new[] { coat.skin.sharedMaterials[0] }, v * Random.Range(.15f, .45f) + Random.insideUnitSphere * 1.4f + Vector3.up * Random.Range(.4f, 1.6f), Random.insideUnitSphere * 22, Cuttable.Bone).GetComponent<BurnAway>().wait = Random.Range(1.2f, 2.4f);
+    }
+    float nicked = -9, stall;
+    void Graze(float speed, Vector3 on, Vector3 v, float f, Sword by, Hull.Touch c, Limb l)
+    {
+        if (speed < Tuning.GrazeFrom || Time.time < nicked + Tuning.GrazeEvery || by && !by.Sharp(f) || Plated(c, l)) return; nicked = Time.time; if (Bleeds) Effects.Now?.Bleed(on, v, .25f); else Effects.Now?.Burst(on, kind.light, 5, .7f, .003f, 0); Harm(Tuning.GrazeHurt, Vector3.zero);
+    }
+    void Score(Vector3 on, Vector3 hilt, Vector3 blade, float len, Vector3 way, Limb l) { if (Time.time < gashAt + .3f) return; gashAt = Time.time; var (p, n, t) = coat.Posed(); Gash.Burn(p, n, t, on, hilt, blade, len, way, l.a.position, l.b.position, Mathf.Max(l.r * 1.7f, PlayerBody.Closest(on, on, l.a.position, l.b.position, out _) + .04f), l.a, hot, Bleeds); }
+
+    float Dense => kind.name switch { "Skeleton" => Cuttable.Bone, "HauntedArmor" => Cuttable.Plate, _ => Cuttable.Flesh };
+    void Off(Limb l, Vector3 on, Vector3 normal, Vector3 v, Sword by)
+    {
+        Vector3 axis = (l.b.position + transform.rotation * l.past - l.a.position).normalized, n = normal.normalized; if (Vector3.Dot(n, axis) < 0) n = -n; float lean = Vector3.Angle(axis, n); if (lean > 45) n = Vector3.Slerp(axis, n, 45 / lean).normalized;
+        bool half = l.name is "Waist" or "Chest"; var below = new HashSet<Transform>(l.root.GetComponentsInChildren<Transform>()); coat.wet = Fleshy && frozen <= 0; var piece = coat.Sever(below, on, n, hot, out var mid); var own = Moves(l, mid, out var turning); if (piece) Cuttable.Part(Cuttable.Loose(piece, mid, Quaternion.identity, Vector3.one, new[] { coat.skin.sharedMaterials[0], hot }, own, turning, Dense), v, n, on, l.r, by, l.a);
+        foreach (var o in limbs) if (o == l || o.root != l.root && o.root.IsChildOf(l.root)) o.gone = true; if (below.Contains(rig.handR)) armed = false; Harm(l.worth, Vector3.zero); if (Now != State.Dead) { if (!armed) { health = Mathf.Min(health, .5f); } Stagger(Vector3.zero); }
+    }
+
+    static int Group(Stance r, Transform t) => t.IsChildOf(r.neck) ? 0 : t.IsChildOf(r.armR) ? 1 : t.IsChildOf(r.armL) ? 2 : t.IsChildOf(r.legR) ? 3 : t.IsChildOf(r.legL) ? 4 : 5;
+    Limb Near(Vector3 at) { Limb best = null; float far = 1e9f; foreach (var l in limbs) if (!l.gone) { float d = PlayerBody.Closest(at, at, l.a.position, l.b.position, out _); if (d < far) { far = d; best = l; } } return best; }
+    Vector3 Moves(Limb l, Vector3 at, out Vector3 spin) { spin = Vector3.zero; return l == null ? Vector3.zero : rig.Speed(l.a, out spin) + Vector3.Cross(spin, at - l.a.position); }
+    void Break(Vector3 v)
+    {
+        bool struck = Time.time == hitAt; var hit = struck ? Near(hitOn) : null; var all = struck ? hitP / Weight : Vector3.ClampMagnitude(v * .12f, 1.5f); var look = coat.skin.sharedMaterials.Length > 1 ? coat.skin.sharedMaterials : new[] { coat.skin.sharedMaterial, hot };
+        foreach (var (m, mid) in coat.Shatter(t => Group(rig, t))) { var l = Near(mid); var own = Moves(l, mid, out var spin); if (hit != null && Group(rig, hit.a) == Group(rig, l.a)) own += Vector3.ClampMagnitude(hitP / (Mass(hit.name) * Whole / 75), 3); Cuttable.Loose(m, mid, Quaternion.identity, Vector3.one, look, own + all + (mid - Chest) * .3f, spin + Random.insideUnitSphere, Dense); }
+    }
+    public void Die(Vector3 v)
+    {
+        if (Now == State.Dead) return; bool flesh = kind.name is not ("Skeleton" or "HauntedArmor") && frozen <= 0; Go(State.Dead); coat.EndSweep(); body.enabled = false; if (flesh) { falls = true; stood = transform.rotation; stoodAt = transform.position; Weigh(v); Destroy(body.gameObject); if (topples && Ragdoll.Free) Limp(false); } else Break(v);
+        Effects.Now?.Burst(Chest, kind.light, 46, 2.2f, .009f, .5f); rounds?.Done(this); Fell?.Invoke(this); if (!falls) Destroy(gameObject, .05f);
+    }
+
+    bool falls, down, topples; Quaternion stood; Vector3 stoodAt, fallWay, going, kick; float gone, rush, lever, edge, landedAt; Ragdoll doll;
+    public bool Topples => topples;
+    static float Mass(string limb) => limb switch { "Head" => 5.2f, "Chest" => 12, "Waist" => 20.6f, "Thigh" => 10.6f, "Shin" => 4.25f, "Arm" => 2.05f, _ => 1.7f };
+    public static bool Balanced(float lean, float speed, float height, float foot) => lean + speed * Mathf.Sqrt(Mathf.Max(height, .2f) / 9.81f) <= foot;
+    void Weigh(Vector3 shove)
+    {
+        Vector3 middle = Vector3.zero, base0 = Vector3.zero; float mass = 0; var feet = new List<Vector3>(); foreach (var l in limbs) { if (l.gone) continue; float m = Mass(l.name); mass += m; middle += m * .5f * (l.a.position + l.b.position); if (l.name == "Shin") feet.Add(l.b.position); }
+        middle = mass > 0 ? middle / mass : Chest; foreach (var f in feet) base0 += f / feet.Count; if (feet.Count == 0) base0 = middle;
+        float high = rig.size * transform.lossyScale.y; lever = Mathf.Max(middle.y - stoodAt.y, .3f * high); var off = Vector3.ProjectOnPlane(middle - base0, Vector3.up); kick = Vector3.ProjectOnPlane(Time.time == hitAt ? hitP / Weight : shove * .35f, Vector3.up); var speed = Vector3.ClampMagnitude(kick + going * .5f, 2.2f);
+        var tip = off + speed * Mathf.Sqrt(lever / 9.81f); fallWay = tip.sqrMagnitude > .0001f ? tip.normalized : -transform.forward; float span = 0; foreach (var f in feet) span = Mathf.Max(span, Mathf.Abs(Vector3.Dot(f - base0, fallWay))); edge = feet.Count == 0 ? 0 : span + .10f * high; gone = Vector3.Dot(off, fallWay); rush = Vector3.Dot(speed, fallWay); topples = !Balanced(gone, rush, lever, edge); started = gone;
+    }
+    float started;
+    void Limp(bool kneels)
+    {
+        bool struck = !kneels && Time.time == hitAt; doll = gameObject.AddComponent<Ragdoll>(); doll.Drop(rig, t => limbs.Any(l => l.gone && t.IsChildOf(l.root)), Whole, blades, stoodAt.y, kneels ? Vector3.down * (1.4f * High) : struck ? Vector3.zero : Vector3.ClampMagnitude(kick, 2.2f), lever, kneels); if (struck) doll.Blow(hitOn, hitP);
+    }
+    void Fall(float dt)
+    {
+        clock += dt; if (doll) { float hit = doll.Thump(); if (hit > 0) Thud(Flat(Chest), .35f, hit); if (doll.Settled) { if (!down) Thud(Flat(Chest), .35f, .4f); Rest(); } return; }
+        float high = High, buckle = Ease(clock / .42f); bool back = Vector3.Dot(stood * Vector3.forward, fallWay) < 0; Stance.Pose limp;
+        sway += (-bent * 130 - sway * 11) * dt; bent = Vector2.ClampMagnitude(bent + sway * dt, 38);
+        if (!topples)
+        {
+            float sink = Mathf.Clamp01(clock / .5f); sink *= sink; float nod = Ease((clock - .35f) / .6f); limp = new() { right = V(.32f, .50f, .16f), left = V(-.32f, .50f, .14f), weapon = V(.55f, -.20f, .80f), footR = V(.14f, .08f, -.10f), footL = V(-.14f, .08f, -.08f), drop = .60f, twist = 4, lean = 6 + 16 * nod, toe = 75 }; var q = Stance.Pose.Mix(from, limp, sink); q.twist += bent.x; q.lean += bent.y * .6f; rig.Set(q, 14 * nod);
+            if (!down && clock + dt >= .5f) { if (Ragdoll.Free) Limp(true); Thud(stoodAt, .35f, .6f); } if (!doll && clock > 1.7f) Rest(); return;
+        }
+        if (!down) { rush += 9.81f / lever * (gone - edge) * dt; gone += rush * dt; } float t = Mathf.Clamp01((gone - started) / lever / 1.536f), late = down ? clock - landedAt : 0, ang = 88 * t - (down ? 5 * Mathf.Exp(-late * 9) * Mathf.Abs(Mathf.Sin(late * 16)) : 0);
+        var turned = Quaternion.Slerp(stood, Quaternion.LookRotation(back ? -fallWay : fallWay), Ease(clock / .6f)); transform.SetPositionAndRotation(stoodAt + fallWay * (.18f * t) + Vector3.up * (.13f * high * Mathf.Sin(ang * Mathf.Deg2Rad)), Quaternion.AngleAxis(ang, Vector3.Cross(Vector3.up, fallWay)) * turned);
+        limp = new() { right = V(.46f, 1.02f + .25f * t, back ? .10f : .02f), left = V(-.50f, .92f + .42f * t, back ? .04f : .03f), weapon = V(.86f, .45f, .05f), footR = V(.20f, 0, .04f), footL = V(-.16f, 0, back ? .10f : -.02f), drop = .34f * (1 - .85f * t), twist = 12 * t, lean = (back ? -10 : 20) * (1 - t) }; var p = Stance.Pose.Mix(from, limp, buckle); p.twist += bent.x * (1 - t); p.lean += bent.y * (1 - t); rig.Set(p, 25 * t);
+        if (t >= 1 && !down) Thud(stoodAt + fallWay * (.8f * high), .8f * high, .8f); if (down && late > .5f) Rest();
+    }
+    Vector3 Flat(Vector3 at) => new(at.x, stoodAt.y, at.z);
+    void Thud(Vector3 at, float wide, float loud) { down = true; landedAt = clock; Sounds.Now?.Play("fall", at, loud); for (int i = 0; i < 12; i++) Effects.Now?.Dust(at + Vector3.up * .06f + Vector3.Scale(Random.insideUnitSphere, new(wide, .06f, wide)), Random.insideUnitSphere * .7f, new(.30f, .27f, .24f, .30f), Random.Range(.5f, 1), Random.Range(.08f, .18f)); }
+    void Rest() { falls = false; foreach (var (m, mid) in coat.Shatter(_ => 0)) { var b = Cuttable.Loose(m, mid, Quaternion.identity, Vector3.one, coat.skin.sharedMaterials.Length > 1 ? coat.skin.sharedMaterials : new[] { coat.skin.sharedMaterial, hot }, Vector3.zero, Vector3.zero); b.isKinematic = true; b.GetComponent<Collider>().enabled = false; } Destroy(gameObject); }
+
+    void LateUpdate() { if (swipeAt > 0 && Time.time > swipeAt + .05f) { swipeAt = -1; if (Now != State.Dead) coat.EndSweep(); } }
+}

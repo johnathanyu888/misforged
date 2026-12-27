@@ -45,7 +45,73 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game
   sword: {fileID: 8163904264718428504, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  walls: {fileID: 4300000, guid: 31c7c76ec848bbe4f88106fa43703ba1, type: 2}
   swordMat: {fileID: 2100000, guid: 4a4d4d50e7acc594180d1805b967bd20, type: 2}
   gauntletMat: {fileID: 2100000, guid: bf53bdb0bd89b014b86759f43e437144, type: 2}
-  hot: {fileID: 2100000, guid: 5bb6f3cf9162256488a4e8cbf983cd25, type: 2}
+  skin: {fileID: 2100000, guid: f8ec6486a1840874792e219b051c6e2e, type: 2}
+  hot: {fileID: 2100000, guid: 4c516fb9798dc2944a68d8f3507cf7e8, type: 2}
+  streak: {fileID: 2100000, guid: 6722df9a2110fc04f9a7e5c85037ddd1, type: 2}
+  propsRaw: {fileID: 2100000, guid: 3b815884d89b4784cb664bb937c09151, type: 2}
+  bladeMat: {fileID: 2100000, guid: f5d0ebb63ede6ee46826a76af5821fb1, type: 2}
+  slabMat: {fileID: 2100000, guid: cba131f79a32f56439fc5e0318f3d16a, type: 2}
+  spellMat: {fileID: 2100000, guid: 32d5b4e24d20fd94faf74df6d2fb26a8, type: 2}
+  timberMat: {fileID: 2100000, guid: 6f6ae2faaa066b9439403bbd971641ad, type: 2}
+  moonMat: {fileID: 2100000, guid: 917769fcca056684480a78fde3c82123, type: 2}
+  ghostMat: {fileID: 2100000, guid: f36f01bae0fd201408e0927bfcc8766d, type: 2}
+  pageMat: {fileID: 2100000, guid: 8d6d938f21c5d254190ec94cd78d9e00, type: 2}
+  riftMat: {fileID: 2100000, guid: 9cbc1a7196f37df45a2c29b992f644d7, type: 2}
+  edgeMat: {fileID: 2100000, guid: d7f856abc253d1a468397fecd9e3474f, type: 2}
+  haloMat: {fileID: 2100000, guid: b32bcc02658e24d4e95b529744b496d0, type: 2}
+  coatMat: {fileID: 2100000, guid: d22b281773710514a8f47485fbd4e52a, type: 2}
+  shadeMat: {fileID: 2100000, guid: 1de766dc3b00dfc4da089743f4a7c931, type: 2}
+  smeltMat: {fileID: 2100000, guid: b833862bbb0f8914d8cb89aa727940af, type: 2}
+  lettersMat: {fileID: 2100000, guid: 14a8123c0af3f3442831960ca003eef9, type: 2}
+  fontBig: {fileID: 11400000, guid: 5f134c6b4f613ac4c831a38d6717c846, type: 2}
+  fontSmall: {fileID: 11400000, guid: cd90781d4027f9347a5fc8907235e228, type: 2}
   gauntlet: {fileID: 919132149155446097, guid: 90f11cd27c49e50419d8b419bd72720b, type: 3}
+  foes:
+  - {fileID: 3118518212238458733, guid: f79f376c8af53d5479128c8b67cc4188, type: 3}
+  - {fileID: 1925761072035996587, guid: 660051e1a3a7b8e48ac23ed53933ab1c, type: 3}
+  - {fileID: 3655276652905649651, guid: c1e72d1e3ea56ed4dbfb7f602ea5ac95, type: 3}
+  - {fileID: 8523690844956597786, guid: 2bdfa849a03e2604eb04cec076c79525, type: 3}
+  - {fileID: 2520463751655432983, guid: 992b8dc7dbddcbe48870b679ce551532, type: 3}
+  - {fileID: 6103595850332743375, guid: 70fac2f38593b994ab379ffc3e53b7cd, type: 3}
+  - {fileID: 9156254289469881179, guid: f295a5dc671569848ac469beffb66ad5, type: 3}
+  props:
+  - {fileID: -9018643774418051230, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: -8518847086708607792, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: -7736550747137982599, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: -7701667460097700245, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: -7022756942311822382, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: -6581470505176216077, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: -4624458922344795668, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: -4360719626119675799, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: -4165798412686359547, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: -2653381526022130013, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: -2423823869406028314, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: -1472829483457027933, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: -1449693046057323316, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: -123106482782286948, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: 75536373451592043, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: 1078013025508322915, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: 1408619907895931349, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: 2178938464745658413, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: 2722861802037983288, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: 3088334742861794487, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: 4094804075223011257, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: 4385757877316094204, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: 4987632398419711469, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: 6639527347130766397, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: 8163904264718428504, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: 8164388750953057965, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: 8330056501644901671, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: 8546382096118362304, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  - {fileID: 8973728762712910594, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
+  player: {fileID: 0}
+  rounds: {fileID: 0}
+  bell: {fileID: 0}
+  forge: {fileID: 0}
+  dummy: {fileID: 0}
+  magic: {fileID: 0}
+  tutor: {fileID: 0}
+  menu: {fileID: 0}

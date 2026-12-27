@@ -38,6 +38,9 @@ Material:
     m_Ints: []
     m_Floats:
     - _Bump: 1
+    - _Burn: 0
+    - _Fire: 0
+    - _Frost: 0
     - _Power: 2
     - _Stone: 1
     m_Colors: []

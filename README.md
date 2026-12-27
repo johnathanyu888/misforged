@@ -1,6 +1,6 @@
 # Misforged
 
-**Pour it. Shape it. Fight with it.** Any sword you can make with your hands is a sword you can fight with.
+**Pour it. Hammer it. Fight with it.** Any sword you can forge is a sword you can fight with.
 
 First-person, bare-hands sword fighting for PICO, made in Unity. See [PLAN.md](PLAN.md) for the full design.
 

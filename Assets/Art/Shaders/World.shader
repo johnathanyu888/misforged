@@ -27,34 +27,34 @@ Shader "Misforged/World"
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 half3 v = normalize(_WorldSpaceCameraPos - i.ws); half3 ng = normalize(i.n); half3 bt = cross(ng, i.t.xyz) * i.t.w;
-                // stones stand out from the wall: slide the picture along the view by its height, twice
                 half3 vt = half3(dot(v, i.t.xyz), dot(v, bt), dot(v, ng)); half2 sl = vt.xy / max(vt.z, 0.35) * _Deep; i.uv.xy += sl * (SAMPLE_TEXTURE2D(_Detail, sampler_Detail, i.uv.xy).a - 0.6); 
                 half4 d = SAMPLE_TEXTURE2D(_Detail, sampler_Detail, i.uv.xy);
                 half4 tex = SAMPLE_TEXTURE2D(_Color, sampler_Color, i.uv.xy); half4 l = SAMPLE_TEXTURE2D(_Light, sampler_Light, i.uv.zw); l *= l * 2;
                 half2 b = (d.rg * 2 - 1) * _Bump;
                 half3 n = normalize(ng + i.t.xyz * b.x + bt * b.y);
                 half nv = saturate(dot(n, v));
-                // moss settles where stone is old, faces up and dips in
                 half moss = _Moss * smoothstep(0.50, 0.68, i.c.a * 0.55 + n.y * 0.26 + (0.55 - d.a) * 0.45 + (tex.g - 0.3) * 0.22);
-                half4 big = SAMPLE_TEXTURE2D(_Color, sampler_Color, i.uv.xy * half2(0.13, 0.11) + 0.37), run = SAMPLE_TEXTURE2D(_Color, sampler_Color, i.uv.xy * half2(0.62, 0.045));   // age: patches that repeat nowhere, and rain streaks
+                half4 big = SAMPLE_TEXTURE2D(_Color, sampler_Color, i.uv.xy * half2(0.13, 0.11) + 0.37), run = SAMPLE_TEXTURE2D(_Color, sampler_Color, i.uv.xy * half2(0.62, 0.045));
                 half age = _Moss * (1 - abs(ng.y)); half3 alb = i.c.rgb * tex.rgb * lerp(1, 0.45 + 1.7 * big.g, 0.75 * _Age) * lerp(1, 0.30 + 2.1 * run.g, 0.55 * age * _Age); half lum = dot(tex.rgb, half3(0.3, 0.6, 0.1)); half tuft = saturate(big.g * 1.5 + d.a * 0.7 + lum * 0.8 - 0.55);
-                alb *= 1 - 0.75 * smoothstep(0, 0.35, moss) * (1 - smoothstep(0.35, 0.8, moss));                 // the cushion has an edge: a thin shadow where it lifts off the stone
+                alb *= 1 - 0.75 * smoothstep(0, 0.35, moss) * (1 - smoothstep(0.35, 0.8, moss));
                 alb = lerp(alb, lerp(half3(0.022, 0.036, 0.010), half3(0.155, 0.205, 0.048), tuft * tuft * 1.3), smoothstep(0.3, 0.75, moss));
-                half soil = _Age * smoothstep(0.75, 0.05, i.ws.y + d.a * 0.55 + big.g * 0.5) * (0.35 + 0.65 * saturate(1 - abs(ng.y))) * step(-0.2, ng.y); alb = lerp(alb, half3(0.060, 0.046, 0.034) * (0.6 + lum), soil * 0.75 * _Moss);     // soil splashed up the foot of the walls
-                alb += _Age * saturate(d.a - 0.62) * saturate(1 - moss) * lum * 0.35;                                             // worn high points
+                half soil = _Age * smoothstep(0.75, 0.05, i.ws.y + d.a * 0.55 + big.g * 0.5) * (0.35 + 0.65 * saturate(1 - abs(ng.y))) * step(-0.2, ng.y); alb = lerp(alb, half3(0.060, 0.046, 0.034) * (0.6 + lum), soil * 0.75 * _Moss);
+                alb += _Age * saturate(d.a - 0.62) * saturate(1 - moss) * lum * 0.35;
                 half gl = saturate(tex.a * _Gloss + _Wet * smoothstep(0.55, 0.15, d.a + (i.c.a - 0.2) * 0.35)) * (1 - moss * 0.8);
                 half moon = l.r * clamp(1 + (dot(n, MOON) - dot(ng, MOON)) * 1.7, 0.1, 2.2);
                 half sun = l.a * clamp(1 + (dot(n, SUN) - dot(ng, SUN)) * 1.7, 0.1, 2.2);
                 half sky = l.g * (1 + (n.y - ng.y) * 0.6); half fire = l.b * saturate(0.5 + l.b * 1.6) * Flicker(i.ws.x) * _MfWake.w * (1 + dot(b, b) * 0.2);
                 half3 moonC = C_MOON * (1 - _MfWake.x * 0.75), ambC = lerp(C_AMB, C_DAY, _MfWake.x), sunC = C_SUN * _MfWake.x;
-                half3 c = alb * d.b * (moon * moonC + sun * sunC + sky * ambC + fire * C_FIRE) * (1 - _Metal * 0.6);
+                half3 c = alb * d.b * (moon * moonC + sun * sunC + sky * ambC + fire * C_FIRE + CastLight(i.ws, n)) * (1 - _Metal * 0.6);
                 half3 r = reflect(-v, n); half fr = (1 - nv); fr *= fr; half fz = fr; fr = 0.045 + 0.955 * fr * fr * (1 - nv);
                 half3 f0 = lerp(fr.xxx, saturate(alb * 1.5 + fr), _Metal);
                 half ex = exp2(gl * 8 + 1);
-                c += moss * tuft * half3(0.10, 0.14, 0.04) * fz * (sky * ambC + moon * moonC + fire * C_FIRE) * 6 * d.b;           // fine fuzz catches light at the rim
+                c += moss * tuft * half3(0.10, 0.14, 0.04) * fz * (sky * ambC + moon * moonC + fire * C_FIRE) * 6 * d.b;
                 c += f0 * gl * SkyBase(float3(r.x, abs(r.y), r.z), _MfWake.x) * (0.15 + sky * 1.5) * 1.5;
                 c += gl * gl * lerp(0.55, 1.6, _Metal) * (pow(saturate(dot(r, MOON)), ex) * l.r * moonC + pow(saturate(dot(r, SUN)), ex) * l.a * sunC) * (0.4 + f0 * 3);
                 c += gl * fire * C_FIRE * f0 * 0.9;
+                float3 hearth = 0; if (l.b > 0.01) hearth = Hearth(i.ws); float heat = length(hearth); if (heat > 0.001) c += saturate(heat * 4) * gl * gl * pow(saturate(dot(r, hearth / heat)), max(ex * 0.35, 1)) * (0.5 + f0 * 3) * fire * C_FIRE * 2.5;
+                c += gl * gl * gl * pow(saturate(dot(r, MOON_DISC)), 90) * l.r * moonC * 2 * saturate(ng.y);
                 c = lerp(c, i.fog.rgb, i.fog.a); return half4(Finish(c), 1);
             }
             ENDHLSL

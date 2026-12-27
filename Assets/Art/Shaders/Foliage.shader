@@ -15,43 +15,43 @@ Shader "Misforged/Foliage"
             TEXTURE2D(_Color); SAMPLER(sampler_Color); TEXTURE2D(_Detail); TEXTURE2D(_Turf); TEXTURE2D(_Noise);
             CBUFFER_START(UnityPerMaterial) half _Cloth, _Wind, _Valley, _Lum, _Up; CBUFFER_END
             struct A { float4 p : POSITION; half3 n : NORMAL; half4 t : TANGENT; half4 c : COLOR; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct V { float4 p : SV_POSITION; half4 c : COLOR; float2 uv : TEXCOORD0; half3 n : TEXCOORD1; float3 ws : TEXCOORD2; half4 fog : TEXCOORD3; half4 t : TEXCOORD4; half h : TEXCOORD5; UNITY_VERTEX_OUTPUT_STEREO };
+            struct V { float4 p : SV_POSITION; half4 c : COLOR; float2 uv : TEXCOORD0; half3 n : TEXCOORD1; float3 ws : TEXCOORD2; half4 fog : TEXCOORD3; half4 t : TEXCOORD4; half h : TEXCOORD5; half4 fire : TEXCOORD6; UNITY_VERTEX_OUTPUT_STEREO };
             V vert(A i)
             {
                 V o; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 float3 w = TransformObjectToWorld(i.p.xyz); float t = _Time.y; half k = i.c.a * _Wind;
                 float g = Gust(w);
-                if (_Cloth > 0.5) { float a = i.uv.y * 9 + t * (3.2 + 2.6 * g) + w.x; w.xz += k * (WIND * (0.12 + 0.55 * g) + float2(0.36, 0.93) * sin(a) * (0.14 + 0.26 * g)); w.y += k * g * 0.10; }   // banners ripple from the pole down
+                if (_Cloth > 0.5) { float a = i.uv.y * 9 + t * (3.2 + 2.6 * g) + w.x; w.xz += k * (WIND * (0.12 + 0.55 * g) + float2(0.36, 0.93) * sin(a) * (0.14 + 0.26 * g)); w.y += k * g * 0.10; }
                 else { w.xz += k * (WIND * (0.10 + 0.62 * g) + (0.05 + 0.10 * g) * float2(sin(t * 2.3 + w.x * 1.7 + w.y * 2), cos(t * 1.9 + w.z * 1.9 + w.y * 1.6))); w.y -= k * g * 0.10; }
                 o.ws = w; o.p = TransformWorldToHClip(w); o.n = TransformObjectToWorldNormal(i.n); o.uv = i.uv; o.t = half4(TransformObjectToWorldDir(i.t.xyz), i.t.w * GetOddNegativeScale()); o.fog = Fog(w, AREA);
-                o.h = saturate((i.c.a - 0.088) * 7.6); half glow = _Lum; o.c = half4(Lin2(i.c.rgb), glow * (0.55 + 0.45 * i.c.a)); return o;
+                o.h = saturate((i.c.a - 0.088) * 7.6); float3 e = _Valley > 0.5 ? 0 : Hearth(w); float el = length(e); o.fire = half4(e / max(el, 0.001), min(el, 1.2) * _MfWake.w * Flicker(dot(w.xz, float2(0.23, 0.17)))); half glow = _Lum; o.c = half4(Lin2(i.c.rgb), glow * (0.55 + 0.45 * i.c.a)); return o;
             }
             half4 frag(V i, bool face : SV_IsFrontFace) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 float side = face ? 1.0 : -1.0; float3 flat = normalize(i.n * side), v = normalize(_WorldSpaceCameraPos - i.ws); half4 tex = SAMPLE_TEXTURE2D(_Color, sampler_Color, _Cloth > 0.5 ? i.uv * float2(3, 9) : i.uv); half a = 1; half3 alb = i.c.rgb * tex.rgb * (_Cloth > 0.5 ? 1.6 : lerp(1.5, 1.9, _Up)); half ao = 1;
-                float3 n = _Cloth > 0.5 ? flat : flat;
-                if (_Cloth < 0.5) { half4 q = SAMPLE_TEXTURE2D(_Detail, sampler_Color, i.uv); q.xy = q.xy * 2 - 1; float3 tn = normalize(i.t.xyz), bn = cross(normalize(i.n), tn) * i.t.w; q.xy *= _Valley > 0.5 ? 0.45 : 1.3; n = normalize(tn * q.x + bn * q.y + flat * lerp(0.5, 0.05, _Up) + float3(0, lerp(0.5, 1.5, _Up), 0) + v * 0.2); ao = q.b * (0.35 + 0.65 * q.b); if (_Up > 0.5) { ao = lerp(1, q.b, 0.5) * lerp(0.62, 1.15, i.h); tex.a *= smoothstep(0.02, 0.34, i.h + (tex.g - 0.30) * 0.9); } }     // the foot of each row breaks up into single blades     // each leaf turns its own way
+                float3 n = flat;
+                if (_Cloth < 0.5) { half4 q = SAMPLE_TEXTURE2D(_Detail, sampler_Color, i.uv); q.xy = q.xy * 2 - 1; float3 tn = normalize(i.t.xyz), bn = cross(normalize(i.n), tn) * i.t.w; q.xy *= _Valley > 0.5 ? 0.45 : 1.3; n = normalize(tn * q.x + bn * q.y + flat * lerp(0.5, 0.05, _Up) + float3(0, lerp(0.5, 1.5, _Up), 0) + v * 0.2); ao = q.b * (0.35 + 0.65 * q.b); if (_Up > 0.5) { ao = lerp(1, q.b, 0.5) * lerp(0.62, 1.15, i.h); tex.a *= smoothstep(0.02, 0.34, i.h + (tex.g - 0.30) * 0.9); } }
                 if (_Cloth < 0.5) { tex.a *= smoothstep(0.02, 0.30, abs(dot(flat, v))); alb = lerp(alb, dot(alb, 0.333) * half3(0.86, 1.04, 1.02), (_Lum + _Up > 0 ? 0 : 0.28) * (1 - AREA)); a = saturate((tex.a - 0.42) / max(fwidth(tex.a), 0.001) + 0.5); clip(a - 0.02); }
                 if (_Cloth > 0.5)
                 {
                     float2 q = float2(i.uv.x - 0.5, i.uv.y); float trim = step(0.41, abs(q.x)) * step(abs(q.x), 0.445);
-                    float2 e = float2(q.x - (q.y - 0.60) * 0.35, q.y - 0.60); // device: three claw cuts, like marks left by a blade
+                    float2 e = float2(q.x - (q.y - 0.60) * 0.35, q.y - 0.60);
                     float cut = abs(abs(e.x) < 0.07 ? e.x : abs(e.x) - 0.15); trim = max(trim, step(cut, 0.030 * saturate(1.0 - abs(e.y) / (abs(e.x) < 0.07 ? 0.15 : 0.11))));
                     alb = lerp(alb, half3(0.62, 0.36, 0.11), trim);
                 }
                 half cloud = 1;
                 if (_Up > 0.5)
-                {   // roots are the color of the ground they stand in, so no blade ever starts from nowhere
+                {
                     half4 z = SAMPLE_TEXTURE2D(_Noise, sampler_Color, i.ws.xz * 0.0042 - WIND * _Time.y * 0.0055); half3 root = i.c.rgb * SAMPLE_TEXTURE2D_BIAS(_Turf, sampler_Color, i.ws.xz * 0.61, 3).rgb * (1.25 + 0.9 * z.g);
                     alb = Dusk(lerp(root, alb * (0.75 + 0.5 * z.g), smoothstep(0.05, 0.75, i.h)), AREA); cloud = 0.42 + 0.9 * smoothstep(0.30, 0.66, z.r);
                 }
-                half back = saturate(dot(-v, MOON)); back = (back * back * 0.7 + saturate(dot(-n, MOON)) * 0.75) * (1 - _Valley * 0.6);
+                half back = saturate(dot(-v, MOON_DISC)), leaf = 1 - _Cloth * 0.7; back *= back; back = (back * (0.55 + 1.1 * back) + saturate(dot(-n, MOON)) * 0.75) * (1 - _Valley * 0.6);
                 half3 moonC = C_MOON * (1 - AREA * 0.75) * cloud, sunC = C_SUN * AREA;
                 half3 c = alb * ao * ((saturate(dot(n, MOON)) * 0.6 + back) * (moonC + sunC) + lerp(C_AMB, C_DAY, AREA) * (0.75 + 0.35 * n.y));
-                
+                half thru = saturate(dot(-n, i.fire.xyz)) * leaf; c += alb * i.fire.w * C_FIRE * (saturate(dot(n, i.fire.xyz)) * ao + 0.10) + alb * sqrt(alb) * i.fire.w * thru * C_FIRE * 1.3;
                 c += alb * i.c.a * 0.8 * (0.85 + 0.25 * sin(_Time.y * 0.8 + i.ws.x + i.ws.y * 0.7));
-                c = lerp(c, i.fog.rgb, i.fog.a); return half4(Finish(c), a);
+                c = lerp(c, i.fog.rgb, i.fog.a); return half4(Unband(Finish(c), i.p.xy), a);
             }
             ENDHLSL
         }

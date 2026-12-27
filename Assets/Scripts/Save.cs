@@ -1,0 +1,40 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[System.Serializable]
+public class Settings
+{
+    public bool lefty, room, jogs = true, darken = true, subtitles = true, flashes = true; public float height, bounce = 1, sound = 1, music = .6f; public int[] keys = (int[])Binds.Default.Clone();
+}
+
+public enum Act { Forward, Back, Left, Right, Grab, Sheathe, Fire, Wind, Water, Stone, Cancel, Throw, Smear, Menu, Hurl }
+public static class Binds
+{
+    public static readonly string[] Names = { "Walk forward", "Walk back", "Walk left", "Walk right", "Grab, let go", "Put sword away", "Fire", "Wind", "Water", "Stone", "Cancel spell", "Throw spell", "Smear on sword", "Menu", "Throw sword, call it back" };
+    public static readonly int[] Default = { (int)Key.W, (int)Key.S, (int)Key.A, (int)Key.D, (int)Key.E, (int)Key.F, (int)Key.Digit1, (int)Key.Digit2, (int)Key.Digit3, (int)Key.Digit4, (int)Key.Q, (int)Key.G, (int)Key.R, (int)Key.M, (int)Key.T };
+    public static Key Of(Act a) => (Key)Save.Now.settings.keys[(int)a];
+    public static bool Held(Act a) => Keyboard.current != null && Keyboard.current[Of(a)].isPressed;
+    public static bool Down(Act a) => Keyboard.current != null && Keyboard.current[Of(a)].wasPressedThisFrame;
+    public static void Set(Act a, Key k) { var all = Save.Now.settings.keys; int had = System.Array.IndexOf(all, (int)k); if (had >= 0) all[had] = all[(int)a]; all[(int)a] = (int)k; }
+}
+
+public static class Save
+{
+    [System.Serializable] public class Data { public int version = 1, round = 1, step, held = -1; public List<int> known = new(); public List<SwordData> swords = new(); public Settings settings = new(); }
+    static Data now; public static Data Now => now ??= Load(); public static string File_ = null; static string Where => File_ ?? Path.Combine(Application.persistentDataPath, "misforged.json");
+    public static bool On = !Application.isBatchMode;
+
+    public static void Forget() => now = null;
+    static Data Load()
+    {
+        if (!On || !File.Exists(Where)) return new Data();
+        try { var d = JsonUtility.FromJson<Data>(File.ReadAllText(Where)) ?? new Data(); d.settings ??= new(); if (d.settings.keys == null || d.settings.keys.Length != Binds.Default.Length) d.settings.keys = (int[])Binds.Default.Clone(); d.round = Mathf.Max(1, d.round); d.swords.RemoveAll(s => s == null || s.metal == null || s.metal.Length != SwordData.U * SwordData.V || s.mix == null || s.mix.Length != 4); return d; }
+        catch (System.Exception x) { Debug.LogWarning("MISFORGED save could not be read, kept as .bad: " + x.Message); try { File.Copy(Where, Where + ".bad", true); } catch (IOException) { } return new Data(); }
+    }
+    public static void Write()
+    {
+        if (!On) return; try { string next = Where + ".new"; File.WriteAllText(next, JsonUtility.ToJson(Now)); if (File.Exists(Where)) File.Replace(next, Where, null); else File.Move(next, Where); } catch (IOException x) { Debug.LogWarning("MISFORGED could not save: " + x.Message); }
+    }
+}

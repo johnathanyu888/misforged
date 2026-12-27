@@ -25,6 +25,8 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _Burn: 0
+    - _Crust: 0
     - _Power: 1.5
     - _Rune: 1
     m_Colors: []

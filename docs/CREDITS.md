@@ -34,3 +34,9 @@ Everything below is CC0 or public domain, so credit isn't required. We give it a
 | Light, Noise, Waves, Relief, Mirror | Made by our scripts in `ArtSource/` and `WorldBuilder.cs` | Ours |
 
 We changed color, size and channel layout. The scripts show exactly how.
+
+## Text
+
+| Thing | Source | License |
+|---|---|---|
+| Letters in the game | Liberation Sans, which comes with Unity's TextMeshPro. License text: `Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt` | SIL Open Font License |

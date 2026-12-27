@@ -1,6 +1,6 @@
 # Misforged
 
-**Pour it. Shape it. Fight with it.** Any sword you can make with your hands is a sword you can fight with.
+**Pour it. Hammer it. Fight with it.** Any sword you can forge is a sword you can fight with.
 
 First-person sword fighting for PICO, made in Unity. Forge a sword of any shape, fight a medieval army, discover your own spells, and bring a dark world back to life. Updated Dec 26, 2026.
 Submissions close **Feb 1, 2027, 3:00pm EST**.
@@ -12,7 +12,7 @@ Submissions close **Feb 1, 2027, 3:00pm EST**.
 **Apply for a loaner PICO Space Pro on Dec 29, with a clip of the first working test.** The last day is Dec 30, so apply even if the clip isn't ready. Form: https://xrbootcamp.typeform.com/to/fUzpTv6K. One option is "a loaned headset sent to me". PICO decides who gets one, and they contact people by Jan 15. It would open the headset prizes, which need a public GitHub repo and count as a separate submission. Keep every asset free to share publicly. Draft answers:
 - **New or port:** a new project
 - **Name:** Misforged
-- **What it does and why it needs a headset:** "You pour glowing metal, shape it into a sword of any shape with your bare hands, and fight a medieval army with it. You also cast elements with one-hand signs, stack them in the air to discover new spells, and bat them at enemies with your sword. It depends on precise finger and two-hand tracking at real scale, so a webcam in the emulator can't tell us whether shaping metal or swinging the sword feels right."
+- **What it does and why it needs a headset:** "You pour glowing metal, hold it down and hammer it into a sword of any shape, and fight a medieval army with it. You also cast elements with one-hand signs, stack them in the air to discover new spells, and bat them at enemies with your sword. It depends on precise finger and two-hand tracking at real scale, so a webcam in the emulator can't tell us whether shaping metal or swinging the sword feels right."
 - **Built with:** Unity
 - **Progress:** early prototype, with a link to the clip
 - **Return shipping:** "Maybe, depending on the price"
@@ -39,7 +39,7 @@ Single player comes first. Multiplayer gets decided once it works.
 If you die, your sword breaks but you get its materials back. Then you retry the round.
 
 ### Gathering
-- **Starting area:** bronze ore and pine lie around on the ground. Reach toward a piece and close your fist, and it jumps to your hand. Carry it to the forge, one piece in each hand.
+- **Starting area:** bronze ore and pine lie around on the ground. Hold your open palm toward a piece and it floats to you, like magic. Close your hand to take it, or turn your palm away to let it fall. Whatever would come gets a glowing outline first, so you always know what you're about to pull. Closing your fist at a piece also works, and it jumps straight to your hand. Carry it to the forge, one piece in each hand.
 - **Pickaxe:** a pickaxe stands by the forge. Swing it at an ore rock to break pieces off: bigger swings break off more.
 - **After a round:** pull drops to your hand the same way. They then land in a pile beside the forge, so you don't make ten trips (suggested, not decided).
 
@@ -54,12 +54,18 @@ You can make **any shape**: a katana, a giant slab, a hook, a fish.
 
 1. **Melt:** drop metal into the forging box.
 2. **Pour** it onto the slab, wherever you want.
-3. **Shape** it with bare hands. The metal follows your hand's real shape: a flat palm spreads it, a cupped hand curves it, a fingertip cuts a groove.
-4. **Hammer** it flat. Thin metal cuts and thick lumps bash. Edges thin enough to cut glow brighter.
+3. **Hammer** it into shape. Hold the metal down with your other hand or the tongs, and hit it: hard blows spread it, blows on the edge narrow it. Bare hands do not shape metal (changed Dec 27, 2026).
+4. **Hammer** it flat. Hold the piece still with the tongs in one hand and strike with the other: metal nobody holds jumps away and takes little of the blow. The hammer has weight, bounces off, and kicks your arm back. Thin metal cuts and thick lumps bash. Edges thin enough to cut glow brighter.
 5. **Dip it in water.** It hisses, steams and goes hard. Every thin edge comes out sharp, and the shape is final.
 
 ### Always sharp
-There is no sharpening step, and swords never go dull from use.
+There is no sharpening step, and swords never go dull. They do wear out (changed Dec 26, 2026):
+- **Toughness:** every hammer blow makes the blade tougher, and every time you heat it, hammer it and dip it again adds more. Blows count for less after 40 in one heating.
+- **Wear:** hitting stone, shields and steel wears it most, clean cuts hardly at all. Cracks show when it is close to breaking. Hammering a hot blade mends it.
+- **Bond:** joining the handle right on the beat makes the whole sword last twice as long as a bad join.
+- **Too hot to hold:** a bare hand closed on a glowing blade springs open and jumps back. Carry it with the tongs, or by its handle once it has one.
+- **Breaking:** a worn-out sword breaks and its materials go back to the forge.
+
 - **A first sword always works.** Any blade that's been hammered flat takes a grunt's limb off in one good hit.
 - **The angle is forgiving.** A hit within about 60 degrees of the edge counts as a cut, because new players often hit with the flat side.
 - **Better swords cut deeper.** Thinner edges, better metal and more weight get through armor.
@@ -67,7 +73,7 @@ There is no sharpening step, and swords never go dull from use.
 
 ### Swords are permanent
 - No undo, no reset button, and no taking a finished sword apart.
-- **Reheat to change it:** hold the sword by its handle and put the blade in the fire. It glows and goes soft, and you keep molding from the shape it has now. Dip it again to set it.
+- **Reheat to change it:** hold the sword by its handle and put the blade in the fire. It glows and goes soft, and you keep hammering from the shape it has now. Dip it again to set it.
 - **Old swords** hang on a rack at the forge, and you take one into each round (suggested, not decided).
 - **Upgrade it:** pour new metal onto the hot blade. It gets better and heavier (suggested, not decided).
 
@@ -108,12 +114,15 @@ Every sword's weight, balance point and swing come from the exact shape you forg
 - **Short and light:** follows your hand almost instantly, but cuts shallow and has little reach.
 - **Balance fixes:** taper the blade toward the tip, or use a heavier guard or handle, to bring the balance point back to your hand.
 - **Two hands** (suggested, not decided): on a long handle, a second hand gives you much more control. The catch is that you can't cast with it. That makes handle length a real choice.
+- **Bodies obey balance:** a blow turns and bends the body the way it was going. The dying go limp, and topple only if their center of balance ends up past their feet, counting the push and any missing limbs. Otherwise they sink to their knees. Bones, empty armor and frozen bodies come apart.
 - **Near misses cut cloth:** a blade that misses the body still slices any cape, skirt or tabard it passes through, and the piece falls to the floor.
 - **Edges:** curved edges slice, points stab, and thick parts bash.
 - **Waving faster doesn't help.** Hits use how the sword itself moves, and a heavy sword can't move faster than its weight allows.
 - **Any sword can be used.** A ridiculous one can drag its tip on the ground, and you can still heave it around.
 
 A small glowing dot shows the balance point while you shape the blade, so you can see the problem before you dip it.
+
+**Throwing it:** draw your arm back, snap it forward and open your hand, and the sword flies off as fast as your arm moved. Without a real wind-up nothing is thrown. It goes spinning, cutting whatever it goes through. A shield or a wall stops it. It stays where it lands. Point your open palm at it and it flies back from any distance, cutting on the way; close your hand to catch it. With a mouse, hold T to draw back, let go to throw, and press T again to call it.
 
 ### Magic: one hand casts, the other holds the sword
 Think of it as a **pot floating in the air** that you drop elements into.
@@ -180,7 +189,7 @@ A sword holds one locked element, and a new crystal replaces it. You can pull a 
 - **Grunts, most of every round:** skeletons, bandits, goblins and haunted armor. One new kind joins at a time.
 - **Knights:** tougher, and they block.
 - **Wizards:** they keep their distance and cast at you. A raised arm means cut downward, and an arm out to the side means cut sideways. Cut it right and you can grab the spell and add it to your pot.
-- No blood. Enemies break into pieces, armor and light. Bandits drop their gear and fade.
+- Living enemies bleed and show wounds; skeletons break into bone chips; armor throws sparks (changed Dec 27, 2026, was no blood). Bandits drop their gear and fade.
 - Never more than four at once, and only two attack together.
 - They can come from different sides. You hear anyone behind you before they attack.
 
@@ -287,7 +296,7 @@ Exploring a map, saving clips, more maps, a shield.
 
 PICO's own demo already shows a sword and shield appearing when you close your fists. So **holding a sword is not our idea to sell.** These are:
 
-1. **Any sword you can shape, you can fight with.** You pour and shape it with bare hands, and its real edges do the cutting.
+1. **Any sword you can shape, you can fight with.** You pour it and hammer it out, and its real edges do the cutting.
 2. **You discover magic by making it.** Sign elements with one hand, stack them in a floating pot, squeeze it into shape, and launch it with the sword you made.
 3. **Winning brings the world back to life** around you.
 4. **You cut your room open.** You make your first sword in your real room, and its first slice lets the other world in.
@@ -323,7 +332,11 @@ Every enemy is built from the material it drops. You can see what you'll get bef
 - **Wizards:** a hood and robes over bodies of ice crystal. No armor. Drop mana crystals: cloudy, then clear.
 - **The dragon:** forged from skysteel, with a bright crystal heart burning in its chest.
 
-When you cut them, the edges glow like hot metal. That means no blood, which suits a public contest, and it matches the forge.
+**How they think:** they see your blade, thrown sword and spells coming, but only after a human-like delay. At most two attack at once, and the rest spread around you.
+- **Skeletons** are slow and simple. **Goblins** hop out of reach, flank, and lose their nerve when a friend falls. **Bandits** feint. **Knights** block, strike back and follow up. **Haunted armor** never dodges, it just keeps coming. **Wizards** keep their distance and wait for a clear shot.
+- They swing at the side your sword isn't on, and press harder when you look away or miss.
+
+When you cut them, the edges glow like hot metal for a moment. Living enemies also bleed dark red (changed Dec 27, 2026).
 
 ### How we make them
 - Build every model in Blender, from separate solid pieces, so limbs come off cleanly and one method works for all of them.
@@ -374,7 +387,7 @@ The forging box and slab, a water barrel, a sword rack, a bell, ore, four metals
 - **Small movements:** hands must stay 20 to 60 cm from the webcam, so short wrist cuts have to make full sword arcs.
 - **Lost tracking:** keep the last motion briefly, and never count a hit on the frame a hand reappears.
 - **The slab:** tilted toward you at chest height, so the cameras can see your fingers.
-- **Metal:** a grid on the slab that stores how thick the metal is in each small square. All 26 points of your hand push it, so it follows the hand's real shape and curve. The amount never changes, so size always comes from the metal you put in. Save this grid with each sword, so reheating brings back its exact shape.
+- **Metal:** a grid on the slab that stores how thick the metal is in each small square. Hammer blows push it by their real speed and place; hands only hold it down. The amount never changes, so size always comes from the metal you put in. Save this grid with each sword, so reheating brings back its exact shape.
 - **Turning it into a sword:** trace the outline of the metal, give it thickness, and use that same outline for hits. Small loose bits are removed.
 - **Two-hand moves:** joining and smearing trigger while the hands are still about 15 to 20 cm apart.
 - **Sharp edges:** read the metal's thickness along the outline. Under the limit it cuts, over it bashes. Set the limit high, so only a real lump counts as blunt.
@@ -393,7 +406,7 @@ The forging box and slab, a water barrel, a sword rack, a bell, ore, four metals
 - **Groups:** never more than four enemies, and a simple turn system decides who attacks.
 - **Rune:** save the line your finger draws and place it on the blade.
 - **Quest build:** the game only talks to Unity's shared hand system, so the same project can also be built for Quest.
-- **Mouse mode:** drag to push metal or carve wood, click to hammer and squeeze, drag to slash, number keys for signs, the scroll wheel to curl your fingers, and one key to cancel. Every key can be changed. Judges without a webcam must be able to forge and finish a run. It also lets us work without the emulator running.
+- **Mouse mode:** drag to carve wood, click to hammer and squeeze, drag to slash, number keys for signs, the scroll wheel to curl your fingers, and one key to cancel. Every key can be changed. Judges without a webcam must be able to forge and finish a run. It also lets us work without the emulator running.
 
 ---
 
@@ -416,7 +429,7 @@ These are the risky parts, so try them before building everything around them. T
 | Jogging on the spot, on Quest | Starts and stops within half a second. 20 ducks, dodges and swings never start a run. Running works the same with arms still, swinging or casting | Low-energy mode becomes the main way to play |
 | Jogging for 5 minutes | You feel fine and stay in your spot | Shorter rounds, slower speed |
 | Holding a tool in a closed fist, on webcam and Quest | The knife shaves where you aim and never drops by itself, 9 out of 10 | The tool sticks to your hand until you open it wide |
-| Fingers push metal into a shape | You can make a star in under a minute | Draw the outline with one finger, then hammer |
+| Hammer blows push metal into a shape | You can make a star in under a minute | Draw the outline with one finger, then hammer |
 | Normal, long and heavy swords feel different, on Quest | A friend can tell which is which without being told, and nobody finds it annoying after 5 minutes | Keep the slow swing and reduce the sag |
 | First swords cut (once hammering works) | Five people's first swords all take the dummy's arm off in one good hit | Raise the thickness limit |
 | Cutting the arm feels great | You keep doing it for fun | Fix this before anything else |

@@ -2,7 +2,6 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-/// Checks that the unseen player body is hit when it should be and missed when it should be.
 public static class PlayerBodyTest
 {
     static void Check(bool ok, string what) { Debug.Log($"MISFORGED body test: {(ok ? "pass" : "FAIL")} - {what}"); if (!ok) throw new System.Exception("Body test failed: " + what); }
@@ -13,7 +12,6 @@ public static class PlayerBodyTest
         EditorSceneManager.OpenScene("Assets/Scenes/Courtyard.unity"); Check(Object.FindFirstObjectByType<PlayerBody>() is { } own && own.head == Camera.main.transform && own.floor, "the scene's player has a body tied to the headset and the floor");
         var b = new GameObject("test").AddComponent<PlayerBody>(); var ahead = Quaternion.identity; const float dt = 1 / 72f; PlayerBody.Part part; Vector3 at;
         void Stand(Vector3 eye, Quaternion look) { b.Moved(); b.eyes = 1.6f; b.Track(eye, look, 0, dt); b.Track(eye, look, 0, dt); }
-        // a level swing from right to left at a height, reaching z, in a number of frames
         bool Swing(float y, int frames, float z = -.3f) { for (int i = 0; i < frames; i++) { Vector3 H(int k) => new(Mathf.Lerp(.9f, -.9f, (float)k / frames), y, .9f); Vector3 T(int k) => new(H(k).x, y, z); if (b.Hit(H(i), T(i), H(i + 1), T(i + 1), .01f, out part, out at)) return true; } part = PlayerBody.Part.None; return false; }
 
         Stand(new(0, 1.6f, 0), ahead);

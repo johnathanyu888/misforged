@@ -6,7 +6,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-/// Builds the courtyard scene from the art files. Menu: Misforged > Build World.
 public static class WorldBuilder
 {
     const string Art = "Assets/Art/", Scene = "Assets/Scenes/Courtyard.unity";
@@ -20,7 +19,7 @@ public static class WorldBuilder
             if (!assetPath.StartsWith(Art)) return;
             var m = (ModelImporter)assetImporter;
             m.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription; m.importAnimation = false; m.animationType = Enemies.Append("Gauntlet").Contains(Path.GetFileNameWithoutExtension(assetPath)) ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None; m.avatarSetup = ModelImporterAvatarSetup.NoAvatar; m.optimizeGameObjects = false;
-            m.importTangents = ModelImporterTangents.CalculateMikk; m.importNormals = ModelImporterNormals.Import; m.indexFormat = ModelImporterIndexFormat.Auto; m.isReadable = Enemies.Append("Props").Contains(Path.GetFileNameWithoutExtension(assetPath));      // clothes are cut while playing
+            m.importTangents = ModelImporterTangents.CalculateMikk; m.importNormals = ModelImporterNormals.Import; m.indexFormat = ModelImporterIndexFormat.Auto; m.isReadable = Enemies.Append("Props").Append("Gauntlet").Contains(Path.GetFileNameWithoutExtension(assetPath));
             m.importLights = m.importCameras = false; m.generateSecondaryUV = false;
         }
         void OnPreprocessTexture()
@@ -48,11 +47,10 @@ public static class WorldBuilder
     static Material Surface(string n, string tex, float bump, float gloss, float metal, float moss, float wet = 0, float age = 0, float deep = 0) =>
         Mat(n, "World", ("_Color", Tex(tex)), ("_Detail", Tex(tex + "_n")), ("_Light", Tex("Light")), ("_Bump", bump), ("_Gloss", gloss), ("_Metal", metal), ("_Moss", moss), ("_Wet", wet), ("_Age", age), ("_Deep", deep));
 
-    static Material Surface(string n, string color, string detail, float bump, float gloss) =>       // one of a kind, with its own unwrapped pictures: no tiling moss, age or depth
+    static Material Surface(string n, string color, string detail, float bump, float gloss) =>
         Mat(n, "World", ("_Color", Tex(color)), ("_Detail", Tex(detail)), ("_Light", Tex("Light")), ("_Bump", bump), ("_Gloss", gloss), ("_Metal", 0f), ("_Moss", 0f), ("_Wet", 0f), ("_Age", 0f), ("_Deep", 0f));
 
     static Material GearMat() => Mat("Gear", "Gear", ("_Color", AssetDatabase.LoadAssetAtPath<Texture2DArray>(Art + "Textures/Gear.png")), ("_Detail", AssetDatabase.LoadAssetAtPath<Texture2DArray>(Art + "Textures/Gear_n.png")), ("_Power", 2f));
-    // Characters and hero props carry their own two pictures; everything else shares Gear.
     internal static Material HeroMat(string n) => AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "Textures/" + n + "_c.png") == null ? GearMat() : Mat(n, "Hero", ("_Color", Tex(n + "_c")), ("_Detail", Tex(n + "_n")), ("_Bump", 1f), ("_Power", 3f));
     static readonly string[] Big = { "ForgingBox", "ForgingSlab", "WaterBarrel", "SwordRack", "Bell", "TrainingDummy", "MoltenPool" };
     static Material PropMat(string n) => HeroMat(Big.Contains(n) ? "PropsBig" : n.StartsWith("Ore") || n.StartsWith("Ingot") || n.StartsWith("Wood") || n.StartsWith("Crystal") ? "PropsRaw" : "PropsSmall");
@@ -60,7 +58,6 @@ public static class WorldBuilder
     {
         var mesh = AssetDatabase.LoadAllAssetsAtPath(Art + "Models/Props.fbx").OfType<Mesh>().First(m => m.name == name); var g = Put(root, name, mesh, PropMat(name)); g.transform.SetLocalPositionAndRotation(at, Quaternion.Euler(0, turn, 0)); return g;
     }
-    // Two pictures of the whole valley taken from the lake, one at night and one at sunrise. The water mirrors them, so it needs no second camera.
     // shortcut: uncompressed, about 16 MB in memory; compress to ASTC if headset memory gets tight
     static void Mirror(Material water)
     {
@@ -90,7 +87,7 @@ public static class WorldBuilder
         var mats = new Dictionary<string, Material> {
             ["Floor"] = Surface("Floor", "Floor", 1.4f, 1.1f, 0, 1, .8f, .8f, .035f), ["Masonry"] = Surface("Masonry", "Masonry", 1.5f, .9f, 0, 1, 0, 1, .05f), ["Stone"] = Surface("Stone", "Stone", 1.4f, .7f, 0, .8f, 0, .8f, .015f), ["Scan"] = Surface("Scan", "Scan", 1.2f, .6f, 0, .25f, 0, .5f),
             ["Wood"] = Surface("Wood", "Wood", 1.5f, .8f, 0, .3f, 0, .8f, .01f), ["Metal"] = Surface("Metal", "Metal", 1, 1, 1, 0), ["Bark"] = Surface("Bark", "Bark", 1.8f, .7f, 0, .8f, 0, .6f, .02f), ["Tree"] = Surface("Tree", "Tree_c", "Tree_n", 1.25f, .45f), ["Bough"] = Surface("Bough", "Bough_c", "Bough_n", 1.25f, .45f), ["Ink"] = Surface("Ink", "Stone", 0, 0, 0, 0),
-            ["Ember"] = Mat("Ember", "Glow", ("_Power", 2.7f), ("_Rune", 0f)), ["Glow"] = Mat("Glow", "Glow", ("_Power", 4f), ("_Rune", 0f)), ["Sigil"] = Mat("Sigil", "Glow", ("_Power", 1.5f), ("_Rune", 1f)),
+            ["Ember"] = Mat("Ember", "Glow", ("_Power", 2.7f), ("_Rune", 0f), ("_Crust", 1f)), ["Glow"] = Mat("Glow", "Glow", ("_Power", 4f), ("_Rune", 0f)), ["Sigil"] = Mat("Sigil", "Glow", ("_Power", 1.5f), ("_Rune", 1f)),
             ["Leaf"] = Mat("Leaf", "Foliage", ("_Color", Tex("Leaf")), ("_Detail", Tex("Leaf_n")), ("_Cloth", 0f), ("_Wind", 1f)), ["Cloth"] = Mat("Cloth", "Foliage", ("_Color", Tex("Cloth")), ("_Cloth", 1f), ("_Wind", 1.5f)),
             ["Turf"] = Mat("Turf", "Foliage", ("_Turf", Tex("Grass")), ("_Noise", noise), ("_Color", Tex("Leaf")), ("_Detail", Tex("Leaf_n")), ("_Cloth", 0f), ("_Wind", 1f), ("_Up", 1f)), ["Bloom"] = Mat("Bloom", "Foliage", ("_Color", Tex("Leaf")), ("_Detail", Tex("Leaf_n")), ("_Cloth", 0f), ("_Wind", 1.2f), ("_Lum", .30f)), ["Pine"] = Mat("Pine", "Foliage", ("_Color", Tex("Leaf")), ("_Detail", Tex("Leaf_n")), ("_Cloth", 0f), ("_Wind", 0f), ("_Valley", 1f)), ["Land"] = Mat("Land", "Land", ("_Grass", Tex("Grass")), ("_GrassN", Tex("Grass_n")), ("_Pave", Tex("Floor")), ("_PaveN", Tex("Floor_n")), ("_Dirt", Tex("Dirt")), ("_DirtN", Tex("Dirt_n")), ("_RockN", Tex("Rock_n")), ("_Relief", Tex("Relief_n")), ("_Shade", Tex("Shade")), ("_Rock", Tex("Rock")), ("_Noise", noise)), ["Water"] = Mat("Water", "Water", ("_Waves", Tex("Waves_n"))), ["Far"] = Mat("Far", "Far", ("_Color", Tex("Masonry"))),
             ["Fall"] = Mat("Fall", "Veil", ("_Noise", noise), ("_Tint", new Color(.42f, .52f, .70f, .75f)), ("_Move", new Vector4(.6f, .5f, 0, -.10f)), ("_Sky", .35f), ("_Shape", 1f)) };
@@ -110,17 +107,15 @@ public static class WorldBuilder
         foreach (var r in camp.GetComponentsInChildren<MeshRenderer>()) { Quiet(r); r.sharedMaterial = GearMat(); }
         var stone = Mat("Statue", "Hero", ("_Color", Tex("Knight_c")), ("_Detail", Tex("Knight_n")), ("_Rock", Tex("Stone")), ("_Bump", 1f), ("_Stone", 1f)); var knight = AssetDatabase.LoadAllAssetsAtPath(Art + "Models/Statue.fbx").OfType<Mesh>().First();
         foreach (int s in new[] { -1, 1 }) { var g = Put(root, "Stone Knight", knight, stone); g.transform.SetLocalPositionAndRotation(new(s * 7.35f, 1.28f, 8.7f), Quaternion.Euler(0, s * -142, 0)); g.transform.localScale = Vector3.one * 1.75f; }
-        var ways = new GameObject("Ways In").transform; ways.SetParent(root, false);                                  // where enemies enter, and which way they face
+        var ways = new GameObject("Ways In").transform; ways.SetParent(root, false);
         foreach (var (n, p, turn) in new[] { ("Iron Gate", new Vector3(0, -.4f, -21), 0f), ("Breach", new Vector3(-13.5f, -.4f, -16.5f), 40f), ("Broken Gate", new Vector3(3, 0, 24), 180f), ("Cold Forge", new Vector3(.2f, -.4f, -29.6f), 0f), ("West Door", new Vector3(-4.6f, -.4f, -20.8f), 90f), ("East Door", new Vector3(4.7f, -.4f, -18.2f), -90f), ("Far Road", new Vector3(0, -.4f, -40), 0f) }) { var g = new GameObject(n).transform; g.SetParent(ways, false); g.SetLocalPositionAndRotation(p, Quaternion.Euler(0, turn, 0)); }
         var low = new List<Vector3>(); var lt = new List<int>(); var lu = new List<Vector2>();
-        foreach (var (x, y, z, s) in new[] { (0f, .16f, 0f, 9.3f) }) { int b = low.Count; foreach (var q in new Vector2[] { new(0, 0), new(1, 0), new(0, 1), new(1, 1) }) { low.Add(new(x + (q.x * 2 - 1) * s, y, z + (q.y * 2 - 1) * s)); lu.Add(q); } lt.AddRange(new[] { b, b + 2, b + 1, b + 1, b + 2, b + 3 }); }
+        foreach (var (x, y, z, s) in new[] { (0f, .07f, 0f, 9.3f) }) { int b = low.Count; foreach (var q in new Vector2[] { new(0, 0), new(1, 0), new(0, 1), new(1, 1) }) { low.Add(new(x + (q.x * 2 - 1) * s, y, z + (q.y * 2 - 1) * s)); lu.Add(q); } lt.AddRange(new[] { b, b + 2, b + 1, b + 1, b + 2, b + 3 }); }
         Put(root, "Low Mist", Save(Make(low, lt, lu), "LowMist"), Mat("LowMist", "Veil", ("_Noise", noise), ("_Tint", new Color(1, 1, 1, .15f)), ("_Move", new Vector4(.055f, 0, .022f, 0)), ("_Sky", 1f), ("_Shape", 3f)));
 
-        // the forge corner, and the bell that starts a round
         Prop(root, "ForgingSlab", new(6.6f, 0, 1.6f), -70); Prop(root, "ForgingBox", new(6.7f, .86f, 1.3f), 110); Prop(root, "MoltenPool", new(6.7f, 1.13f, 1.3f), 110); Prop(root, "WaterBarrel", new(8.4f, 0, 2.9f)); Prop(root, "SwordRack", new(7.9f, 0, -3.6f), 125);
         Prop(root, "TrainingDummy", new(-6.6f, 0, -3.4f), 60); Prop(root, "Bell", new(3.9f, 0, 8.3f), 200);
 
-        // the headset rig comes from PICO's template scene
         var sample = EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity", OpenSceneMode.Additive);
         foreach (var g in sample.GetRootGameObjects()) if (g.name.StartsWith("XR ")) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(g, scene);
         EditorSceneManager.CloseScene(sample, true); EditorSceneManager.SetActiveScene(scene);
@@ -154,7 +149,6 @@ public static class WorldBuilder
         foreach (var x in new[] { -3f, -1.2f, .8f, 2.6f, 5.8f, -7.4f }) { var p = new Vector3(x, F(8.5f, 10), 12.5f); var s = Quaternion.AngleAxis(F(-25, 25), L) * Vector3.right * F(.8f, 1.5f); float len = 19; int b = v.Count; v.Add(p - s); v.Add(p + s); v.Add(p - s * 1.5f + L * len); v.Add(p + s * 1.5f + L * len); uv.AddRange(new Vector2[] { new(0, 0), new(1, 0), new(0, 1), new(1, 1) }); t.AddRange(new[] { b, b + 1, b + 2, b + 2, b + 1, b + 3 }); }
         return Make(v, t, uv);
     }
-    // the art scripts save lights as rows of numbers in Blender axes (z up)
     static IEnumerable<float[]> Rows(string file, int width)
     {
         var n = File.ReadAllText(Art + "Models/" + file + ".json").Split(new[] { '[', ']', ',', '{', '}', ':', '"', ' ' }, System.StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(s => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
@@ -173,7 +167,7 @@ public static class WorldBuilder
             for (int j = 0; j < 16; j++) Q(p + Vector3.up * .4f, 4, F(.010f, .022f), new Color(1, .56f, .22f, .16f), F(1.8f, 4.2f)); Q(p + Vector3.up * .9f, 6, s * .7f, new Color(.30f, .28f, .30f, .20f), 3.2f);
         }
         for (int i = 0; i < 90; i++) { float a = F(0, 6.283f), r = 13 * Mathf.Sqrt(F(.05f, 1)); Q(new Vector3(r * Mathf.Cos(a), F(.4f, 5), r * Mathf.Sin(a)), 2, F(.018f, .04f), F(0, 1) < .6f ? gold : teal); }
-        for (int i = 0; i < 130; i++) Q(new Vector3(F(-15, 5), F(3.4f, 9), F(-6, 6)), 3, F(.022f, .05f), Color.Lerp(new Color(1, .93f, .95f, 1), new Color(.98f, .72f, .82f, 1), F(0, 1)), F(3.4f, 9));       // blossom on the wind
+        for (int i = 0; i < 130; i++) Q(new Vector3(F(-15, 5), F(3.4f, 9), F(-6, 6)), 3, F(.022f, .05f), Color.Lerp(new Color(1, .93f, .95f, 1), new Color(.98f, .72f, .82f, 1), F(0, 1)), F(3.4f, 9));
         foreach (var l in Rows("lamps", 4)) Q(new(l[0], l[2] - .02f, l[1]), 1, .62f * l[3], new Color(1, .70f, .36f, .16f));
         foreach (var l in Rows("campfires", 5))
         {
@@ -182,19 +176,18 @@ public static class WorldBuilder
             for (int n = 0; n < (cold ? 16 : 6); n++) Q(p + Vector3.up * .3f, 4, F(.015f, .03f), tint, F(2, cold ? 6 : 3.6f));
             if (l[3] > .7f) for (int n = 0; n < 7; n++) Q(p + Vector3.up * .8f, 6, F(.9f, 1.5f), cold ? new Color(.30f, .24f, .52f, .30f) : new Color(.34f, .34f, .44f, .26f), F(7, 12));
         }
-        for (int n = 0; n < 12; n++) Q(new Vector3(11.6f, 10.8f, 0), 6, F(1.0f, 1.7f), new Color(.40f, .36f, .44f, .30f), F(8, 13));                     // forge chimney
-        for (int n = 0; n < 16; n++) Q(new Vector3(F(-9, 9), F(1.2f, 6.5f), F(-9, 11)), 5, F(1.6f, 3.4f), new Color(.80f, .88f, 1, .16f));                 // the wind itself, seen as thin silver lines
-        foreach (var l in Rows("way", 4)) Q(new(l[0], l[2], l[1]), 1, l[3], new Color(1, .60f, .24f, .30f));                                            // torches along their road
-        for (int n = 0; n < 16; n++) Q(new Vector3(F(-110, 120), F(2, 26), F(545, 600)), 6, F(16, 28), new Color(.34f, .26f, .40f, .30f), F(60, 110));       // smoke over the city
+        for (int n = 0; n < 12; n++) Q(new Vector3(11.6f, 10.8f, 0), 6, F(1.0f, 1.7f), new Color(.40f, .36f, .44f, .30f), F(8, 13));
+        for (int n = 0; n < 16; n++) Q(new Vector3(F(-9, 9), F(1.2f, 6.5f), F(-9, 11)), 5, F(1.6f, 3.4f), new Color(.80f, .88f, 1, .16f));
+        foreach (var l in Rows("way", 4)) Q(new(l[0], l[2], l[1]), 1, l[3], new Color(1, .60f, .24f, .30f));
+        for (int n = 0; n < 16; n++) Q(new Vector3(F(-110, 120), F(2, 26), F(545, 600)), 6, F(16, 28), new Color(.34f, .26f, .40f, .30f), F(60, 110));
         Q(new Vector3(-14, 20, 560), 1, 150, new Color(1, .44f, .16f, .10f)); Q(new Vector3(-6, 84, 625), 1, 62, new Color(1, .42f, .14f, .16f));
         var m = Make(v, t, uv, c, k); m.bounds = new Bounds(new Vector3(0, 20, 0), new Vector3(1500, 400, 1500)); return m;
     }
 
-    /// Renders fixed views so changes can be compared. Args after -shots: output folder.
     public static void Shots()
     {
         if (!File.Exists(Scene) || !System.Environment.GetCommandLineArgs().Contains("-keep")) Build(); else EditorSceneManager.OpenScene(Scene);
-        QualitySettings.SetQualityLevel(0);                         // review with the headset's own settings, edge smoothing included
+        QualitySettings.SetQualityLevel(0);
         var args = System.Environment.GetCommandLineArgs(); string dir = args[System.Array.IndexOf(args, "-shots") + 1]; Directory.CreateDirectory(dir);
         var cam = Camera.main; var w = Object.FindFirstObjectByType<World>(); var rt = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; cam.targetTexture = rt;
         var views = new (string n, Vector3 p, Vector3 at, float fov, float wake)[] {
@@ -211,7 +204,6 @@ public static class WorldBuilder
     }
     internal static void Snap(RenderTexture rt, string dir, string n) { RenderTexture.active = rt; var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); File.WriteAllBytes(Path.Combine(dir, n + ".jpg"), t.EncodeToJPG(90)); Object.DestroyImmediate(t); }
 
-    /// Renders every enemy and prop in the courtyard, for review. Nothing is saved to the scene.
     public static void Lineup()
     {
         QualitySettings.SetQualityLevel(0); EditorSceneManager.OpenScene(Scene); var args = System.Environment.GetCommandLineArgs(); string dir = args[System.Array.IndexOf(args, "-shots") + 1]; var cam = Camera.main; var mat = GearMat();
@@ -223,7 +215,7 @@ public static class WorldBuilder
         Look("e0_lineup", new(0, 1.5f, 4.2f), new(0, 1.0f, -1), 58); for (int i = 0; i < 6; i++) all[i].SetActive(false);
         for (int i = 0; i < 6; i++) { all[i].SetActive(true); all[i].transform.SetPositionAndRotation(new(0, 0, 0), Quaternion.Euler(0, 22, 0)); Look("e" + (i + 1) + "_" + Enemies[i], new(0, 1.3f, 2.1f), new(0, .98f, 0), 54); float hy = i == 1 ? .98f : 1.5f; Look("f" + (i + 1) + "_" + Enemies[i], new(-.28f, hy + .06f, .95f), new(0, hy - .06f, 0), 46); float fy = i == 1 ? 1.08f : 1.565f, fz = i == 1 ? .26f : .08f; Look("h" + (i + 1) + "_" + Enemies[i], new(.07f, fy + .01f, fz + .56f), new(.03f, fy - .01f, fz), 38); all[i].SetActive(false); }
         var d = Spawn("Dragon", new(0, 0, -2), 25); Look("e7_Dragon", new(2.2f, 1.7f, 5.6f), new(0, 2.5f, -2), 78); Look("f7_Dragon", new(2.6f, 3.2f, 3.4f), new(0, 3.9f, .6f), 62); d.SetActive(false);
-        var gl = new[] { Spawn("Gauntlet", new(.13f, 1.40f, .25f), 0), Spawn("Gauntlet", new(-.13f, 1.40f, .25f), 0) }; gl[1].transform.localScale = new(-1, 1, 1); Look("m7_gauntlets", new(0, 1.78f, .02f), new(0, 1.40f, .32f), 50);      // as the player sees their own hands
+        var gl = new[] { Spawn("Gauntlet", new(.13f, 1.40f, .25f), 0), Spawn("Gauntlet", new(-.13f, 1.40f, .25f), 0) }; gl[1].transform.localScale = new(-1, 1, 1); Look("m7_gauntlets", new(0, 1.78f, .02f), new(0, 1.40f, .32f), 50);
         gl[1].SetActive(false); gl[0].transform.SetPositionAndRotation(new(0, 1.40f, .3f), Quaternion.Euler(-62, 35, 0)); Look("m8_gauntlet", new(0, 1.45f, .92f), new(0, 1.42f, .3f), 34); gl[0].SetActive(false);
         var props = AssetDatabase.LoadAllAssetsAtPath(Art + "Models/Props.fbx").OfType<Mesh>().OrderBy(m => m.name).ToArray(); var big = new[] { "ForgingBox", "ForgingSlab", "WaterBarrel", "SwordRack", "Bell", "TrainingDummy", "MoltenPool" };
         Look("p1_forge", new(4.2f, 1.65f, 0), new(8.4f, .9f, .9f), 70); Look("p2_bell", new(2.6f, 1.6f, 5.2f), new(3.9f, 1.1f, 8.3f), 56); Look("p3_dummy", new(-4.6f, 1.5f, -2.2f), new(-6.6f, 1, -3.4f), 56);
@@ -231,7 +223,7 @@ public static class WorldBuilder
         {
             var root = new GameObject("tray").transform; var list = names.Split(' '); float step = 1.5f / list.Length;
             for (int i = 0; i < list.Length; i++)
-            {   // side by side, left to right as the camera sees them, each turned to its best side
+            {
                 var m = props.First(q => q.name == list[i]); var g = Put(root, m.name, m, PropMat(m.name)); float k = step * .84f / Mathf.Max(m.bounds.size.x, m.bounds.size.y, m.bounds.size.z);
                 var turn = m.name.StartsWith("Wood") ? Quaternion.Euler(28, 0, 62) : m.name.StartsWith("Ingot") ? Quaternion.Euler(38, 24, 0) : m.name is "OreSkysteel" ? Quaternion.Euler(12, 165, 0) : m.name.StartsWith("Guard") ? Quaternion.Euler(m.name == "GuardRound" ? 70 : 22, 18, 0) : m.name is "Hammer" or "Pickaxe" ? Quaternion.Euler(0, 62, 24) : m.name is "CarvingKnife" ? Quaternion.Euler(0, 78, 40) : m.name is "SwordStarter" ? Quaternion.Euler(0, 0, 40) : Quaternion.Euler(8, 200, 0);
                 g.transform.localScale = Vector3.one * k; g.transform.rotation = turn; g.transform.position = new Vector3(.75f - step * (i + .5f), 1.42f, .3f) - turn * (k * m.bounds.center);

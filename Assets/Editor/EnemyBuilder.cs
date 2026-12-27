@@ -5,7 +5,6 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-/// Turns the enemy models into prefabs whose hanging clothes can be cut, and tests the cutting.
 public static class EnemyBuilder
 {
     const string Models = "Assets/Art/Models/", Out = "Assets/Art/Enemies/";
@@ -23,7 +22,6 @@ public static class EnemyBuilder
         }
     }
 
-    // Finds sheets that hang: one bone, open edges, thin, longer than 15 cm, not metal and not on the head.
     static byte[] Hanging(SkinnedMeshRenderer skin, string name, out int sheets)
     {
         var m = skin.sharedMesh; var p = m.vertices; var uv = m.uv; var w = m.boneWeights; var t = m.triangles; var mark = new byte[p.Length]; sheets = 0;
@@ -48,16 +46,13 @@ public static class EnemyBuilder
     static float Area(Mesh m, Matrix4x4 to, System.Func<int, bool> want) { var v = m.vertices; var t = m.triangles; float s = 0; for (int i = 0; i < t.Length; i += 3) if (want(t[i])) s += Vector3.Cross(to.MultiplyVector(v[t[i + 1]] - v[t[i]]), to.MultiplyVector(v[t[i + 2]] - v[t[i]])).magnitude / 2; return s; }
     static void Check(bool ok, string what) { Debug.Log($"MISFORGED cut test: {(ok ? "pass" : "FAIL")} - {what}"); if (!ok) throw new System.Exception("Cut test failed: " + what); }
 
-    /// Cuts real enemies with real sword swings, checks the result, and films it. Args after -shots: output folder.
     public static void Test()
     {
         Build(); QualitySettings.SetQualityLevel(0); EditorSceneManager.OpenScene("Assets/Scenes/Courtyard.unity"); var args = System.Environment.GetCommandLineArgs(); string dir = args[System.Array.IndexOf(args, "-shots") + 1]; var cam = Camera.main; Object.FindFirstObjectByType<World>().SendMessage("OnEnable");
         var rt = new RenderTexture(960, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; cam.targetTexture = rt; Garment who = null;
-        // A model changed after its first picture isn't redrawn in this mode, so take the picture of a frozen copy of the real cut mesh.
         void Look(string n, Vector3 p, Vector3 at, float fov) { var frozen = new Mesh(); var copy = new GameObject("copy"); if (who) { who.skin.BakeMesh(frozen, true); copy.transform.SetPositionAndRotation(who.skin.transform.position, who.skin.transform.rotation); copy.transform.localScale = who.skin.transform.lossyScale; copy.AddComponent<MeshFilter>().sharedMesh = frozen; copy.AddComponent<MeshRenderer>().sharedMaterial = who.skin.sharedMaterial; who.skin.enabled = false; } Shoot(n, p, at, fov); Object.DestroyImmediate(copy); Object.DestroyImmediate(frozen); }
         void Shoot(string n, Vector3 p, Vector3 at, float fov) { cam.transform.position = p; cam.transform.LookAt(at); cam.fieldOfView = fov; cam.Render(); WorldBuilder.Snap(rt, dir, n); }
         Garment Spawn(string n, float turn) { var g = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Out + n + ".prefab")); g.transform.rotation = Quaternion.Euler(0, turn, 0); return who = g.GetComponent<Garment>(); }
-        // hilt and tip move along a straight line; the blade points the way "blade" says
         List<Scrap> Swing(Garment g, Vector3 a, Vector3 b, Vector3 blade) { for (int i = 0; i <= 10; i++) { var p = Vector3.Lerp(a, b, i / 10f); g.Sweep(p, p + blade); } return g.EndSweep(); }
 
         var k = Spawn("Knight", 0); var to = k.skin.transform.localToWorldMatrix; var whole = k.skin.sharedMesh; float cloth = Area(whole, to, i => k.cloth[i] > 0), steel = Area(whole, to, i => k.cloth[i] == 0); Check(cloth > .5f, $"the knight has {cloth:F2} m2 of hanging cloth");
@@ -67,7 +62,7 @@ public static class EnemyBuilder
 
         foreach (var (n, a, b, eye, at) in new[] { ("Knight", new Vector3(-.75f, .95f, -.75f), new Vector3(.75f, .45f, -.75f), new Vector3(.9f, 1.25f, -2.5f), new Vector3(0, .80f, -.1f)), ("Bandit", new Vector3(.75f, 1.05f, -.75f), new Vector3(-.75f, .70f, -.75f), new Vector3(-.9f, 1.25f, -2.5f), new Vector3(0, .80f, -.1f)) })
         {
-            var g = Spawn(n, 0); to = g.skin.transform.localToWorldMatrix; whole = g.skin.sharedMesh; cloth = Area(whole, to, i => g.cloth[i] > 0); steel = Area(whole, to, i => g.cloth[i] == 0); var blade = new Vector3(0, .02f, .66f);        // reaches through the cape and stops at the back of the legs
+            var g = Spawn(n, 0); to = g.skin.transform.localToWorldMatrix; whole = g.skin.sharedMesh; cloth = Area(whole, to, i => g.cloth[i] > 0); steel = Area(whole, to, i => g.cloth[i] == 0); var blade = new Vector3(0, .02f, .66f);
             Look($"cut_{n}_0", eye, at, 46); var off = Swing(g, a, b, blade); var cb = new Bounds(); bool first = true; var bk = new Mesh(); g.skin.BakeMesh(bk, true); var bv = bk.vertices; for (int i = 0; i < g.cloth.Length; i++) if (g.cloth[i] > 0) { var q = to.MultiplyPoint3x4(bv[i]); if (q.z > -.05f) continue; if (first) { cb = new Bounds(q, Vector3.zero); first = false; } cb.Encapsulate(q); } Debug.Log($"MISFORGED cut test: cloth behind {n} spans {cb.min} to {cb.max}, crossed {Garment.LastEdges} edges"); Check(off.Count >= 1, $"a near miss behind the {n} cuts off {off.Count} piece(s)");
             var left = g.skin.sharedMesh; int old = whole.vertexCount; float now = Area(left, to, i => i >= old || g.cloth[i] > 0), fell = off.Sum(s => Area(s.GetComponent<MeshFilter>().sharedMesh, Matrix4x4.identity, _ => true));
             Check(Mathf.Abs(now + fell - cloth) < cloth * .01f, $"no cloth is lost: {cloth:F3} m2 before, {now:F3} on the enemy and {fell:F3} falling"); Check(Mathf.Abs(Area(left, to, i => i < old && g.cloth[i] == 0) - steel) < 1e-3f, "the body is untouched");
