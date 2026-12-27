@@ -51,6 +51,7 @@ Shader "Misforged/Foliage"
                 half3 c = alb * ao * ((saturate(dot(n, MOON)) * 0.6 + back) * (moonC + sunC) + lerp(C_AMB, C_DAY, AREA) * (0.75 + 0.35 * n.y));
                 half thru = saturate(dot(-n, i.fire.xyz)) * leaf; c += alb * i.fire.w * C_FIRE * (saturate(dot(n, i.fire.xyz)) * ao + 0.10) + alb * sqrt(alb) * i.fire.w * thru * C_FIRE * 1.3;
                 c += alb * i.c.a * 0.8 * (0.85 + 0.25 * sin(_Time.y * 0.8 + i.ws.x + i.ws.y * 0.7));
+                float lv = _MfMagic.x; float sr = length(i.ws.xz), sd = sr - _MfMagic.y; c += (alb * 5 + 0.03) * half3(0.9, 0.45, 2.2) * _MfMagic.z * exp(-abs(sd) * (sd > 0 ? 2.5 : 0.4)); c += lerp(alb, alb.ggg, 0.6) * (i.h * (1 - _Cloth) + i.c.a * 0.7) * lerp(half3(0.5, 0.25, 1.5), half3(0.15, 1.0, 1.1), 0.5 + 0.5 * sin(i.ws.x * 0.3 + i.ws.z * 0.21)) * lv * (0.5 + 1.5 * pow(0.5 + 0.5 * sin(sr * 0.35 - _Time.y * 1.1), 4));
                 c = lerp(c, i.fog.rgb, i.fog.a); return half4(Unband(Finish(c), i.p.xy), a);
             }
             ENDHLSL

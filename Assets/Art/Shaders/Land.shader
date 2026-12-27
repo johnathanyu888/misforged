@@ -20,6 +20,7 @@ Shader "Misforged/Land"
                 V o; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 o.ws = TransformObjectToWorld(i.p.xyz); o.p = TransformWorldToHClip(o.ws); o.fog = Fog(o.ws, _MfWake.y); o.c = half4(Lin2(i.c.rgb), i.c.a); o.fire = i.uv; return o;
             }
+            float z4(float3 w) { return 1.6 * sin(w.x * 0.021) + 1.3 * sin(w.z * 0.017 + 1); }
             half4 frag(V i) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
@@ -39,10 +40,11 @@ Shader "Misforged/Land"
                 half3 b = half3(rn.r * 2 - 1, 0, rn.g * 2 - 1) * rock * (1 - snow * 0.6) * lerp(1, 2.4, saturate(d / 300)) + half3(qn.r * 2 - 1, 0, qn.g * 2 - 1) * bare * near * 1.2 + half3(gn.r * 2 - 1, 0, gn.g * 2 - 1) * (1 - bare) * (1 - rock) * near * 0.8 + half3(z2.r - 0.5, 0, z2.g - 0.5) * wood * 1.4; half pool = smoothstep(0.42, 0.30, z2.b + (qn.a - 0.5) * 0.34) * bare * near * (1 - 0.7 * town); alb *= 1 - 0.62 * pool; n = normalize(n + b * (1 - pool));
                 half3 v = normalize(_WorldSpaceCameraPos - w); half cloud = 0.42 + 0.9 * smoothstep(0.30, 0.66, z.r), rim = 1 - saturate(dot(n, v)); rim *= rim * rim;
                 half3 key = (saturate(dot(n, MOON)) + rim * 0.25 * saturate(dot(-v, MOON) + 0.4)) * C_MOON * (1 - wake * 0.75) * s.r * cloud + (saturate(dot(n, SUN)) + rim * 0.3) * C_SUN * wake * s.g;
-                half3 c = alb * (key * 1.15 + lerp(C_AMB, C_DAY, wake) * (0.65 + 0.5 * n.y) * (0.35 + 1.1 * s.b) + (i.fire.x * Flicker(floor(w.x * 0.1)) * C_FIRE + i.fire.y * half3(0.55, 0.32, 1.5)) * _MfWake.w * (0.5 + 0.8 * qn.a));
+                half3 c = alb * (key * 1.15 + lerp(C_AMB, C_DAY, wake) * (0.65 + 0.5 * n.y) * (0.35 + 1.1 * s.b) + (i.fire.x * Lamp(w) * Flicker(floor(w.x * 0.1)) * C_FIRE + i.fire.y * half3(0.55, 0.32, 1.5)) * _MfWake.w * (0.5 + 0.8 * qn.a));
                 half wet = max(q.a * bare * near * 0.6, pool); c += wet * wet * (SkyBase(reflect(-v, n), wake) + (i.fire.x * C_FIRE + i.fire.y * half3(0.55, 0.32, 1.5)) * 0.10) * (0.05 + 0.40 * pow(1 - saturate(dot(n, v)), 4));
                 float3 h = reflect(-v, n); c += wet * pow(saturate(dot(h, MOON_DISC)), 180) * C_MOON * (1 - wake) * s.r * 1.6;
                 half turf = (1 - rock) * (1 - bare); c += turf * key * i.c.rgb * Gust(w) * 0.05 * near + turf * (1 - wood) * grass * pow(saturate(dot(-v, MOON_DISC)), 6) * C_MOON * (1 - wake) * s.r * cloud * (0.35 + 0.65 * Gust(w)) * 0.8;
+                float sd = length(w.xz) - _MfMagic.y; c += half3(0.55, 0.26, 1.35) * _MfMagic.z * exp(-abs(sd) * (sd > 0 ? 0.30 : 0.045)); c += half3(0.10, 0.20, 0.55) * _MfMagic.x * turf * pow(0.5 + 0.5 * sin(length(w.xz) * 0.06 - _Time.y * 0.7 + z4(w)), 6) * 0.35;
                 return half4(Unband(Finish(lerp(c, i.fog.rgb, i.fog.a)), i.p.xy), 1);
             }
             ENDHLSL

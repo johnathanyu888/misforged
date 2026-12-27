@@ -7,8 +7,8 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Coat
-  m_Shader: {fileID: 4800000, guid: b16e77ffa5550ba47be4cdffc8d29697, type: 3}
+  m_Name: Essence
+  m_Shader: {fileID: 4800000, guid: efb8a374ed5113444a42cc6c90cceb86, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -28,15 +28,16 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
-    m_Floats: []
+    m_Floats:
+    - _Gone: 0
+    - _Seed: 0
+    - _Shell: 0
+    - _Wild: 0.5
     m_Colors:
-    - _CoatA: {r: 0, g: 0, b: 0, a: 0}
-    - _CoatB: {r: 0, g: 0, b: 0, a: 0}
-    - _CoatC: {r: 0, g: 0, b: 0, a: 0}
-    - _CoatD: {r: 0, g: 0, b: 0, a: 0}
-    - _CoatY: {r: 0, g: 1, b: 0, a: 0}
     - _Core: {r: 1, g: 0.8, b: 0.29999998, a: 1}
-    - _Edge: {r: 1, g: 0.29999998, b: 0.049999982, a: 1}
+    - _Drift: {r: 0, g: 1, b: 0, a: 0}
+    - _Edge: {r: 1, g: 0.19999996, b: 0.02, a: 1}
     - _Kind: {r: 1, g: 0, b: 0, a: 0}
+    - _Trait: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

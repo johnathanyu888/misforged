@@ -62,7 +62,7 @@ public class Cuttable : Hittable
                 if (l.gone) continue; Vector3 a = transform.TransformPoint(l.a), b = transform.TransformPoint(l.end);
                 float near = PlayerBody.Closest(h, e, a, b, out var on); if (near > l.wide + thick) continue;
                 float f = Mathf.Clamp01((on - h).magnitude / len); var blade = (e - h).normalized; var v = Moving(hilt0, tip0, hilt1, tip1, f, blade, dt); Where = on; Way = v; Girth = l.r; Hard = Tuning.Wood; Facet = Vector3.ProjectOnPlane(on - a, b - a);
-                bool cuts = Cuts(v, edge, f, by); Rock(on, v * ((by ? by.Body.mass : 1.24f) * (cuts && !l.tough ? .2f : 1.3f)));
+                bool cuts = Cuts(v, edge, f, by); if (Time.time < stabbed + .4f) return Hit.Stab; if (Stabs(tip0, tip1, blade, v, f, dt, by, out float drive) && by.Sharp(1)) { stabbed = Time.time; Way = blade * drive; Rock(on, Way * by.Body.mass); Gash.Pierce(on, Facet, edge, transform, hot, false); return Hit.Stab; } Rock(on, v * ((by ? by.Body.mass : 1.24f) * (cuts && !l.tough ? .2f : 1.3f)));
                 if (!cuts) return Hit.Bash;
                 if (l.tough) { Score(on, h, blade, len, v.normalized, a, b, Mathf.Max(l.r * .6f, l.wide + .03f)); return Hit.Gash; }
                 Cut(l, on, Vector3.Cross(blade, v), v, by); return Hit.Cut;
@@ -71,6 +71,7 @@ public class Cuttable : Hittable
         return Hit.None;
     }
 
+    float stabbed = -9;
     void Rock(Vector3 on, Vector3 blow)
     {
         float had = Time.time < pushedAt + .3f ? pushed : 0, much = blow.magnitude; if (much <= had) return; pushed = much; pushedAt = Time.time;

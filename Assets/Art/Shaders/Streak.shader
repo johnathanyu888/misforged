@@ -11,6 +11,7 @@ Shader "Misforged/Streak"
             #pragma fragment frag
             #pragma multi_compile_instancing
             #pragma multi_compile_local _ _SHEET _MARK _SIGN
+            #define MF_LUCID
             #include "Misforged.hlsl"
             TEXTURE2D(_Noise); SAMPLER(sampler_Noise);
             struct A { float4 p : POSITION; float4 c : COLOR; float4 q : TEXCOORD0; float4 k : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };

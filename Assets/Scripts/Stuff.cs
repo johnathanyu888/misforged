@@ -51,7 +51,7 @@ public static class Stuff
 [System.Serializable]
 public class SwordData
 {
-    public const int U = 110, V = 62; public const float Cell = .01f, Thinnest = .0011f, Blunt = .011f; public const int Rings = 16, Sides = 10;
+    public const int U = 110, V = 62; public const float Cell = .01f, Thinnest = .0011f, Blunt = .014f; public const int Rings = 16, Sides = 10;
     public float[] metal = new float[U * V]; public float[] mix = new float[4]; public int wood, guard, element = -1, crystal = -1; public float[] rings; public float length = .22f, join = .7f; public Vector2[] rune; public Color glow = new(1, .6f, .25f); public string name = "Sword"; public bool starter;
     public float blows, worn; public int dips = 1; [System.NonSerialized] public float thisHeat;
     public float Tough => (50 + blows * 1.5f + (dips - 1) * 30) * Average(m => m.hard) * Bond;
@@ -105,6 +105,14 @@ public class SwordData
         for (int i = 0; i < metal.Length; i++) { if (group[i] != 0 || metal[i] < Thinnest) continue; int g = sizes.Count; sizes.Add(0); todo.Push(i); group[i] = g; while (todo.Count > 0) { int c = todo.Pop(); sizes[g] += metal[c]; int u = c / V, v = c % V; void Go(int a, int b) { if (a < 0 || b < 0 || a >= U || b >= V) return; int n = a * V + b; if (group[n] == 0 && metal[n] >= Thinnest) { group[n] = g; todo.Push(n); } } Go(u - 1, v); Go(u + 1, v); Go(u, v - 1); Go(u, v + 1); } }
         int best = 0; for (int g = 1; g < sizes.Count; g++) if (sizes[g] > sizes[best]) best = g; if (best == 0) return false; for (int i = 0; i < metal.Length; i++) if (group[i] != best) metal[i] = 0; return true;
     }
+    public (int row, float area, float thick) Weakest()
+    {
+        var t = Smooth(); int u0 = U, u1 = 0; for (int u = 0; u < U; u++) for (int v = 0; v < V; v++) if (t[u * V + v] > Thinnest) { u0 = Mathf.Min(u0, u); u1 = Mathf.Max(u1, u); } var worst = (row: -1, area: 9f, thick: 9f); int last = u1 - Mathf.Max(5, (u1 - u0) / 5);
+        for (int u = u0 + 4; u <= last; u++) { float sum = 0; int n = 0; for (int k = u - 1; k <= u + 1; k++) for (int v = 0; v < V; v++) if (t[k * V + v] > Thinnest) { sum += t[k * V + v]; n++; } if (n > 0 && sum * Cell / 3 < worst.area) worst = (u, sum * Cell / 3, sum / n); } return worst;
+    }
+    public bool Frail { get { var w = Weakest(); return !starter && w.row >= 0 && (w.area < Tuning.FrailArea || w.thick < Tuning.FrailThick); } }
+    public float Low { get { for (int i = 0; i < metal.Length; i++) if (metal[i] > Thinnest) return i / V; return 0; } }
+    public SwordData Split(int row) { var top = new SwordData { mix = (float[])mix.Clone(), blows = blows, dips = dips, worn = worn }; for (int i = row * V; i < metal.Length; i++) { top.metal[i] = metal[i]; metal[i] = 0; } blade = null; return top; }
     float[] Smooth()
     {
         var a = (float[])metal.Clone(); var b = new float[a.Length]; for (int pass = 0; pass < 2; pass++) { for (int u = 0; u < U; u++) for (int v = 0; v < V; v++) { float s = 0, w = 0; for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) { int p = u + x, q = v + y; float k = x == 0 && y == 0 ? 4 : x == 0 || y == 0 ? 2 : 1; w += k; if (p >= 0 && q >= 0 && p < U && q < V) s += a[p * V + q] * k; } b[u * V + v] = s / w; } (a, b) = (b, a); } return a;

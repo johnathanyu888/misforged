@@ -2,7 +2,7 @@
 
 **Pour it. Hammer it. Fight with it.** Any sword you can forge is a sword you can fight with.
 
-First-person sword fighting for PICO, made in Unity. Forge a sword of any shape, fight a medieval army, discover your own spells, and bring a dark world back to life. Updated Dec 26, 2026.
+First-person sword fighting for PICO, made in Unity. Forge a sword of any shape, fight a medieval army, discover your own spells, and bring a dark world back to life. Updated Dec 27, 2026.
 Submissions close **Feb 1, 2027, 3:00pm EST**.
 
 ---
@@ -12,7 +12,7 @@ Submissions close **Feb 1, 2027, 3:00pm EST**.
 **Apply for a loaner PICO Space Pro on Dec 29, with a clip of the first working test.** The last day is Dec 30, so apply even if the clip isn't ready. Form: https://xrbootcamp.typeform.com/to/fUzpTv6K. One option is "a loaned headset sent to me". PICO decides who gets one, and they contact people by Jan 15. It would open the headset prizes, which need a public GitHub repo and count as a separate submission. Keep every asset free to share publicly. Draft answers:
 - **New or port:** a new project
 - **Name:** Misforged
-- **What it does and why it needs a headset:** "You pour glowing metal, hold it down and hammer it into a sword of any shape, and fight a medieval army with it. You also cast elements with one-hand signs, stack them in the air to discover new spells, and bat them at enemies with your sword. It depends on precise finger and two-hand tracking at real scale, so a webcam in the emulator can't tell us whether shaping metal or swinging the sword feels right."
+- **What it does and why it needs a headset:** "You pour glowing metal, hold it down and hammer it into a sword of any shape, and fight a medieval army with it. You also cast elements with one-hand signs, stack them in the air to discover new spells, then throw them, sweep them into a wave, or wipe them onto your sword. It depends on precise finger and two-hand tracking at real scale, so a webcam in the emulator can't tell us whether shaping metal or swinging the sword feels right."
 - **Built with:** Unity
 - **Progress:** early prototype, with a link to the clip
 - **Return shipping:** "Maybe, depending on the price"
@@ -32,7 +32,7 @@ Single player comes first. Multiplayer gets decided once it works.
 ### The loop
 1. **Gather** metal and wood.
 2. **Forge** a sword.
-3. **Ring the bell** when you're ready, and fight a round.
+3. **Leave the smithy** when you're ready. The raid starts 5 seconds later.
 4. **Collect** what enemies drop, and watch part of the world light up.
 5. **Forge something better.**
 
@@ -43,10 +43,10 @@ If you die, your sword breaks but you get its materials back. Then you retry the
 - **Pickaxe:** a pickaxe stands by the forge. Swing it at an ore rock to break pieces off: bigger swings break off more.
 - **After a round:** pull drops to your hand the same way. They then land in a pile beside the forge, so you don't make ten trips (suggested, not decided).
 
-### Starting a round: no time limit (suggested, not decided)
-Take as long as you want at the forge. When you're ready, **hit the big bell with your sword** and the round begins.
-- Swords are permanent, so a timer would punish people for being creative.
-- Hitting the bell is also a test swing. A heavy sword rings it louder.
+### Starting a round (changed Dec 27, 2026: no bell to ring)
+Take as long as you want in the smithy. Nothing can reach you there.
+- **Step outside** and the raid starts 5 seconds later. Step back in before that and it stops. A glowing line on the ground marks the edge.
+- **Afterwards**, a rift opens near you. Cut it and you are home, or walk back along the lights. If you fall, you wake up in the smithy.
 - Forging is when you rest from jogging.
 
 ### Forging the blade
@@ -65,6 +65,7 @@ There is no sharpening step, and swords never go dull. They do wear out (changed
 - **Bond:** joining the handle right on the beat makes the whole sword last twice as long as a bad join.
 - **Too hot to hold:** a bare hand closed on a glowing blade springs open and jumps back. Carry it with the tongs, or by its handle once it has one.
 - **Breaking:** a worn-out sword breaks and its materials go back to the forge.
+- **Too thin:** a blade with a thin or narrow spot bends when it is blocked or bounces off something hard, and snaps there on the third such hit. You keep fighting with the stump.
 
 - **A first sword always works.** Any blade that's been hammered flat takes a grunt's limb off in one good hit.
 - **The angle is forgiving.** A hit within about 60 degrees of the edge counts as a cut, because new players often hit with the flat side.
@@ -87,10 +88,10 @@ There is no sharpening step, and swords never go dull. They do wear out (changed
 
 You can use either tool or both. Wood only gets smaller, never bigger, and it can't get thin enough to snap. What you carve off is gone. To start over, use a new piece.
 
-### Joining them
+### Joining them (changed Dec 27, 2026)
 1. Hold the blade in one hand and the handle in the other.
-2. Push them together. A bar appears.
-3. **Squeeze to the beat** as the bar pulses and fills.
+2. A ring closes around the joint, five times.
+3. **Push your hands together each time it closes.** The handle slides on a bit further with every push.
 4. Good timing makes a stronger join. Bad timing still gives you a working sword.
 
 Hands stay a little apart, one on the blade and one on the handle, because headsets lose track of hands that cover each other.
@@ -125,29 +126,26 @@ A small glowing dot shows the balance point while you shape the blade, so you ca
 **Throwing it:** draw your arm back, snap it forward and open your hand, and the sword flies off as fast as your arm moved. Without a real wind-up nothing is thrown. It goes spinning, cutting whatever it goes through. A shield or a wall stops it. It stays where it lands. Point your open palm at it and it flies back from any distance, cutting on the way; close your hand to catch it. With a mouse, hold T to draw back, let go to throw, and press T again to call it.
 
 ### Magic: one hand casts, the other holds the sword
-Think of it as a **pot floating in the air** that you drop elements into.
+(Changed Dec 27, 2026.) Every step flows into the next, and a spinning magic circle above your fingertips shows it is listening.
 
-**1. Sign.** Turn your palm toward you and hold a sign for a moment. The element appears above your hand.
-- **Fire:** one finger up, like a candle
-- **Wind:** two fingers up, held together
-- **Water:** cupped hand, like holding water
-- **Stone:** closed fist
+1. **Sign, across your view.** Turn your palm toward you and hold a sign. The circle draws itself in the air above your fingertips, the world dims, a shaft of golden light opens from above, and the element is born in it. It stays right there, crowned with a halo.
+   - **Fire:** one finger up, like a candle
+   - **Wind:** two fingers up, held together
+   - **Water:** cupped hand, like holding water
+   - **Stone:** closed fist
+2. **Move over and sign again**, if you want: the first on the left, the next a bit further right, and so on. They form an arch joined by a golden thread. Moving on to the next sign never pushes the last one.
+3. **Swipe.** Sweep your open hand across them from left to right. Your hand catches the first and pushes it into the next, and so on, and they come together in the place of the last one. Moving back from right to left does nothing. Stop halfway and the rest stay for another swipe. When only one is left, everything goes still, then six wings of light open and reveal the new element.
+4. **Turn your palm up.** The element sinks slowly into a lotus of light in your hand. One element alone comes down without a swipe. While you hold it, it swings after your hand and leaves a trail of itself.
 
-**2. Push it up.** Open your hand and push your palm up. The element stays in the air beside you and moves with you.
+**Throw without merging:** with elements in the air, face your palm forward and push your hand out, fast. They all fly, one after another. The same push throws what your hand holds.
 
-**3. Add more, if you want.** Sign another element and push it up into the pot. Every element you add makes a more complex spell, but takes more time while enemies keep coming. The pot fades about 8 seconds after the last element goes in.
+**Close your hand at any step** and the magic disperses: while a circle forms, in the air, mid-swipe, during the merge, on its way down, in your hand, or while you draw a wave. One exception: with a row waiting in the air, a fist with your palm toward your face is the stone sign, so turn your palm away first.
 
-**4. Shape it, if you want.** Put your hand next to the pot and curl your fingers. The tighter you squeeze, the more packed it gets.
-- **Tight fist:** a spear. Small and fast, and goes through enemies.
-- **Half closed:** a boulder. Bursts when it hits. This is the shape if you skip this step.
-- **Loose fingers:** a swarm. Scatters into lots of small pieces.
-- **Sweep an open hand across it:** a wall.
+It should feel divine, never like a game effect. There is no vibration, so light and sound carry every beat: each one flashes, throws out rings and rays, and lights up the yard. From the last swipe to your hand takes about a second and a half. **No magic circle ever touches a hand:** it opens above your fingertips, floats around what you hold, and fades before a hand reaches it. Elements move out of the way of your sword and sword hand.
 
-**5. Launch it** with your sword or your hand.
+**To cancel:** close your hand, wait, or press the cancel key. It fades by itself. Cancelling is free, because magic is only spent when you use the spell.
 
-**To cancel:** push the pot down with an open palm, and it breaks into sparks. If the element is still above your hand, turn your palm away and it fades. Cancelling is free, because magic is only spent when you launch.
-
-Signs only count with your palm toward you and away from the pot, so fists while jogging, grabbing or shaping never cast by accident.
+Signs only count with your palm toward you and away from the slab, so fists while jogging or grabbing never cast by accident.
 
 ### What you can make
 **Two elements**
@@ -168,27 +166,21 @@ Signs only count with your palm toward you and away from the pot, so fists while
 
 The order doesn't matter. The same element twice makes it bigger. The game never tells you the mixes. You find them.
 
-### Launching it
-**With your sword:** the most power and range. The tutorial teaches this one.
-- **Slice sideways:** it spreads into a wide wave.
-- **Slice down:** it drops on them from above.
-- **Stab:** it shoots straight.
-- **Bat it with the flat side or a club:** it flies off whole and hits hardest. A heavier sword sends it further.
+### Using it: three ways
+1. **Throw it**, the way you throw your sword. Where it lands it keeps burning, freezing or crackling for a moment, and hurts everyone inside the circle.
+2. **Wipe it onto your sword.** Every swing trails that element, and it wears off after about 30 seconds. Whoever you hit suffers from it for about 4.5 seconds: fire, lava and meteor burn, water soaks and slows, ice and avalanche freeze and then slow, lightning, storm and star shock, wind knocks them off balance, stone slows, steam and sand blind, vines root, obsidian bleeds. A shield blocks it.
+3. **Sweep it.** Hold your open palm out with the element in front of it and move slowly sideways. It spreads into a ribbon behind your hand, then rises into a wall of the element and rushes forward. It takes longer, but it reaches much wider. It also stops enemy spells and dragon fire.
 
-**With your hand:** throw it. It's quick and needs no sword, but has about half the power and only reaches about 5 meters. The tutorial doesn't mention it.
+You no longer hit your own spell with the sword. You can still cut a wizard's spell out of the air.
 
-Fifteen elements, four shapes and five ways to launch make 300 combinations from 24 parts. Each discovery gets a page in your **spellbook**. Cutting enemies charges your magic, and launching spends it.
+Fifteen elements and three uses make 45 spells. Each discovery gets a page in your **spellbook**. Cutting enemies charges your magic, and using a spell spends it.
 
-### Putting an element in your sword
-- **For now:** smear an element from the pot along the blade. Your cuts carry it, and it wears off after about 30 seconds.
-- **For good:** while it's still glowing, push a **mana crystal** into the blade. That locks the magic in. A better crystal makes it stronger.
-
-A sword holds one locked element, and a new crystal replaces it. You can pull a locked element straight off the blade into your pot with no signs. So once you've mixed lightning the hard way, a lightning sword gives it to you fast.
+**For good:** while the metal is still glowing, push a **mana crystal** into the blade. That locks the magic in. A better crystal makes it stronger. A sword holds one locked element, and a new crystal replaces it. You can pull a locked element straight off the blade with no signs.
 
 ### Enemies
 - **Grunts, most of every round:** skeletons, bandits, goblins and haunted armor. One new kind joins at a time.
 - **Knights:** tougher, and they block.
-- **Wizards:** they keep their distance and cast at you. A raised arm means cut downward, and an arm out to the side means cut sideways. Cut it right and you can grab the spell and add it to your pot.
+- **Wizards:** they keep their distance and cast at you. A raised arm means cut downward, and an arm out to the side means cut sideways. Cut it right and the spell joins the elements in your air.
 - Living enemies bleed and show wounds; skeletons break into bone chips; armor throws sparks (changed Dec 27, 2026, was no blood). Bandits drop their gear and fade.
 - Never more than four at once, and only two attack together.
 - They can come from different sides. You hear anyone behind you before they attack.
@@ -212,7 +204,7 @@ Beating it unlocks endless rounds. Aim for 20 to 25 minutes.
 **Difficulty (suggested, not decided):** easy start, hard end.
 
 ### The world wakes up
-One map for the whole game: a forge in the courtyard of a ruined castle, above a medieval village. The world's fire has gone out. It starts dark and foggy, and each round you beat lights something:
+One map for the whole game: a forge in the courtyard of a ruined castle, above a medieval village. The world's fire has gone out. It starts dark, and each round you beat sends a wave of light out from the courtyard and wakes something. Magic returns with it: veins of light spread over the stones, ribbons drift past, the grass glows and the northern lights grow.
 
 1. The forge chimney glows
 2. Torches along the castle walls
@@ -229,9 +221,9 @@ Nothing moves on until you've done it, and you can't fail.
 1. **Your room:** pick up bronze and a pine branch and bring them to the forge. Melt, pour, shape, hammer flat, dip in water, and join it to the branch as it is.
 2. **First slice:** cut your room open into the dark world.
 3. **Run:** a see-through person shows the real-life move, jogging on the spot. Copy it, run to the training dummy and cut off an arm.
-4. **Round 1:** ring the bell. One skeleton comes alone, then more.
+4. **Round 1:** leave the smithy. One skeleton comes alone, then more.
 5. **Back at the forge:** reheat your sword, and carve a handle.
-6. **Before round 2:** make the fire sign, push it up into the air, and bat it at the dummies with your sword.
+6. **Before round 2:** make the fire sign, turn your palm up so it comes down to you, and throw it.
 7. **Before round 3:** "What happens if you add another one?" Then it lets you find out, and shows pushing down to cancel.
 8. **After the first wizard:** smear an element on your sword, then lock it in with the crystal.
 
@@ -254,7 +246,7 @@ Nothing moves on until you've done it, and you can't fail.
 - **An old blacksmith's voice** is only an idea. Someone would have to record it.
 
 ### Extras if there's time
-Your own rune drawn on the blade, and glow colors.
+Your own rune drawn on the blade, and glow colors. Built: point a finger at the blade in the smithy and draw. The glow color is in the settings.
 
 ### Movement: jog on the spot
 No joystick, no teleport, no dash.
@@ -276,7 +268,7 @@ No joystick, no teleport, no dash.
 - The edges of your view darken a little while you run, with a setting to turn it off.
 - **Low-energy mode:** you stay in place, enemies come to you, and wizards stand close enough to hit with a thrown spell. For small rooms, sitting down, or anyone who can't jog.
 
-**In PICO's emulator** there is no jogging, because nobody is wearing a headset. W A S D moves you instead. Judges may use a real headset, the emulator or only the video.
+**In PICO's emulator** nobody is wearing a headset, so W A S D moves you. With a laptop's webcam (`Tools/webcam`), jogging on the spot or pumping a fist runs, looking aside turns, and tilting your head looks up or down. Stepping back does nothing: sitting a little further away kept walking the player backwards. Judges may use a real headset, the emulator or only the video.
 
 Jogging on the spot already exists in other apps. What's new is using it in a bare-hand sword fight, so describe it that way.
 
@@ -297,7 +289,7 @@ Exploring a map, saving clips, more maps, a shield.
 PICO's own demo already shows a sword and shield appearing when you close your fists. So **holding a sword is not our idea to sell.** These are:
 
 1. **Any sword you can shape, you can fight with.** You pour it and hammer it out, and its real edges do the cutting.
-2. **You discover magic by making it.** Sign elements with one hand, stack them in a floating pot, squeeze it into shape, and launch it with the sword you made.
+2. **You discover magic by making it.** Sign elements across your view with one hand, then sweep them into each other.
 3. **Winning brings the world back to life** around you.
 4. **You cut your room open.** You make your first sword in your real room, and its first slice lets the other world in.
 
@@ -382,7 +374,7 @@ The forging box and slab, a water barrel, a sword rack, a bell, ore, four metals
 - **Jogging:** the same app has both jogging and W A S D, so it works on a real headset and in the emulator. Watch only the headset's height and never the hands, so arms can't start, stop or slow a run. Two quick, even bounces in a row start a run, and a missed bounce stops it. One dip is a duck and a sideways move is a dodge, so neither counts. The direction follows your view slowly, so a quick glance doesn't steer you.
 - **The pot:** one floating object that holds a list of elements. It hovers at chest height on your casting side and follows you smoothly. Opening the hand and moving it up about 10 cm adds the element.
 - **Shaping spells:** within about 20 cm of the pot, average the curl of the four fingers into three bands: tight, half, loose. Further away, the same hand makes signs instead.
-- **Cancelling:** an open palm moving down about 10 cm at the pot clears it. Up adds, down cancels, sideways makes a wall and forward throws, so check which direction is strongest and ignore unclear ones.
+- **Cancelling:** an open palm moving down about 10 cm at the pot clears it. Sideways merges the row, or makes a wall while you hold an element, down cancels and forward throws, so check which direction is strongest and ignore unclear ones.
 - **Throwing:** a quick forward hand move at the pot launches it, with a little aim help. No need to detect letting go, which headsets do badly.
 - **Small movements:** hands must stay 20 to 60 cm from the webcam, so short wrist cuts have to make full sword arcs.
 - **Lost tracking:** keep the last motion briefly, and never count a hit on the frame a hand reappears.
@@ -406,7 +398,7 @@ The forging box and slab, a water barrel, a sword rack, a bell, ore, four metals
 - **Groups:** never more than four enemies, and a simple turn system decides who attacks.
 - **Rune:** save the line your finger draws and place it on the blade.
 - **Quest build:** the game only talks to Unity's shared hand system, so the same project can also be built for Quest.
-- **Mouse mode:** drag to carve wood, click to hammer and squeeze, drag to slash, number keys for signs, the scroll wheel to curl your fingers, and one key to cancel. Every key can be changed. Judges without a webcam must be able to forge and finish a run. It also lets us work without the emulator running.
+- **Mouse mode:** drag to carve wood, click to hammer and join, drag to slash, number keys for signs, C to merge them and turn your palm up, G to throw, V to sweep a wave, R to wipe it on the sword, and one key to cancel. Every key can be changed. Judges without a webcam must be able to forge and finish a run. It also lets us work without the emulator running.
 
 ---
 
@@ -421,7 +413,7 @@ These are the risky parts, so try them before building everything around them. T
 | Slow and medium cuts register | 9 out of 10 | Slower fights that reward timing |
 | Four one-hand signs are told apart, on webcam and Quest | 9 out of 10, and 2 minutes of jogging with fists never casts | Change the two that get mixed up |
 | Three finger curls are told apart | 9 out of 10, with the hand next to the pot | Use two: tight and loose |
-| Pushing your palm up adds the element to the pot | 9 out of 10 | Opening your hand is enough |
+| A swipe merges the row, and moving to the next sign never does | 9 out of 10 | A second swipe finishes it |
 | Cast with one hand, hit the pot with the sword | 9 out of 10 with both hands in view | Make the pot bigger and slower to fade |
 | Up, down, sideways and forward hand moves are told apart | 9 out of 10, and sword swings never cancel a spell | Hold the palm down for half a second to cancel |
 | Throwing by hand, on Quest | Goes at the enemy you meant 8 out of 10 | More aim help |
@@ -472,7 +464,7 @@ They can fit together: legend, then the living room, then the screen is cut open
 - Glowing metal pouring and following your fingers
 - The blade going into the water, with steam everywhere
 - The first slice cutting your room open
-- Ringing the bell with a ridiculous sword
+- Leaving the smithy with a ridiculous sword
 - Four elements stacked into a small star, then batted at the dragon
 - Someone jogging in real life next to what they see in the game
 - The sun rising over the castle at the end

@@ -35,8 +35,27 @@ Everything below is CC0 or public domain, so credit isn't required. We give it a
 
 We changed color, size and channel layout. The scripts show exactly how.
 
+## Sound
+
+All from [150 Combat Sound Effects](https://opengameart.org/node/195932), a CC0 collection. `ArtSource/sounds.py` trims them, evens out the level and turns two of them backwards.
+
+| Thing | Source | License |
+|---|---|---|
+| Fire, water, ice, lightning | [Basic Spell Impacts](https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx), lentikula | CC0 |
+| Wind, earth, plant, rush | [Druid Spell Impacts](https://lentikula.itch.io/druid-spell-impacts), lentikula | CC0 |
+| Grace, reveal, rise | [Healing Spell Impacts](https://lentikula.itch.io/healing-spell-impacts), lentikula | CC0 |
+| Boom | [Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds), Kenney | CC0 |
+| Thump, bash | [Impact Sounds](https://kenney.nl/assets/impact-sounds), Kenney | CC0 |
+| Cut, stab | [RPG Audio](https://kenney.nl/assets/rpg-audio), Kenney | CC0 |
+
 ## Text
 
 | Thing | Source | License |
 |---|---|---|
 | Letters in the game | Liberation Sans, which comes with Unity's TextMeshPro. License text: `Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt` | SIL Open Font License |
+
+## Webcam play
+
+| Thing | Source | License |
+|---|---|---|
+| Hand and face tracking on the webcam page | MediaPipe Tasks Vision 0.10.35 and its hand and face models, by Google. Loaded from the internet, not stored here | Apache License 2.0 |

@@ -6,7 +6,7 @@ public class Rounds : MonoBehaviour
 {
     public const int Last = 8, AtOnce = 4, Attackers = 2; public const float Full = 6;
     public int round = 1; public bool Fighting { get; private set; } public float health = Full; public readonly List<Enemy> Alive = new();
-    public event System.Action<int> Began, Won; public event System.Action Lost; public event System.Action<string, Vector3> Dropped; public event System.Action<Enemy> Came, Swung; public event System.Action<float> Wounded; public event System.Action<Enemy, int> Cast;
+    public event System.Action<int> Began, Won; public event System.Action Lost, Rose; public event System.Action<string, Vector3> Dropped; public event System.Action<Enemy> Came, Swung; public event System.Action<float> Wounded; public event System.Action<Enemy, int> Cast;
 
     Game game; Player player; readonly Queue<(string who, float grown)> coming = new(); readonly HashSet<Enemy> turns = new(); float next, hurtAt = -99, over; int arrived;
 
@@ -36,7 +36,7 @@ public class Rounds : MonoBehaviour
 
     void Update()
     {
-        Alive.RemoveAll(e => !e || !e.Alive); if (over > 0 && (over -= Time.deltaTime) <= 0) Reset();
+        Alive.RemoveAll(e => !e || !e.Alive); if (over > 0 && (over -= Time.deltaTime) <= 0) { Reset(); Rose?.Invoke(); }
         if (!Fighting) return; if (Time.time > hurtAt + 5) health = Mathf.Min(Full, health + Time.deltaTime * .12f);
         next -= Time.deltaTime; int room = arrived == 0 ? 1 : round == 1 ? 2 : AtOnce;
         if (coming.Count > 0 && next <= 0 && Alive.Count < room) { var (who, grown) = coming.Dequeue(); Send(who, grown, arrived++ % 2); next = 2.2f; }
@@ -64,7 +64,7 @@ public class Rounds : MonoBehaviour
     public void Bolt(Enemy e, int side) => Cast?.Invoke(e, side);
 
     public void Hurt(float much, Vector3 at, Vector3 way)
-    {
+    { if (Pad.Emulator) much *= .5f;
         if (health <= 0 || Time.time < hurtAt + .4f) return; hurtAt = Time.time; health -= much; Wounded?.Invoke(much); Effects.Now?.Burst(at, new(2.2f, .35f, .2f), 10, 1.2f, .006f, 0);
         if (health <= 0 && Fighting) { Fighting = false; coming.Clear(); over = 3.2f; Lost?.Invoke(); }
     }

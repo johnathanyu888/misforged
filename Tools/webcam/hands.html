@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misforged webcam</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; background: #14161f; color: #f0e6cf; font: 17px/1.5 Georgia, serif; display: grid; place-items: center; }
+  main { width: min(92vw, 860px); padding: 24px 0; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  p { margin: 0 0 14px; color: #b9b3a4; }
+  form, .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+  input[type=text] { flex: 1 1 200px; padding: 10px 12px; font: inherit; color: inherit; background: #1f2330; border: 1px solid #454b60; border-radius: 6px; }
+  button { padding: 10px 18px; font: inherit; color: #14161f; background: #f0b45a; border: 0; border-radius: 6px; cursor: pointer; }
+  button.plain { color: inherit; background: #2a2f40; }
+  :focus-visible { outline: 3px solid #8fd3ff; outline-offset: 2px; }
+  canvas { width: 100%; border-radius: 10px; background: #0b0c12; display: block; transform: scaleX(-1); }
+  #say { font-weight: bold; color: #f0e6cf; min-height: 1.5em; }
+  label { display: flex; gap: 8px; align-items: center; }
+</style>
+<main>
+  <h1>Misforged webcam</h1>
+  <p>Your video stays on this computer. Only hand and head positions are sent.</p>
+  <form id="go">
+    <input type="text" id="to" aria-label="Address of the PC running the game" placeholder="Address of the PC running the game">
+    <button>Start</button>
+    <button type="button" class="plain" id="center">Center</button>
+  </form>
+  <div class="row">
+    <label>Hands higher or lower <input type="range" id="tilt" min="-30" max="30" value="0"></label>
+    <label><input type="checkbox" id="swap"> Swap left and right</label>
+  </div>
+  <p id="say" role="status">Type the address, then press Start.</p>
+  <canvas id="see" width="1280" height="720"></canvas>
+</main>
+<script type="module">
+const V = "0.10.35", LIB = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}`, STORE = "https://storage.googleapis.com/mediapipe-models";
+const $ = (id) => document.getElementById(id), say = (t) => { $("say").textContent = t; }, ask = new URLSearchParams(location.search);
+const WIDE = 68 * Math.PI / 180, FACE = 63 * Math.PI / 180, video = document.createElement("video"), see = $("see").getContext("2d");
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+$("to").value = ask.get("pc") ?? store.get("pc") ?? (location.protocol.startsWith("http") ? location.hostname : "");
+let old = false, facing = null, turn = 0, hands, face, line, game = false, head = null, basis = null, rest = null, centers = 0, sent = 0, lastSay = 0;
+
+const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+
+export function place(image, world, w, h) {
+  const f = .5 * w / Math.tan(WIDE / 2); let a = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], b = [0, 0, 0];
+  const add = (r, v) => { for (let i = 0; i < 3; i++) { b[i] += r[i] * v; for (let j = 0; j < 3; j++) a[i][j] += r[i] * r[j]; } };
+  image.forEach((p, i) => { const u = (p.x - .5) * w / f, v = (p.y - .5) * h / f, q = world[i]; add([1, 0, -u], u * q.z - q.x); add([0, 1, -v], v * q.z - q.y); });
+  const det = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]), d = det(a);
+  const t = [0, 1, 2].map((c) => det(a.map((r, i) => r.map((v, j) => j === c ? b[i] : v))) / d);
+  return world.map((q) => [q.x + t[0], q.y + t[1], q.z + t[2]]);
+}
+
+class Calm {
+  constructor() { this.v = null; this.t = 0; }
+  next(points, t) {
+    const dt = Math.min(.1, Math.max(.001, (t - this.t) / 1000)); this.t = t; if (!this.v || dt >= .1) { this.v = points; return points; }
+    const fast = this.fast = Math.hypot(...sub(points[9], this.v[9])) / dt, k = 1 - Math.exp(-dt * (16 + 120 * fast)); this.v = points.map((p, i) => mix(this.v[i], p, k)); return this.v;
+  }
+}
+const calm = { L: new Calm(), R: new Calm() }, seen = { L: null, R: null };
+
+function look(m, w, h) {
+  const at = [m[12] / 100, -m[13] / 100, -m[14] / 100 * (w / Math.tan(WIDE / 2)) / (h / Math.tan(FACE / 2))]; head = head && Math.hypot(...sub(at, head)) < .3 ? mix(head, at, .6) : at;
+  const yaw = Math.atan2(-m[8], m[10]) * 180 / Math.PI, pitch = Math.asin(Math.max(-1, Math.min(1, m[9]))) * 180 / Math.PI;
+  if (!rest || centers > 0) { const k = !rest ? 1 : .2; rest = rest ? { yaw: rest.yaw + (yaw - rest.yaw) * k, pitch: rest.pitch + (pitch - rest.pitch) * k, z: rest.z + (at[2] - rest.z) * k } : { yaw, pitch, z: at[2] }; centers--; }
+  const to = unit(at.map((v) => -v)); basis = basis ? unit(mix(basis, to, .08)) : to;
+  return { yaw: yaw - rest.yaw, pitch: pitch - rest.pitch, bob: -at[1], back: at[2] - rest.z };
+}
+
+export function inView(p) {
+  const eye = head ?? [0, 0, .6], z = basis ?? [0, 0, -1], x = unit(cross(z, [0, 1, 0])).map((v) => v * (cross(z, [0, 1, 0])[0] > 0 ? -1 : 1)), y0 = cross(z, x), y = y0[1] > 0 ? y0.map((v) => -v) : y0;
+  const d = sub(p, eye), a = $("tilt").value * Math.PI / 180, up = dot(d, y), out = dot(d, z); return [dot(d, x), up * Math.cos(a) + out * Math.sin(a), out * Math.cos(a) - up * Math.sin(a)];
+}
+
+export function read(source, t, w, h) {
+  const found = hands.detectForVideo(source, t), out = { L: null, R: null };
+  const quick = (out) => ["L", "R"].some((s) => seen[s] && t - seen[s].t < 150 && calm[s].fast > .9);
+  if (turn++ % (quick() ? 4 : 2) === 0) { const m = face.detectForVideo(source, t).facialTransformationMatrixes?.[0]?.data; facing = m ? look(m, w, h) : null; }
+  const cost = (i, side) => {
+    const label = found.handedness[i][0], named = (label.categoryName === "Left") !== $("swap").checked ? "L" : "R", p = found.landmarks[i][9], was = seen[side], other = seen[side === "L" ? "R" : "L"];
+    const far = (s) => s && t - s.t < 600 ? Math.hypot(p.x - s.x, p.y - s.y) : null, near = far(was), away = far(other);
+    return (named === side ? 0 : .35 * label.score) + (near ?? (away === null ? .2 : Math.max(0, .4 - away)));
+  };
+  const n = found.landmarks.length, sides = n === 2 ? (cost(0, "L") + cost(1, "R") <= cost(0, "R") + cost(1, "L") ? ["L", "R"] : ["R", "L"]) : n === 1 ? [cost(0, "L") <= cost(0, "R") ? "L" : "R"] : [];
+  sides.forEach((side, i) => { const p = found.landmarks[i][9]; seen[side] = { x: p.x, y: p.y, t }; out[side] = calm[side].next(place(found.landmarks[i], found.worldLandmarks[i], w, h).map(inView), t); });
+  return { found, facing, out, t };
+}
+
+const LINKS = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 13, 17, 0], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
+function draw(source, r, w, h) {
+  const c = see.canvas; if (c.width !== w) { c.width = w; c.height = h; } see.drawImage(source, 0, 0, w, h); see.lineWidth = 5; see.lineCap = "round";
+  r.found.landmarks.forEach((p) => { see.strokeStyle = "#ffd27a"; for (const l of LINKS) { see.beginPath(); l.forEach((i, n) => see[n ? "lineTo" : "moveTo"](p[i].x * w, p[i].y * h)); see.stroke(); } });
+}
+
+const flat = (p) => p ? p.flat().map((v) => +v.toFixed(4)).join(",") : "";
+export const pack = (r) => [r.facing ? [r.facing.yaw, r.facing.pitch, r.facing.bob, r.facing.back].map((v) => +v.toFixed(4)).join(",") : "", flat(r.out.L), flat(r.out.R), Math.round(r.t)].join("|");
+
+function link(to) {
+  line?.close(); const s = line = new WebSocket(`ws://${to.includes(":") ? to : to + ":7790"}`); s.onmessage = (e) => { game = e.data === "game"; old = e.data === "old"; }; s.onclose = () => { if (line === s) { game = false; setTimeout(() => line === s && link(to), 1500); } };
+}
+
+export async function load(gpu = "GPU") {
+  const { FilesetResolver, HandLandmarker, FaceLandmarker } = await import(`${LIB}/vision_bundle.mjs`), files = await FilesetResolver.forVisionTasks(`${LIB}/wasm`);
+  const base = (path) => ({ modelAssetPath: `${STORE}/${path}`, delegate: gpu });
+  hands = await HandLandmarker.createFromOptions(files, { baseOptions: base("hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"), runningMode: "VIDEO", numHands: 2, minHandDetectionConfidence: .35, minHandPresenceConfidence: .35, minTrackingConfidence: .35 });
+  face = await FaceLandmarker.createFromOptions(files, { baseOptions: base("face_landmarker/face_landmarker/float16/1/face_landmarker.task"), runningMode: "VIDEO", numFaces: 1, outputFacialTransformationMatrixes: true });
+}
+
+let was = -1;
+const next = () => video.requestVideoFrameCallback ? video.requestVideoFrameCallback(step) : requestAnimationFrame(step);
+function step() {
+  if (video.readyState >= 2 && video.currentTime !== was) {
+    was = video.currentTime; const w = video.videoWidth, h = video.videoHeight, r = read(video, performance.now(), w, h); draw(video, r, w, h); if (line?.readyState === 1 && line.bufferedAmount < 20000) { line.send(pack(r)); sent++; }
+    const now = performance.now(); if (now - lastSay > 500) { const rate = Math.round(sent * 1000 / (now - lastSay)); sent = 0; lastSay = now; const n = r.found.landmarks.length; say(line?.readyState !== 1 ? "Can't reach the PC. Check the address, and that the relay is running." : old ? "Another copy of this page is open and in use. Close this one." : !game ? "PC found. Waiting for the game to open." : !r.facing ? "Connected. I can't see your face: move into the picture." : `Connected, ${rate} updates a second. ${n === 2 ? "Both hands" : n === 1 ? "One hand" : "No hands"} seen.`); }
+  }
+  next();
+}
+
+$("center").onclick = () => { centers = 20; };
+$("go").onsubmit = async (e) => {
+  e.preventDefault(); const to = $("to").value.trim().replace(/^\w+:\/\//, "").replace(/\/.*$/, ""); if (!to) return say("Type the address of the PC first."); store.set("pc", to); link(to); if (hands) return;
+  try { say("Loading hand tracking (about 20 MB the first time)..."); await load(); say("Asking for the webcam..."); video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720, frameRate: { ideal: 60 } } }); video.muted = true; await video.play(); centers = 20; next(); }
+  catch (x) { hands = null; say(x.name === "NotAllowedError" ? "The browser blocked the webcam. Allow it, then press Start again." : x.name === "NotFoundError" ? "No webcam found on this computer." : "Something went wrong: " + x.message); }
+};
+if (ask.has("test")) window.misforged = { load, read, pack, place, inView, calm };
+</script>
+</html>

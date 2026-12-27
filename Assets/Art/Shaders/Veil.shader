@@ -22,7 +22,7 @@ Shader "Misforged/Veil"
                 float3 w = TransformObjectToWorld(i.p.xyz); o.p = TransformWorldToHClip(w); o.uv = float4(i.uv, i.uv * _Move.xy + _Time.y * _Move.zw);
                 float3 v = w - _WorldSpaceCameraPos; float d = length(v); if (_Shape > 2.5) o.uv.zw = w.xz * _Move.x - WIND * _Time.y * _Move.z; half wake = _Shape > 1.5 ? _MfWake.x : _MfWake.y;
                 half3 sky = SkyBase(normalize(float3(v.x, abs(v.y) * 0.3, v.z)), wake);
-                o.c.rgb = lerp(_Tint.rgb * lerp(half3(1, 1, 1), half3(1.6, 1.05, 0.6), wake), sky * 1.25 + 0.02, _Sky); half m = saturate(dot(normalize(v), MOON_DISC)); m *= m; m *= m; m *= m; o.c.rgb += half3(0.16, 0.20, 0.27) * m * _Sky * (1 - wake); o.c.a = _Tint.a * saturate((d - 1.5) * 0.25); return o;
+                o.c.rgb = lerp(_Tint.rgb * lerp(half3(1, 1, 1), half3(1.6, 1.05, 0.6), wake), sky * 1.25 + 0.02, _Sky); half m = saturate(dot(normalize(v), MOON_DISC)); m *= m; m *= m; m *= m; o.c.rgb += half3(0.16, 0.20, 0.27) * m * _Sky * (1 - wake); if (_Shape > 2.5) o.c.rgb += half3(.30, .16, .80) * _MfMagic.x + half3(.5, .25, 1.2) * _MfMagic.z * exp(-abs(length(w.xz) - _MfMagic.y) * .3); o.c.a = _Tint.a * saturate((d - 1.5) * 0.25); return o;
             }
             half4 frag(V i) : SV_Target
             {

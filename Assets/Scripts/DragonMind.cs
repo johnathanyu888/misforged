@@ -100,11 +100,11 @@ public partial class Dragon
     }
 
     bool Blow(Vector3 a0, Vector3 b0, Vector3 a1, Vector3 b1, float r, float much, Vector3 way) { if (bit || !body.Hit(a0 * Size, b0 * Size, a1 * Size, b1 * Size, r * Size, out _, out var at)) return false; bit = true; rounds.Hurt(much, at, way.normalized); return true; }
-    bool Walled(Vector3 mouth, Vector3 eye) { mouth *= Size; eye *= Size; foreach (var s in Spell.Flying) if (s && !s.foe && s.shape == 3 && PlayerBody.Closest(mouth, eye, s.transform.position, s.transform.position + Vector3.up * .5f, out _) < 1.4f) return true; return false; }
+    bool Walled(Vector3 mouth, Vector3 eye) { mouth *= Size; eye *= Size; return Wave.Stops(mouth, eye); }
 
     void Gust(Vector3 flat)
     {
-        gust = .34f; Tell("gust", Core); Tell("wingbeat", Core); var f = flat.normalized; foreach (var s in Spell.Flying) if (s && !s.foe && s.shape != 3 && Vector3.Dot((s.transform.position - transform.position).normalized, f) > .4f) s.speed += f * 9;
+        gust = .34f; Tell("gust", Core); Tell("wingbeat", Core); var f = flat.normalized; foreach (var s in Spell.Flying) if (s && !s.foe && Vector3.Dot((s.transform.position - transform.position).normalized, f) > .4f) s.speed += f * 9;
         int n = Physics.OverlapSphereNonAlloc(transform.position + f * (4 * Size) + Vector3.up, 3.2f * Size, loose, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) { var b = loose[i].attachedRigidbody; loose[i] = null; if (b && !b.isKinematic && b != player.sword.Body && !b.GetComponentInParent<Dragon>() && !b.GetComponentInParent<Player>()) b.AddForce((f + Vector3.up * .25f) * 2.4f, ForceMode.VelocityChange); }
         if (player.sword.Held) player.sword.Knock(.35f);
     }

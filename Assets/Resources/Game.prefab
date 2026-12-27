@@ -60,9 +60,12 @@ MonoBehaviour:
   ghostMat: {fileID: 2100000, guid: f36f01bae0fd201408e0927bfcc8766d, type: 2}
   pageMat: {fileID: 2100000, guid: 8d6d938f21c5d254190ec94cd78d9e00, type: 2}
   riftMat: {fileID: 2100000, guid: 9cbc1a7196f37df45a2c29b992f644d7, type: 2}
+  tearMat: {fileID: 2100000, guid: 06e2f19424819ba46a97d79533b98de7, type: 2}
   edgeMat: {fileID: 2100000, guid: d7f856abc253d1a468397fecd9e3474f, type: 2}
   haloMat: {fileID: 2100000, guid: b32bcc02658e24d4e95b529744b496d0, type: 2}
-  coatMat: {fileID: 2100000, guid: d22b281773710514a8f47485fbd4e52a, type: 2}
+  auraMat: {fileID: 2100000, guid: 734b5d43f3c0e434a92cdfd3eb548d41, type: 2}
+  essenceMat: {fileID: 2100000, guid: 7e7629d051590814fb50d892e33afcf5, type: 2}
+  graceMat: {fileID: 2100000, guid: b251747d90b95524e8e230ef792b8707, type: 2}
   shadeMat: {fileID: 2100000, guid: 1de766dc3b00dfc4da089743f4a7c931, type: 2}
   smeltMat: {fileID: 2100000, guid: b833862bbb0f8914d8cb89aa727940af, type: 2}
   lettersMat: {fileID: 2100000, guid: 14a8123c0af3f3442831960ca003eef9, type: 2}
@@ -115,3 +118,4 @@ MonoBehaviour:
   magic: {fileID: 0}
   tutor: {fileID: 0}
   menu: {fileID: 0}
+  smithy: {fileID: 0}

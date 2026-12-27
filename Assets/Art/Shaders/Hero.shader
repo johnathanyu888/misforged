@@ -1,6 +1,6 @@
 Shader "Misforged/Hero"
 {
-    Properties { _Color ("Color, A smoothness", 2D) = "gray" {} _Detail ("RG relief, B crevices, A metal", 2D) = "bump" {} _Bump ("Relief", Range(0,3)) = 1 _Power ("Glow", Range(0,8)) = 2 _Stone ("Carved from stone", Range(0,1)) = 0 _Rock ("Rock", 2D) = "gray" {} _Burn ("Burned away", Range(0,1)) = 0 _Frost ("Frozen", Range(0,1)) = 0 _Fire ("On fire", Range(0,1)) = 0 }
+    Properties { _Color ("Color, A smoothness", 2D) = "gray" {} _Detail ("RG relief, B crevices, A metal", 2D) = "bump" {} _Bump ("Relief", Range(0,3)) = 1 _Power ("Glow", Range(0,8)) = 2 _Stone ("Carved from stone", Range(0,1)) = 0 _Rock ("Rock", 2D) = "gray" {} _Burn ("Burned away", Range(0,1)) = 0 _Frost ("Frozen", Range(0,1)) = 0 _Flash ("Just hit", Range(0,1)) = 0 _Fire ("On fire", Range(0,1)) = 0 _Ail ("Element it suffers from", Color) = (0,0,0,0) }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" } Cull Off
@@ -12,7 +12,7 @@ Shader "Misforged/Hero"
             #pragma multi_compile_instancing
             #include "Misforged.hlsl"
             TEXTURE2D(_Color); SAMPLER(sampler_Color); TEXTURE2D(_Detail); TEXTURE2D(_Rock); SAMPLER(sampler_Detail);
-            CBUFFER_START(UnityPerMaterial) half _Bump, _Power, _Stone, _Burn, _Frost, _Fire; CBUFFER_END
+            CBUFFER_START(UnityPerMaterial) half4 _Ail; half _Bump, _Power, _Stone, _Burn, _Frost, _Fire, _Flash; CBUFFER_END
             static const float3 FORGE = float3(10, 1.7, 0); float4 _Hot, _HotLine;
             struct A { float4 p : POSITION; half3 n : NORMAL; half4 t : TANGENT; half4 c : COLOR; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 p : SV_POSITION; float4 uv : TEXCOORD0; half4 c : COLOR; half3 n : TEXCOORD1; half4 t : TEXCOORD2; float3 ws : TEXCOORD3; half4 fog : TEXCOORD4; UNITY_VERTEX_OUTPUT_STEREO };
@@ -67,6 +67,8 @@ Shader "Misforged/Hero"
                 c = lerp(c, c * 0.22 + (alb * alb * alb * (0.35 + 1.3 * vein) + alb * core * core * 0.35) * _Power * (1 + _MfMood.x * 0.7) * g * g * facet * beat, saturate(g * 3));
                 c += ice * half3(.10, .32, .55) * (away * away * 1.6 + .10 + .35 * saturate(-lm) * away);
                 if (_Fire > 0) { half lick = Lumps(i.ws * float3(9, 5, 9) - float3(0, _Time.y * 3.2, 0)), vein = 1 - smoothstep(0, .17, abs(lick - .5)), fl = saturate(vein * vein + away * away * away * .4); c = c * (1 - _Fire * .6) + lerp(half3(.7, .07, .01), half3(2.0, .62, .09), fl) * fl * _Fire; }
+                if (_Ail.a > 0) { float3 w2 = i.ws * float3(13, 9, 13); half run = Lumps(w2 + float3(0, _Time.y * 1.6, 0)) * .7 + Lumps(w2 * 2.3 - float3(0, _Time.y * 2.6, 0)) * .3, line1 = 1 - smoothstep(0, .055, abs(run - .5)), pulse = .65 + .35 * sin(_Time.y * 4 - i.ws.y * 5); c = c * (1 - _Ail.a * .22) + _Ail.rgb * (_Ail.a * (line1 * .60 * pulse + away * away * away * .85 + .035)); }
+                c += _Flash * (half3(1.5, 0.34, 0.14) * away * away * away + alb * 0.35);
                 c = c * keep + ember; c = lerp(c, i.fog.rgb, i.fog.a); return half4(Finish(c), 1);
             }
             ENDHLSL

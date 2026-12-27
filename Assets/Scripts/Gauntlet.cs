@@ -121,16 +121,15 @@ public class Gauntlet : MonoBehaviour
         return q;
     }
 
-    public void Grip(Vector3 at, Quaternion sword, Vector3 elbow, float thick = .015f)
+    public void Grip(Vector3 at, Quaternion sword, float thick = .015f)
     {
         var hand = ForSword(sword, left); transform.SetPositionAndRotation(at - hand * (left ? Vector3.Scale(Palm, new(-1, 1, 1)) : Palm), hand); Wrap(thick);
-        Forearm(elbow);
     }
 
     public void Forearm(Vector3 elbow)
     {
         var to = Quaternion.Inverse(transform.rotation) * (transform.position - elbow); if (left) to.x = -to.x; var d = new Vector2(to.x, to.y); float swing = Mathf.Atan2(d.magnitude, to.z) * Mathf.Rad2Deg; d = d.normalized * swing;
-        forearm.localRotation = Quaternion.AngleAxis(swing / Mathf.Max(1, new Vector2(d.x / (d.x < 0 ? 75 : 65), d.y / 85).magnitude), new(-d.y, d.x, 0)); if (!full) Straight();
+        forearm.localRotation = Quaternion.AngleAxis(swing / Mathf.Max(1, Hand.Strain(d)), new(-d.y, d.x, 0)); if (!full) Straight();
     }
 
     public void Upper(Vector3 shoulder) { full = true; Shape(transform.InverseTransformPoint(shoulder)); }

@@ -32,9 +32,9 @@ Shader "Misforged/Sky"
                 float2 p = d.xz / (d.y + 0.35);
                 half4 n1 = N(p * 0.42 + float2(t * 0.0012, 0)), n2 = N(p * 0.16 + n1.rg * 0.05 - float2(0, t * 0.0009));
                 float band = p.x * 0.75 - p.y * 0.28 + 0.62 + (n2.r - 0.5) * 0.9; half river = exp(-band * band * 7.0) * smoothstep(0.05, 0.4, up);
-                c += night * river * (0.35 + n1.r * 1.1) * lerp(half3(0.05, 0.22, 0.30), half3(0.24, 0.10, 0.46), n2.g) * 0.42;
+                c += night * river * (0.35 + n1.r * 1.1) * lerp(half3(0.05, 0.22, 0.30), half3(0.24, 0.10, 0.46), n2.g) * (0.42 + 0.95 * _MfMagic.x + 0.8 * _MfMagic.z);
                 float cur = p.x * 1.2 + (n2.a - 0.5) * 1.3 - 0.25 + 0.05 * sin(t * 0.11 + p.y * 3); half au = (exp(-abs(frac(cur * 0.8) - 0.5) * 9) + 0.10) * smoothstep(0.12, 0.3, up) * smoothstep(0.85, 0.4, up) * (0.80 + 0.20 * sin(p.y * 23 + n2.b * 14 + t * 0.35));
-                c += night * au * n1.a * lerp(half3(0.05, 0.34, 0.25), half3(0.16, 0.10, 0.36), smoothstep(0.35, 0.8, up)) * 0.36;
+                c += night * au * n1.a * lerp(half3(0.05, 0.34, 0.25), half3(0.16, 0.10, 0.36), smoothstep(0.35, 0.8, up)) * (0.36 + 1.25 * _MfMagic.x + 1.5 * _MfMagic.z);
                 float2 sq = p * 40, id = floor(sq), sd = frac(sq) - 0.5, ra = normalize(d.xz + 0.0001); float h = Hash2(id), h2 = Hash2(id + 71.7), px = max(length(fwidth(d)) * 0.7, 0.0008); sd -= (float2(frac(h2 * 53.1), frac(h * 91.7)) - 0.5) * 0.7;
                 float off = length(float2(dot(sd, ra) * (d.y + 0.35) / (1 + 0.35 * d.y), dot(sd, float2(-ra.y, ra.x)))) * (d.y + 0.35) / 40; half mag = pow(h, 9);
                 half star = smoothstep(px * (1.25 + 0.8 * mag), px * 0.15, off) * step(0.80 - 0.34 * river, h2) * (0.05 + 1.3 * mag) * (1 - 0.85 * pow(saturate(dot(d, MOON_DISC)), 12)) * (0.82 + 0.18 * sin(t * (1.5 + 3 * h) + h2 * 90));

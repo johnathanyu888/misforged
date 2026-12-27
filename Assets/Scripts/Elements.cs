@@ -13,7 +13,7 @@ public static class Elements
         a[1] = R("Fire", new(1, 0, 0, 0), C(1, .82f, .42f), C(1, .42f, .08f), .9f, 1); a[1].burn = 2.5f;
         a[2] = R("Wind", new(0, 1, 0, 0), C(.75f, 1, .92f), C(.25f, .55f, .52f), .5f, 5);
         a[4] = R("Water", new(0, 1, 0, 0), C(.45f, .8f, 1), C(.04f, .22f, .55f), .7f, 3.5f); a[4].slow = 2;
-        a[8] = R("Stone", new(0, 0, 1, 0), C(.55f, .38f, .16f), C(.36f, .33f, .30f), 1.3f, 3);
+        a[8] = R("Stone", new(0, 0, 1, 0), C(1, .52f, .14f), C(.60f, .54f, .48f), 1.3f, 3);
         a[3] = R("Lightning", new(0, 0, 0, 1), C(.85f, .95f, 1), C(.25f, .45f, 1), 1.2f, 1); a[3].jumps = 3;
         a[6] = R("Ice", new(0, .35f, .65f, 0), C(.75f, .95f, 1), C(.25f, .55f, .85f), .7f, 1); a[6].freeze = 3.5f;
         a[9] = R("Lava", new(.25f, 0, .75f, 0), C(1, .55f, .08f), C(.20f, .06f, .03f), 1.3f, 1.5f); a[9].burn = 4;
@@ -26,12 +26,11 @@ public static class Elements
         a[14] = R("Avalanche", new(0, .3f, .7f, 0), C(.95f, .98f, 1), C(.55f, .65f, .78f), 1.6f, 9); a[14].freeze = 1.5f;
         a[15] = R("Star", new(.5f, 0, 0, .5f), C(1, .97f, .85f), C(1, .75f, .35f), 4.5f, 7); a[15].burn = 3; a[15].jumps = 2; return a;
     }
+    public static readonly string[] Ails = { "", "Burning", "Unbalanced", "Shocked", "Soaked", "Blinded", "Frozen", "Storm-struck", "Weighed down", "Burning", "Sandblind", "Burning", "Rooted", "Bleeding", "Frozen", "Starstruck" };
     public static readonly int[] Singles = { Fire, Wind, Water, Stone }; public static readonly float[][] Hands = { new[] { .5f, .5f, .5f, .5f, .5f }, new[] { .6f, .05f, .9f, .9f, .9f }, new[] { .6f, .1f, .1f, .9f, .9f }, null, new[] { .3f, .4f, .4f, .4f, .4f }, null, null, null, new[] { .8f, .95f, .95f, .95f, .95f } };
-    public static readonly string[] Shapes = { "spear", "boulder", "swarm", "wall" }, Launches = { "wave", "drop", "bolt", "bat", "throw" };
     public static int Sign(float[] c)
     {
         bool Up(int i) => c[i] < .32f; bool Shut(int i) => c[i] > .58f; if (Shut(1) && Shut(2) && Shut(3) && Shut(4)) return Stone; if (Up(1) && Shut(2) && Shut(3) && Shut(4)) return Fire; if (Up(1) && Up(2) && Shut(3) && Shut(4)) return Wind;
         bool cup = true; for (int i = 1; i < 5; i++) cup &= c[i] is > .20f and < .56f; return cup ? Water : 0;
     }
-    public static int Squeeze(float curl) => curl > .68f ? 0 : curl > .34f ? 1 : 2;
 }

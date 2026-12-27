@@ -36,9 +36,9 @@ public partial class Dragon : Hittable
             case State.Breathing:
                 {
                     float k = clock / 2.2f; roar = 1; want = .1f; var side = Vector3.Cross(Vector3.up, flat.normalized); look = aim + side * Mathf.Lerp(-3.2f, 3.2f, k) * (turn % 2 == 0 ? 1 : -1); low = .1f; var way = (new Vector3(look.x * Size, face.y > 1.25f ? 1.45f : 1.55f, look.z * Size) - mouth).normalized; Effects.Now?.Breathe(mouth, way, dt);
-                    bool safe = Spell.Flying.Any(s => s && !s.foe && s.shape == 3 && PlayerBody.Closest(mouth, face, s.transform.position, s.transform.position + Vector3.up * .5f, out _) < 1.4f); if (!bit && !safe && clock > .25f && body.Hit(mouth, mouth + way * 14, mouth, mouth + way * 14, .20f, out _, out at)) { bit = true; rounds.Hurt(1.5f, at, way); } if (k > 1) Rest(1.8f); break;
+                    bool safe = Wave.Stops(mouth, face); if (!bit && !safe && clock > .25f && body.Hit(mouth, mouth + way * 14, mouth, mouth + way * 14, .20f, out _, out at)) { bit = true; rounds.Hurt(1.5f, at, way); } if (k > 1) Rest(1.8f); break;
                 }
-            case State.Spitting: roar = .8f; if (spat < 3 && clock > .35f + spat * .6f) { var s = Spell.Send(Elements.Fire, 1, 2, mouth, face + Vector3.down * .2f - mouth, 1, true, .62f); s.side = spat % 2; s.Stolen += Game.Now.magic.Steal; spat++; Did?.Invoke("spit", mouth); } if (clock > 2.4f) Rest(1.4f); break;
+            case State.Spitting: roar = .8f; if (spat < 3 && clock > .35f + spat * .6f) { var s = Spell.Send(Elements.Fire, mouth, face + Vector3.down * .2f - mouth, 1, true, .62f); s.side = spat % 2; s.Stolen += Game.Now.magic.Steal; spat++; Did?.Invoke("spit", mouth); } if (clock > 2.4f) Rest(1.4f); break;
             case State.Stunned: low = 1; if (clock > 4) { stun = 0; Go(State.Watching); next = 1; } break;
             default: More(eye, flat, dt, ref look, ref roar); break;
         }
@@ -51,7 +51,7 @@ public partial class Dragon : Hittable
     public override Hit Strike(Vector3 hilt0, Vector3 tip0, Vector3 hilt1, Vector3 tip1, Vector3 edge, float dt, Sword by = null)
     {
         if (Now == State.Dead) return Hit.None; float len = (tip1 - hilt1).magnitude, wide = len + 8 * Size; if ((Heart - hilt1).sqrMagnitude > wide * wide) return Hit.None; Placed(); if (!shape.Sweep(hilt0, tip0, hilt1, tip1, by ? by.Half : .004f, Hull.All, out var c)) return Hit.None;
-        var (h, e) = At(hilt0, tip0, hilt1, tip1, c.t); var blade = (e - h) / len; var on = c.on; float g = c.f, worth = worths[c.i]; var v = Moving(hilt0, tip0, hilt1, tip1, g, blade, dt); Where = on; Way = v; Facet = c.n; Hard = Tuning.Scale; if (v.magnitude < 1.5f) return Hit.Bash; float bite = by ? by.Bite : 1, heft = by ? by.Heft : 1; if (!Cuts(v, edge, g, by)) { if (v.magnitude * heft > 5 && Time.time > scored + .3f) { scored = Time.time; Harm(.35f * heft * worth, on); } return Hit.Bash; }
+        var (h, e) = At(hilt0, tip0, hilt1, tip1, c.t); var blade = (e - h) / len; var on = c.on; float g = c.f, worth = worths[c.i]; var v = Moving(hilt0, tip0, hilt1, tip1, g, blade, dt); Where = on; Way = v; Facet = c.n; Hard = Tuning.Scale; if (Stabs(tip0, tip1, blade, v, g, dt, by, out float drive)) { if (Time.time < scored + .45f) return Hit.Stab; scored = Time.time; Way = blade * drive; Gash.Pierce(on, c.n, edge, shape.Of(c.i), hot, false); by.Touched(null, on); Harm(worth * by.Bite * 1.3f, on); return Hit.Stab; } if (v.magnitude < 1.5f) return Hit.Bash; float bite = by ? by.Bite : 1, heft = by ? by.Heft : 1; if (!Cuts(v, edge, g, by)) { if (v.magnitude * heft > 5 && Time.time > scored + .3f) { scored = Time.time; Harm(.35f * heft * worth, on); } return Hit.Bash; }
         if (Time.time > scored + .3f) { scored = Time.time; var (P, N, T) = coat.Posed(); Gash.Burn(P, N, T, on, h, blade, len, v.normalized, on, on, .5f * Size, shape.Of(c.i), hot); by?.Touched(null, on); Harm(worth * bite * Mathf.Clamp(v.magnitude / 5, .6f, 1.6f), on); } return Hit.Gash;
     }
     public bool Touch(Spell s, Vector3 a, Vector3 b)

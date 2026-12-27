@@ -55,7 +55,7 @@ Shader "Misforged/World"
                 c += gl * fire * C_FIRE * f0 * 0.9;
                 float3 hearth = 0; if (l.b > 0.01) hearth = Hearth(i.ws); float heat = length(hearth); if (heat > 0.001) c += saturate(heat * 4) * gl * gl * pow(saturate(dot(r, hearth / heat)), max(ex * 0.35, 1)) * (0.5 + f0 * 3) * fire * C_FIRE * 2.5;
                 c += gl * gl * gl * pow(saturate(dot(r, MOON_DISC)), 90) * l.r * moonC * 2 * saturate(ng.y);
-                c = lerp(c, i.fog.rgb, i.fog.a); return half4(Finish(c), 1);
+                c += Arcane(i.ws, saturate(ng.y)); c = lerp(c, i.fog.rgb, i.fog.a); return half4(Finish(c), 1);
             }
             ENDHLSL
         }

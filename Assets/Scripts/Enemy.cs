@@ -42,7 +42,7 @@ public partial class Enemy : Hittable
 
     void Update()
     {
-        float dt = Time.deltaTime; if (dt <= 0) return; if (Now == State.Dead) { if (falls) Fall(dt); return; } if (stall > 0) { stall -= dt; return; } if (frozen > 0) { frozen -= dt; Wounded(dt); return; }
+        float dt = Time.deltaTime; if (dt <= 0) return; if (Now == State.Dead) { if (falls) Fall(dt); return; } if (stall > 0) { stall -= dt; Show(0); return; } if (frozen > 0) { frozen -= dt; Wounded(dt); return; }
         slowed -= dt; held -= dt; blind -= dt; if (slowed > 0) dt *= .45f; clock += dt; Wounded(dt); if (Now == State.Dead) return; Sense(dt); if (turned > 0) { motion.Cut(turned); turned = 0; }
         var eye = player.Head; var to = Vector3.ProjectOnPlane(eye - transform.position, Vector3.up); float far = to.magnitude; var way = far > .01f ? to / far : transform.forward; float k = rig.size, arm = (.52f + blades * .60f) * transform.lossyScale.y; Vector3 go = Vector3.zero; bool wizard = kind.name == "Wizard"; var hold = begun ? goal : ready; begun = true; Look(dt);
         switch (Now)
@@ -95,7 +95,7 @@ public partial class Enemy : Hittable
 
     Vector2 bent, sway; void Rock(Vector3 v, Vector3 on) { var way = transform.InverseTransformDirection(Vector3.ClampMagnitude(v * (75 / Weight), 14)); var at = transform.InverseTransformDirection(on - Chest); sway += new Vector2(way.x * -14 + at.x * way.z * 30, way.z * 14 + Mathf.Max(0, -way.y) * 9) * .6f; motion?.Jolt(way.normalized, at / High, Mathf.Clamp01(way.magnitude / 8) * 1.4f); }
 
-    void Parried(Vector3 at) { Effects.Now?.Land(Hit.Clang, at, rig.Weapon * 5); player.sword.Knock(.35f, at, Vector3.ClampMagnitude((rig.handR.position + rig.Weapon * blades * transform.lossyScale.y - lastTip) / Time.deltaTime * .25f, 2.5f)); player.sword.Wear(1.5f); Stagger(-transform.forward * 1.6f); }
+    void Parried(Vector3 at) { Effects.Now?.Land(Hit.Clang, at, rig.Weapon * 5); player.sword.Knock(.35f, at, Vector3.ClampMagnitude((rig.handR.position + rig.Weapon * blades * transform.lossyScale.y - lastTip) / Time.deltaTime * .25f, 2.5f)); player.sword.Wear(1.5f); player.sword.Strain(); Stagger(-transform.forward * 1.6f); }
     public void Stagger(Vector3 shove) { if (Now == State.Dead) return; push += Vector3.ProjectOnPlane(shove, Vector3.up); if (Now == State.Reeling) return; float fast = push.magnitude; reel = fast > .1f ? transform.InverseTransformDirection(push / fast) : Vector3.back; caught = Mathf.Clamp(fast * Mathf.Sqrt(High / 9.81f) / High, .2f, .4f); Reeled(); Go(State.Reeling); }
 
     const float Arm = 5; Vector3 reel = Vector3.back, hitOn, hitP; float caught = .28f, hitAt = -1, kickedAt = -1;
@@ -108,9 +108,20 @@ public partial class Enemy : Hittable
         push += Vector3.ProjectOnPlane(hitP / Weight, Vector3.up); Rock(v * (by ? by.Heft : 1), on); if (Tips(push)) Stagger(Vector3.zero);
     }
 
-    static readonly int Frost = Shader.PropertyToID("_Frost"), Fire = Shader.PropertyToID("_Fire"); MaterialPropertyBlock look; float frost, fire;
-    void Show(float dt) { float a = Mathf.MoveTowards(frost, frozen > 0 ? 1 : 0, dt * 4), b = Mathf.MoveTowards(fire, burning > 0 ? 1 : 0, dt * 3); if (a == frost && b == fire) return; frost = a; fire = b; look ??= new(); look.SetFloat(Frost, a); look.SetFloat(Fire, b); coat.skin.SetPropertyBlock(look); }
-    void Wounded(float dt) { Show(dt); if (burning > 0) { burning -= dt; if (Random.value < dt * 26) Effects.Now?.Wisp(Elements.Fire, Chest + Random.insideUnitSphere * .35f, Vector3.up * Random.Range(.2f, .8f), .22f); Harm(dt * .45f, Vector3.zero); } }
+    static readonly int Frost = Shader.PropertyToID("_Frost"), Fire = Shader.PropertyToID("_Fire"), Flash = Shader.PropertyToID("_Flash"); float flash, flashed; MaterialPropertyBlock look; float frost, fire;
+    public int Ailing => ailFor > 0 ? ail : 0; int ail; float ailFor, twitch, ailing, ailed; static readonly int Ail = Shader.PropertyToID("_Ail");
+    public void Afflict(int mix, float time)
+    {
+        if (Now == State.Dead || mix <= 0) return; bool fresh = Ailing != mix; ail = mix; ailFor = Mathf.Max(ailFor, time); if (fresh) { twitch = .30f; Words.Pop(Elements.Ails[mix], Chest + Vector3.up * .45f, global::Style.Element, mix); }
+        if (mix is 1 or 9 or 11 or 15) burning = Mathf.Max(burning, time); if (mix is 4 or 6 or 7 or 8 or 10 or 14) slowed = Mathf.Max(slowed, time); if (mix == 12) held = Mathf.Max(held, time * .6f); if (mix is 5 or 10) blind = Mathf.Max(blind, time * .8f);
+    }
+    void Suffer(float dt)
+    {
+        ailed = Mathf.MoveTowards(ailed, ailFor > 0 ? 1 : 0, dt * 3); if (ailFor <= 0) return; ailFor -= dt; if (Random.value < dt * 30) Effects.Now?.Wisp(ail, transform.position + Vector3.up * Random.Range(.2f, 1.6f) + Random.insideUnitSphere * .28f, ail is 4 or 6 ? Vector3.down * .3f : Vector3.up * Random.Range(.2f, .8f), .20f); Effects.Now?.Glyph(ail, transform.position + Vector3.up * .03f, Vector3.up, Mathf.Clamp01(ailFor * 2), .55f);
+        if (ail == 13) Harm(dt * .30f, Vector3.zero); if (frozen > 0 || (twitch -= dt) > 0) return; if (ail is 3 or 7 or 15) { twitch = .80f; held = Mathf.Max(held, .3f); Harm(.10f, Vector3.zero); flash = .7f; for (int i = 0; i < 3; i++) Effects.Now?.Bolt(Chest + Random.insideUnitSphere * .45f, Chest + Random.insideUnitSphere * .6f, Elements.All[ail].edge, false); if (Alive) Stagger(Random.insideUnitSphere * .25f); } else if (ail == 2) { twitch = .85f; var side = transform.right * (Random.value < .5f ? -1.3f : 1.3f); Effects.Now?.Break(ail, Chest, side, 10, 1.4f, .2f); Stagger(side); }
+    }
+    void Show(float dt) { float a = Mathf.MoveTowards(frost, frozen > 0 ? 1 : 0, dt * 4), b = Mathf.MoveTowards(fire, burning > 0 ? 1 : 0, dt * 3); flash = Mathf.MoveTowards(flash, 0, Time.deltaTime * 4.5f); if (a == frost && b == fire && flash == flashed && ailed == ailing) return; ailing = ailed; flashed = flash; frost = a; fire = b; look ??= new(); { var c = Color.Lerp(Elements.All[ail].edge, Elements.All[ail].core, .55f); c.a = ail is 1 or 9 or 11 or 15 ? 0 : ailed; look.SetColor(Ail, c); } look.SetFloat(Frost, a); look.SetFloat(Fire, b); look.SetFloat(Flash, flash * flash); coat.skin.SetPropertyBlock(look); }
+    void Wounded(float dt) { Suffer(Time.deltaTime); if (Now == State.Dead) return; Show(dt); if (burning > 0) { burning -= dt; if (Random.value < dt * 26) Effects.Now?.Wisp(Elements.Fire, Chest + Random.insideUnitSphere * .35f, Vector3.up * Random.Range(.2f, .8f), .22f); Harm(dt * .45f, Vector3.zero); } }
 
     public void Harm(float much, Vector3 shove)
     {
@@ -126,24 +137,34 @@ public partial class Enemy : Hittable
             var (h, e) = At(hilt0, tip0, hilt1, tip1, c.t); var blade = (e - h) / len; float f = c.f, bite = by ? by.Bite : 1, heft = by ? by.Heft : 1; var on = c.on; var v = Moving(hilt0, tip0, hilt1, tip1, f, blade, dt); float speed = v.magnitude; int what = hull.forms[c.i].kind; Facet = c.n; Hard = Tuning.Plate;
             if (what == Hull.Shield)
             {
-                if (!front || speed < 1 || Vector3.Dot(v, c.n) > 0) { kinds &= ~Hull.Shield; continue; } Where = on; Way = v; Shoved(v, by, on, 1); if (speed * heft > 9) Stagger(Vector3.zero); return Barred();
+                if (Stabs(tip0, tip1, blade, v, f, dt, by, out float ram)) { v = blade * ram; speed = ram; } if (!front || speed < 1 || Vector3.Dot(v, c.n) > 0) { kinds &= ~Hull.Shield; continue; } Where = on; Way = v; Shoved(v, by, on, 1); if (speed * heft > 9) Stagger(Vector3.zero); return Barred();
             }
             if (what == Hull.Weapon)
             {
+                if (Stabs(tip0, tip1, blade, v, f, dt, by, out _)) { kinds &= ~Hull.Weapon; continue; }
                 if (speed < 1.5f || c.gap < -.03f || Vector3.Dot(v, c.n) > 0) { kinds &= ~Hull.Weapon; continue; } bool swings = Now is State.Winding or State.Striking;
                 if (guards) { Where = on; Way = v; Blocked(v, speed * heft, on); return Barred(); }
                 if (swings && by) { Where = on; Way = v; if (Now == State.Striking) { landed = true; Stagger(v * .15f); } else Rock(v * (.35f * heft), on); return Barred(); }
                 if (Time.time > grazedAt + .25f) { grazedAt = Time.time; Effects.Now?.Land(Hit.Clang, on, v * .35f); Rock(v * .2f, on); } kinds &= ~Hull.Weapon; continue;
             }
-            var l = owner[c.i]; Where = on; Way = v; Girth = l.r * (1 + kind.armor); Hard = kind.name switch { "Skeleton" => Tuning.Bone, "HauntedArmor" => Tuning.Plate, _ => Plated(c, l) ? Tuning.Plate : Tuning.Flesh }; if (speed < MinSpeed) Graze(speed, on, v, f, by, c, l); if (Now == State.Dead || speed < 1.2f) return Hit.Bash;
+            var l = owner[c.i]; Where = on; Way = v; Girth = l.r * (1 + kind.armor); Hard = kind.name switch { "Skeleton" => Tuning.Bone, "HauntedArmor" => Tuning.Plate, _ => Plated(c, l) ? Tuning.Plate : Tuning.Flesh }; if (Time.time < stabbedAt + .45f) return Hit.Stab; if (Stabs(tip0, tip1, blade, v, f, dt, by, out float drive)) return Pierced(c, l, on, blade, edge, drive, bite, by);
+            if (speed < MinSpeed) Graze(speed, on, v, f, by, c, l); if (Now == State.Dead || speed < 1.2f) return Hit.Bash;
             bool cuts = Cuts(v, edge, f, by), chest = l.name == "Chest", through = cuts && speed * bite >= MinSpeed + kind.armor * (!Plated(c, l) ? Tuning.ArmorJoint : by && Game.Now && Game.Now.magic && Game.Now.magic.OnBlade > 0 ? Tuning.ArmorMagic : Tuning.ArmorPlate), deep = through && (!chest || health <= .8f * bite); Shoved(v, by, on, deep ? .35f : 1);
-            if (!cuts) { if (speed * heft > 5) { Splinter(on, v, 2); Harm(.4f * heft, Vector3.zero); if (Now != State.Dead) Stagger(Vector3.zero); } return Hit.Bash; }
+            by?.Touched(this, on); if (Now == State.Dead) return Hit.Gash; if (!cuts) { if (speed * heft > 5) { Splinter(on, v, 2); Harm(.4f * heft, Vector3.zero); if (Now != State.Dead) Stagger(Vector3.zero); } return Hit.Bash; }
             if (!through && Plated(c, l)) { if (Time.time > grazedAt + .25f) { grazedAt = Time.time; Harm(.12f * bite, Vector3.zero); } return Barred(); }
-            by?.Touched(this, on); if (Now == State.Dead) return Hit.Gash; if (chest) l.worth = 99; Splinter(on, v, deep ? 5 : 3);
-            if (!deep) { Score(on, h, blade, len, v.normalized, l); Harm(chest ? .8f * bite : .35f * bite, Vector3.zero); if (Now != State.Dead && Now != State.Striking) Stagger(Vector3.zero); return Hit.Gash; }
+            if (chest) l.worth = 99; Splinter(on, v, deep ? 5 : 3);
+            flash = 1; stall = deep ? Tuning.FoeCut : .08f; if (!deep) { Score(on, h, blade, len, v.normalized, l); Harm(chest ? .8f * bite : .35f * bite, Vector3.zero); if (Now != State.Dead && Now != State.Striking) Stagger(Vector3.zero); return Hit.Gash; }
             var n = Vector3.Cross(blade, v); Off(l, Across(l, on, n), n, v, by); return Hit.Cut;
         }
         return Hit.None;
+    }
+
+    float stabbedAt = -9;
+    Hit Pierced(in Hull.Touch c, Limb l, Vector3 on, Vector3 blade, Vector3 edge, float drive, float bite, Sword by)
+    {
+        var v = blade * drive; Way = v; bool point = by.Sharp(1), plated = Plated(c, l), through = point && drive * bite * 1.7f >= MinSpeed + kind.armor * (plated ? Game.Now.magic.OnBlade > 0 ? Tuning.ArmorMagic : Tuning.ArmorPlate : Tuning.ArmorJoint); Shoved(v, by, on, through ? .7f : 1);
+        if (!through) { if (plated) return Barred(); if (drive * by.Heft > 4) Harm(.3f * by.Heft, Vector3.zero); return Hit.Bash; }
+        stabbedAt = Time.time; flash = 1; stall = Tuning.FoeStab; by.Touched(this, on); Splinter(on, -v, 4); Gash.Pierce(on, c.n, edge, l.a, hot, Bleeds); Harm(Tuning.StabFull * bite * Mathf.Clamp(drive / 4, .7f, 1.4f) * l.name switch { "Head" => 9, "Chest" or "Waist" => 1, _ => .5f }, v * .25f); if (Now != State.Dead) Stagger(v * .12f); return Hit.Stab;
     }
 
     bool Fleshy => kind.name is "Goblin" or "Bandit" or "Wizard" or "Knight"; public bool Bleeds => Fleshy && frozen <= 0 && Hard == Tuning.Flesh;

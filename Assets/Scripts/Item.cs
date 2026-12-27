@@ -75,8 +75,8 @@ public class Item : MonoBehaviour
     {
         if (pair <= 0 || !by.tracked) return q; var o = by == Game.Now.player.right ? Game.Now.player.left : Game.Now.player.right; if (!o.tracked || !o.Fist || o.held) return q; var far = q * Vector3.right * (-2 * grip.x * transform.localScale.x); var to = o.palm - by.palm; return (to - far).magnitude > .16f ? q : Quaternion.FromToRotation(far, to) * q;
     }
-    public Item on; public float onAt; public System.Func<Hand, bool> Refuse;
-    (Vector3 p, Quaternion q) Pose() { if (on) { var (a, b) = on.Pose(); return (a + b * Vector3.up * onAt, b); } var q = set is { } fixedTurn && !by.tracked ? fixedTurn : Span((shaft ? Gauntlet.ToSword(by.turn, by.left, slant) : by.turn) * rest); return (by.palm + by.kick - q * Vector3.Scale(grip, transform.localScale), q); }
+    public Item on; public float onAt; [System.NonSerialized] public System.Func<(Vector3, Quaternion)> pin; public System.Func<Hand, bool> Refuse;
+    (Vector3 p, Quaternion q) Pose() { if (pin != null) return pin(); if (on) { var (a, b) = on.Pose(); return (a + b * Vector3.up * onAt, b); } var q = set is { } fixedTurn && !by.tracked ? fixedTurn : Span((shaft ? Gauntlet.ToSword(by.turn, by.left, slant) : by.turn) * rest); return (by.palm + by.kick - q * Vector3.Scale(grip, transform.localScale), q); }
     public void Clasp(Item tool, float at) { on = tool; onAt = at; flying = .16f; }
 
 

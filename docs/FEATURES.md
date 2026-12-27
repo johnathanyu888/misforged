@@ -15,8 +15,9 @@ Every feature in [PLAN.md](../PLAN.md), and whether it works. "Tested" means an 
 | Dragon: every body part moves, walks on planted feet, 10 attacks and moves | Tested, seen in pictures |
 | Hitboxes fitted to the real models, both ways | Tested. Near misses on the dragon still count about 1 time in 8 |
 | Attack effects by weapon, material, enemy and element | Tested, seen in pictures. Speed needs a headset |
-| Rounds 1 to 8, bell, death and retry, endless | Tested |
-| World wakes up, one thing a round | Built. Areas brighten together, not torch by torch |
+| Rounds 1 to 8, death and retry, endless | Tested |
+| Leaving the smithy starts the raid after 5 seconds; a rift or the lights lead back | Tested |
+| World wakes up: a wave of light at every win, then one more thing lit, more veins, ribbons and northern lights | Built, seen in pictures. Speed needs a headset |
 | Gather: pull to hand, pickaxe, drop pile | Tested, except the pickaxe |
 | Open palm floats things to you, outlined first (E with a mouse) | Tested with a pretend hand |
 | Throw the sword, call it back (T with a mouse) | Tested by mouse. The hand throw needs a headset |
@@ -29,11 +30,19 @@ Every feature in [PLAN.md](../PLAN.md), and whether it works. "Tested" means an 
 | Metal cools, stiffens and flakes; the barrel boils and ripples | Tested |
 | Hands reach for things, sword drawn from the hip | Tested by mouse |
 | Handle: clamp, hammer, knife, turn, guard | Tested |
-| Join to the beat | Tested |
+| Join: push together each time the ring closes | Tested |
+| Stab as well as slash, with clear wounds | Tested |
+| Wrists and elbows stay inside what a real arm can do | Tested |
 | Materials change weight, control and cutting | Tested |
 | Rack and saved swords | Built |
 | Two hands on a long handle | Built, not tested |
-| Magic: four signs, pot, shapes, cancel, launch by sword or hand | Tested by keyboard. Hand signs need a headset |
+| A blade that is too thin snaps on the third blocked hit | Tested |
+| Magic: signs place elements across your view, a swipe pushes them together, an upturned palm takes the result, a push throws it, a closed hand disperses it | Tested by keyboard and with a pretend hand. Real hands need a headset |
+| Elements made of moving 3D parts. A held one follows your hand and leaves a trail | Checked in pictures, nine of fifteen in a moving hand |
+| Divine summoning: dimmed world, light from above, halo, slow descent into a lotus of light | Checked in pictures |
+| An imbued sword trails its element, and hits leave its effect for about 4.5 seconds | Eight elements tested |
+| Throw with a short burning circle, wipe on the sword, sweep into a wave | Tested by keyboard |
+| Force: a spinning circle in front of your palm | Built |
 | 15 elements, spellbook, smear, crystal lock, pull from blade | Tested by keyboard |
 | Steal and slice wizard spells | Built |
 | Jog on the spot, edge darkening, floor ring, low-energy mode | Built, needs a headset |
@@ -48,6 +57,8 @@ Every feature in [PLAN.md](../PLAN.md), and whether it works. "Tested" means an 
 | Hand signs show a circle and finger ribbons; spells have a core, flames and light on nearby things | Tested by keyboard, seen in pictures |
 | Animated text, round banners, callouts | Tested. Plain font until the fantasy fonts are approved |
 | Red edge and muffled sound when hurt, tense colors in a fight | Tested. The muffling can't be heard until there are sounds |
-| Rune on the blade, glow color | Not built |
+| Rune drawn on the blade, glow color | Built |
+| Emulator controls: pointer, buttons on a bar in view, keys | Built |
+| Laptop webcam: hands, jogging, fist-pump running, look to turn | Built, tested with made-up hand data, needs a real webcam test |
 
 Not building: multiplayer ("decide later"), a recorded voice (needs a person), and PLAN.md's "Not in this version" list.

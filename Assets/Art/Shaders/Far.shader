@@ -23,7 +23,7 @@ Shader "Misforged/Far"
                 half3 c = a * (saturate(dot(n, MOON) * 0.8 + 0.2) * C_MOON * 1.25 * (1 - wake * 0.75) + saturate(dot(n, SUN) * 0.8 + 0.2) * C_SUN * 1.15 * wake + lerp(C_AMB, C_DAY, wake) * (0.8 + 0.4 * n.y));
                 c += a * rim * (C_MOON * (1 - wake) * 0.6 + C_SUN * wake * 0.5);
                 half pulse = 0.80 + 0.13 * sin(_Time.y * 1.3 + w.y * 0.06 + w.x * 0.045) + 0.09 * sin(_Time.y * 2.9 + w.x * 0.11 - w.z * 0.07);
-                o.fog = Fog(w, wake); o.fog.a *= 0.74 - 0.45 * i.c.a; o.c = half4(lerp(c, a * _Glow * pulse, i.c.a), i.c.a); o.uv = i.uv; return o;
+                o.fog = Fog(w, wake); o.fog.a *= 0.74 - 0.45 * i.c.a; o.c = half4(lerp(c, a * _Glow * pulse * Lamp(w), i.c.a), i.c.a); o.uv = i.uv; return o;
             }
             half4 frag(V i) : SV_Target { UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i); 
                 half3 t = SAMPLE_TEXTURE2D(_Color, sampler_Color, i.uv).rgb * (0.4 + SAMPLE_TEXTURE2D(_Color, sampler_Color, i.uv * 0.23).rgb * 1.6) * 2.9;

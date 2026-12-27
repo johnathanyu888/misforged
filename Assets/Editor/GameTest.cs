@@ -45,7 +45,7 @@ public static class GameTest
     public static void Grip()
     {
         GameBuilder.Build(); EditorSceneManager.OpenScene("Assets/Scenes/Courtyard.unity"); var game = Resources.Load<Game>("Game"); var at = new Vector3(0, 1.5f, 0); var hand = Gauntlet.Make(game.gauntlet, game.gauntletMat, game.skin, false);
-        var s = new GameObject("s"); s.AddComponent<MeshFilter>().sharedMesh = game.sword; s.AddComponent<MeshRenderer>().sharedMaterial = game.swordMat; s.transform.position = at - Sword.Grip; hand.Grip(at, Quaternion.identity, at + new Vector3(-.3f, -.25f, 0));
+        var s = new GameObject("s"); s.AddComponent<MeshFilter>().sharedMesh = game.sword; s.AddComponent<MeshRenderer>().sharedMaterial = game.swordMat; s.transform.position = at - Sword.Grip; hand.Grip(at, Quaternion.identity); hand.Forearm(at + new Vector3(-.3f, -.25f, 0));
         var a = System.Environment.GetCommandLineArgs(); var cam = Camera.main; cam.fieldOfView = 30; cam.nearClipPlane = .02f; var rt = new RenderTexture(640, 640, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; cam.targetTexture = rt; int n = 0;
         foreach (var from in new[] { new Vector3(1, .1f, 0), new(-1, .3f, .4f), new(0, .1f, 1), new(0, .1f, -1), new(-.8f, .45f, -.25f), new(-1, .12f, -.05f) }) { cam.transform.position = at + from.normalized * .75f; cam.transform.LookAt(at); cam.Render(); WorldBuilder.Snap(rt, a[System.Array.IndexOf(a, "-shots") + 1], "grip_" + n++); }
     }

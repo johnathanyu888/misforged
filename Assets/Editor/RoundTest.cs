@@ -32,7 +32,7 @@ public static class RoundTest
         }
         Check(r.round == 9, "endless rounds open"); Check(Item.All.Any(i => i.kind == "Bright"), "the dragon leaves its heart"); r.Begin(); for (float t = 0; t < 6; t += Time.deltaTime) yield return null; Check(r.Fighting && r.Alive.Count > 0, "endless rounds send enemies"); foreach (var s in Object.FindObjectsByType<Spell>(FindObjectsSortMode.None)) Object.Destroy(s.gameObject);
     }
-    static Spell held; static Spell Hit() { if (!held) { held = Spell.Send(15, 1, 2, new(0, 30, 0), Vector3.up, 1, false); held.enabled = false; } return held; }
+    static Spell held; static Spell Hit() { if (!held) { held = Spell.Send(15, new(0, 30, 0), Vector3.up, 1, false); held.enabled = false; } return held; }
 
     static System.Collections.IEnumerator Fight()
     {

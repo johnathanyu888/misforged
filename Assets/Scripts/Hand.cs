@@ -12,6 +12,7 @@ public class Hand
     public Item held, call;
     public Vector3 Facing => turn * Vector3.down;
     public Vector3 Fingers => turn * Vector3.forward;
+    public Vector3 Finger => points[XRHandJointID.IndexTip.ToIndex()];
     public float Curl4 => (curl[1] + curl[2] + curl[3] + curl[4]) / 4;
     public bool armed;
     Vector3 last; float wide; bool fresh = true; readonly (Vector3 at, float t)[] trail = new (Vector3, float)[24]; int trails, step;
@@ -32,7 +33,7 @@ public class Hand
         wide = Curl4 < .22f ? wide + dt : 0; bool was = Fist;
         Fist = !tracked ? grab : was ? held || armed ? wide < .25f : Curl4 > .42f : Curl4 > .62f; Shut = Fist && !was; Opened = was && !Fist;
     }
-    public Vector3 kick; Vector3 kicking; public void Jolt(Vector3 speed) => kicking = Vector3.ClampMagnitude(kicking + speed, 3);
+    public float force; public Vector3 kick, snap; Vector3 kicking; public void Jolt(Vector3 speed) => kicking = Vector3.ClampMagnitude(kicking + speed, 3);
     public void Ease(float dt) { for (int i = 0; i < 4; i++) { kicking += (kick * -700 - kicking * 30) * (dt / 4); kick += kicking * (dt / 4); } }
     float hurt = 9; Vector3 away;
     public void Flinch(Vector3 from) { hurt = 0; away = ((palm - from).normalized + Vector3.up * .8f).normalized; grab = false; if (held) { var i = held; held = null; i.Drop(default); } }
@@ -57,12 +58,12 @@ public class Hand
         return true;
     }
 
-    Vector3 aimed, gap; Quaternion twist = Quaternion.identity; float there, takes = 1; public Item goal; public float goalAt;
+    public static Transform Eye; Vector3 aimed, gap; Quaternion twist = Quaternion.identity; float there, takes = 1; public Item goal; public float goalAt;
     public void Place(Vector3 at, Quaternion angle, params float[] bend)
     {
         if (tracked) { tracked = false; Jumped(); }
         if (!fresh && (at - aimed).magnitude > .14f) { gap = palm - at; twist = turn * Quaternion.Inverse(angle); takes = Mathf.Clamp(.15f + .3f * gap.magnitude, .15f, .42f); there = Time.time + takes; } aimed = at;
-        float k = Mathf.SmoothStep(0, 1, (there - Time.time) / takes); palm = at + gap * k; turn = Quaternion.Slerp(Quaternion.identity, twist, k) * angle; for (int i = 0; i < 5; i++) curl[i] = fresh ? bend[bend.Length == 1 ? 0 : i] : Mathf.MoveTowards(curl[i], bend[bend.Length == 1 ? 0 : i], Time.deltaTime * 12);
+        float k = Mathf.SmoothStep(0, 1, (there - Time.time) / takes); palm = at + gap * k; turn = Quaternion.Slerp(Quaternion.identity, twist, k) * angle; if (Eye) turn = Fit(Eye, palm, turn); for (int i = 0; i < 5; i++) curl[i] = fresh ? bend[bend.Length == 1 ? 0 : i] : Mathf.MoveTowards(curl[i], bend[bend.Length == 1 ? 0 : i], Time.deltaTime * 8);
         glove.Place(palm, turn, curl); glove.Points(points);
     }
 
@@ -70,10 +71,29 @@ public class Hand
     public static Vector3 Shoulder(Transform head, bool left, Vector3 wrist) => Shoulder(head, left) - Body(head, left).face * .08f;
     static (Vector3 face, Vector3 side) Body(Transform head, bool left) { var face = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized; if (face == Vector3.zero) face = Vector3.forward; return (face, Vector3.Cross(Vector3.up, face) * (left ? -1 : 1)); }
     static float Span(float far) => far > .46f ? .55f - .09f * Mathf.Exp((.46f - far) / .09f) : Mathf.Max(far, .19f);
-    public static Vector3 Bend(Transform head, Vector3 wrist, bool left, Quaternion? hand = null)
+    public const float Fold = 68, Cock = 58, ToThumb = 22, ToLittle = 38;
+    public static Vector2 Wrist(Vector3 along, Quaternion hand, bool left) { var to = Quaternion.Inverse(hand) * along; if (left) to.x = -to.x; var d = new Vector2(to.x, to.y); return d.normalized * (Mathf.Atan2(d.magnitude, to.z) * Mathf.Rad2Deg); }
+    public static float Strain(Vector2 d) => new Vector2(d.x / (d.x < 0 ? ToLittle : ToThumb), d.y / (d.y > 0 ? Fold : Cock)).magnitude;
+    static Vector3 Joint(Transform head, Vector3 wrist, bool left, float swivel)
     {
         var (face, side) = Body(head, left); const float u = .30f, l = .26f; var way = wrist - Shoulder(head, left); float far = way.magnitude, d = Span(far); way = far > .001f ? way / far : face; float cos = Mathf.Clamp((u * u + d * d - l * l) / (2 * u * d), -1, 1);
-        var pole = Quaternion.FromToRotation(face, way) * (Vector3.down + side * .35f).normalized; if (hand is { } q) pole += Vector3.ProjectOnPlane(q * Vector3.back, way) * .2f;
-        return wrist - way * (d - u * cos) + pole.normalized * (u * Mathf.Sqrt(1 - cos * cos));
+        var pole = Vector3.ProjectOnPlane(Vector3.down + side * .30f - face * .35f, way).normalized; return wrist - way * (d - u * cos) + Quaternion.AngleAxis(left ? -swivel : swivel, way) * pole * (u * Mathf.Sqrt(1 - cos * cos));
+    }
+    static float Swivel(Transform head, Vector3 wrist, bool left, Quaternion hand, float near)
+    {
+        float best = 0, least = 1e9f; for (int pass = 0; pass < 2; pass++) { float mid = best; for (int i = -7; i <= 7; i++) { float s = pass == 0 ? 35 + i * 10 : mid + i * 1.4f, ease = s / 80, over = Mathf.Max(0, Strain(Wrist(wrist - Joint(head, wrist, left, s), hand, left)) - .75f), cost = ease * ease * .35f + over * over * 7 + Mathf.Abs(s - near) * .0012f; if (cost < least) { least = cost; best = s; } } } return best;
+    }
+    float swivel = 15; bool bent; int fitted = -9; public bool Posed => tracked || Time.frameCount - fitted < 2;
+    void Lean(float to) { float dt = Time.deltaTime; swivel = bent ? Mathf.MoveTowards(swivel, Mathf.Lerp(swivel, to, 1 - Mathf.Exp(-dt * 16)), dt * 420) : to; bent = true; }
+    public Vector3 Elbow(Transform head) { var t = glove.transform; if (fitted != Time.frameCount) Lean(Swivel(head, t.position, left, t.rotation, swivel)); return Joint(head, t.position, left, swivel); }
+    public Quaternion Fit(Transform head, Vector3 at, Quaternion hand) { fitted = Time.frameCount; Lean(Swivel(head, at - hand * Off, left, hand, swivel)); return Within(head, at, hand); }
+    Vector3 Off => left ? Vector3.Scale(Gauntlet.Palm, new(-1, 1, 1)) : Gauntlet.Palm;
+    public Quaternion Within(Transform head, Vector3 at, Quaternion hand)
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            var wrist = at - hand * Off; var arm = wrist - Joint(head, wrist, left, swivel); var d = Wrist(arm, hand, left); float over = Strain(d); if (over <= 1) break; d /= over * 1.01f; float a = d.magnitude * Mathf.Deg2Rad; d = d.normalized * Mathf.Sin(a); if (left) d.x = -d.x; hand *= Quaternion.FromToRotation(new Vector3(d.x, d.y, Mathf.Cos(a)), Quaternion.Inverse(hand) * arm.normalized);
+        }
+        return hand;
     }
 }

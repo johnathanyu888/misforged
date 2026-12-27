@@ -1,7 +1,7 @@
 #ifndef MISFORGED_INCLUDED
 #define MISFORGED_INCLUDED
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-float4 _MfWake, _MfMood;
+float4 _MfWake, _MfMood, _MfMagic;
 static const float3 MOON = float3(-0.1045, 0.515, 0.851);
 static const float3 MOON_DISC = float3(-0.030, 0.292, 0.956);
 static const float3 SUN = float3(0.317, 0.375, 0.871);
@@ -66,12 +66,31 @@ half4 Fog(float3 ws, half wake)
     half a = 1 - exp(-(d * 0.00050 + max(0, d - 60) * 0.00140 * low)), m = saturate(dot(dir, MOON_DISC)); m *= m; m *= m; m *= m;
     return half4(SkyBase(normalize(float3(dir.x, abs(dir.y) * 0.4 + 0.02, dir.z)), wake) + half3(0.15, 0.185, 0.25) * m * m * (1 - wake), min(a, 0.93));
 }
+half _MfHush;
 half3 Finish(half3 c)
 {
+#ifndef MF_LUCID
+    c *= lerp(half3(1, 1, 1), half3(.40, .42, .54), _MfHush);
+#endif
     c = min(max(0, c) * 1.04, 60); c = max(0, lerp(dot(c, half3(0.3, 0.6, 0.1)), c, 1.10)); half m = max(max(c.r, c.g), max(c.b, 0.001));
     float4 x = float4(c, m); x = saturate((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14) * 1.06);
     half3 o = lerp(x.rgb, c * (x.a / m), 0.55 * smoothstep(0.35, 1.8, m)); o += (1 - o) * 0.10 * smoothstep(4, 12, m);
     half3 tense = o * (0.62 + 0.76 * o * (1.5 - 0.5 * o)) * half3(1.06, 0.98, 0.95); o = lerp(o, tense, _MfMood.x * 0.65); half grey = dot(o, half3(0.35, 0.5, 0.15)); return lerp(o, half3(grey * 1.15, grey * 0.72, grey * 0.70), _MfMood.y * 0.45);
+}
+half Lamp(float3 w)
+{
+    float need = dot(w.xz, w.xz) < 900 ? (w.y > 2.7 && w.y < 6.2 && w.z < 11.5 ? 2 : 0) : w.z < 60 && w.x > -20 ? 0 : w.z > 500 ? 6 : w.x < -90 ? 5 : 3; return need < 1 ? 1 : lerp(0.20, 1.15, smoothstep(need - 1, need, _MfMagic.w));
+}
+half3 Arcane(float3 w, half up)
+{
+    float lv = _MfMagic.x, r = length(w.xz); half3 c = 0; float d = r - _MfMagic.y; half front = _MfMagic.z * (0.55 * exp(-abs(d) * (d > 0 ? 3.2 : 1.1)) + exp(-Sqr(d * 4))); c += half3(0.95, 0.42, 2.3) * front;
+    [branch] if (lv > 0.01 && r < 34)
+    {
+        float2 q = w.xz * 0.62 + float2(w.y, -w.y) * 0.45; q += 0.55 * sin(q.yx * 1.7 + float2(0.6, 2.1)) + 0.22 * sin(q.yx * 4.1 + 1.3); float a = abs(sin(q.x * 1.15) + sin(q.y * 1.35 + 0.8)), b = abs(sin(q.x * 1.9 + 1.7) - sin(q.y * 1.7));
+        half reach = saturate(lv * 1.5 - r * 0.045), wave = 0.30 + 0.95 * pow(0.5 + 0.5 * sin(r * 0.85 - _Time.y * 1.5 + q.x * 0.5), 5), line1 = smoothstep(0.085, 0.012, a) + smoothstep(0.42, 0, a) * 0.13, line2 = (smoothstep(0.055, 0.008, b) + smoothstep(0.30, 0, b) * 0.09) * saturate(lv * 1.6 - 0.55);
+        c += (lerp(half3(0.62, 0.26, 1.75), half3(0.20, 0.95, 1.35), saturate(0.5 + 0.5 * sin(q.y * 0.7 + 1))) * line1 + half3(0.75, 0.40, 1.6) * line2) * reach * wave * (0.35 + 0.65 * up);
+    }
+    return c;
 }
 half3 Unband(half3 c, float2 p) { return c + (frac(52.9829189 * frac(dot(p, float2(0.06711056, 0.00583715)))) - 0.5) * (2 * sqrt(max(c, 0.0001)) + 0.02) / 255; }
 half3 Dusk(half3 a, half wake) { return lerp(a, dot(a, half3(0.3, 0.6, 0.1)) * half3(0.66, 1.06, 0.88), 0.42 * (1 - wake)); }
