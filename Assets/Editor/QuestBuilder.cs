@@ -39,6 +39,6 @@ public class QuestBuilder : IProcessSceneWithReport, IPreprocessBuildWithReport,
     {
         if (!quest) return; const string uri = "http://schemas.android.com/apk/res/android"; string file = path + "/src/main/AndroidManifest.xml"; var doc = new XmlDocument(); doc.Load(file); var top = doc.DocumentElement;
         XmlElement Need(string tag, string name) { foreach (XmlElement e in top.GetElementsByTagName(tag)) if (e.GetAttribute("name", uri) == name) return e; var made = doc.CreateElement(tag); made.SetAttribute("name", uri, name); top.AppendChild(made); return made; }
-        Need("uses-permission", "com.oculus.permission.HAND_TRACKING"); Need("uses-feature", "oculus.software.handtracking").SetAttribute("required", uri, "true"); doc.Save(file);
+        Need("uses-permission", "com.oculus.permission.HAND_TRACKING"); Need("uses-permission", "com.picovr.permission.HAND_TRACKING"); Need("uses-feature", "oculus.software.handtracking").SetAttribute("required", uri, "true"); foreach (var (name, value) in new[] { ("pvr.app.type", "vr"), ("handtracking", "1") }) { var tag = doc.CreateElement("meta-data"); tag.SetAttribute("name", uri, name); tag.SetAttribute("value", uri, value); top.GetElementsByTagName("application")[0].AppendChild(tag); } doc.Save(file);
     }
 }

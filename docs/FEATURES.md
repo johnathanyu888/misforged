@@ -59,6 +59,7 @@ Every feature in [PLAN.md](../PLAN.md), and whether it works. "Tested" means an 
 | Red edge and muffled sound when hurt, tense colors in a fight | Tested. The muffling can't be heard until there are sounds |
 | Rune drawn on the blade, glow color | Built |
 | Emulator controls: pointer, buttons on a bar in view, keys | Built |
+| Meta Quest 3 build | Opens and shows both hands in the PICO emulator. Not yet run on a Quest |
 | Laptop webcam: hands, jogging, fist-pump running, look to turn | Built, tested with made-up hand data, needs a real webcam test |
 
 Not building: multiplayer ("decide later"), a recorded voice (needs a person), and PLAN.md's "Not in this version" list.
