@@ -16,27 +16,27 @@ Clear about 2 by 2 meters. You swing your arms and lean.
 
 | To do this | Do this |
 |---|---|
-| Move | Lean the way you want to go: forward, back or sideways. Lean further to go faster. A heavy sword slows you |
+| Move | Lean the way you want to go: forward, back or sideways. Lean further to go faster. A heavy sword slows you. It works while you hold things |
 | Or jog | Menu, Settings, Move by: jogging on the spot. You run where you look. Jog faster to run faster |
 | Stop | Stand straight |
-| Small steps, dodge, duck | Really step, lean or duck |
+| Small steps, dodge, duck, bend | Just do it. A real step moves you exactly that far, and bending or crouching never moves you by itself |
 | Turn | Turn your body |
 
 A faint ring on the floor marks the spot you started on. If you drift off it, the edges glow orange, a gong sounds and text tells you which way to step back. Start the game, or recenter the headset, while standing in the middle of your clear space.
 
 ## Menu
 
-Hold your free hand flat with the palm toward your face, and look at it, still, for two and a half seconds. A line of text warns you before it opens. Poke a line with your finger. For lines with arrows, poke the left or right half. Settings has sword hand, height, how easily jogging starts, and a mode without jogging.
+Turn a palm toward your face, look at it, and pinch thumb and index finger for a third of a second. Either hand works. Poke a line with your finger. For lines with arrows, poke the left or right half. Settings has sword hand, height, how easily jogging starts, and a mode without jogging.
 
 ## Grabbing
 
 | To do this | Do this |
 |---|---|
-| Pick something up | Touch it and close your whole hand. Things out of reach are never picked up by a fist |
+| Pick something up | Reach for it until it glows purple, then close your hand or pinch. Within reach, the glow means exactly this: closing your hand now grabs this. Far things only glow while you hold an open hand out at them. It works on the floor too |
 | Let go | Open your hand |
 | Pull something from far away | Stretch your arm out, look at the thing and hold your open palm at it for a full second. It lights up first, then floats over. Close your hand to catch it. A relaxed open hand does nothing, and during a fight only your own sword comes |
 
-Both hands can pick things up. If your sword is in the way, open your sword hand first and the sword goes to your hip.
+Both hands can pick things up, and you can pick up the stone blade itself. If your sword is in the way, open your sword hand first and the sword goes to your hip.
 
 ## Sword
 
@@ -65,13 +65,14 @@ An open hand or a relaxed hand never casts anything.
 
 On a Quest, a small menu icon can show up when your left palm faces your face. That is the headset, not the game. Make the signs with the back of your hand toward you and it stays away.
 
-1. **One element:** make the sign, then open your hand. It comes to your palm and stays with it.
+1. **One element:** make the sign. Throw it straight from the sign, or open your hand and it comes to your palm.
 2. **Several:** make one sign, then the next. They line up side by side. Up to four.
-3. **Merge.** Open your hand flat to the **left of the first one** and sweep right through them all. They join, and the result comes to your palm. Right to left does nothing.
+3. **Merge.** Open your hand flat beside the row and sweep through them all, left to right or right to left. They join, and the result comes to your palm.
 
 | To do this | Do this |
 |---|---|
-| Throw it | Turn your palm away from you until a glowing circle marks where it will land, then shove your hand forward. With your palm up or toward you it never flies, however you move. It works with a held element, or with the whole row without merging |
+| Throw it | Turn your palm away from you until a glowing circle marks where it will land, then shove your hand forward. Throwing down at the ground works too. It works with a held element, or with the whole row without merging |
+| Throw it from the sign | Keep the sign up and flick your wrist back, fast. Everything you have summoned flies |
 | Put it on your sword | Hold it and wipe it along the blade |
 | Send out a wave | Hold your open palm out, still, until the element flashes. Then sweep it sideways |
 | Cancel | Close your hand, at any step |
@@ -79,7 +80,19 @@ On a Quest, a small menu icon can show up when your left palm faces your face. T
 
 **Mana:** between waves and in the lessons, magic is free. During a wave each spell takes mana. A blue bar by your wrist shows how much is left, and cutting enemies fills it again.
 
-Either hand can make magic, as long as it is empty. One spell at a time: a sign from your other hand adds to the same row.
+Either hand can make magic, as long as it is empty, and each hand can hold its own spell.
+
+**Two elements side by side:** hold one in each hand and bring them together. Where they touch they react: fire and water make steam, for example. They only merge once they overlap by about two thirds.
+
+**Two-handed magic:** make the same sign with both hands and keep both signs up. One big element forms between them.
+
+| To do this | Do this |
+|---|---|
+| Explosion | Bring your hands closer together to squeeze it, then flick both signs forward. The tighter, the bigger |
+| Wave | Pull your hands apart to stretch it into a stream, then flick both signs forward |
+| Cancel | Open your hands |
+
+**Element fists:** hold an element in one hand and touch it with your other fist. That fist burns, freezes or shocks for its next 8 hits, or 25 seconds.
 
 <details>
 <summary>All the mixes (spoilers)</summary>
@@ -129,6 +142,8 @@ All the steps:
 
 ## Fighting
 
+You can punch with either empty hand: make a fist and hit fast. Hits in a row without being hit build up damage. A parry opens the enemy up for a moment: hit then. From round 2, the last enemy of each round is a champion with an element of its own. Text tells you which element it is weak to.
+
 Leaving the smithy, or poking "Fight" on the sign, starts the raid 5 seconds later. After a round, cut the glowing rift or follow the lights to go back.
 
 ## What to test
@@ -136,7 +151,7 @@ Leaving the smithy, or poking "Fight" on the sign, starts the raid 5 seconds lat
 1. Does it start, and are both hands visible and in the right place?
 2. Is the floor at the right height?
 3. Does leaning (or jogging) move and stop you when you want it to? Does it ever start by accident?
-4. Does each of the four signs work 9 times out of 10?
+4. Does each of the four signs work 9 times out of 10? Does two-handed magic work?
 5. Holding an element, throwing it, merging two, and closing your hand: which ones fail? The menu shows the version number at the top, so please send that too.
 6. Drawing, swinging and throwing the sword: does it follow your hand?
 7. Can you finish the tutorial without help? Where did you stop and wonder what to do?

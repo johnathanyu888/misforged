@@ -41,8 +41,16 @@ public class Forge : MonoBehaviour
     }
 
     public bool Over(Vector3 at) { var p = top.InverseTransformPoint(at); return p.y is < .24f and > -.3f && Mathf.Abs(p.x) < .8f && Mathf.Abs(p.z) < .5f; }
+    public bool Done => metal.Any && (metal.data.stone ? metal.data.Keen >= .7f || metal.data.thisHeat >= 14 : metal.heat <= .2f); public float Room => Clamped ? .13f : Done ? .28f : .16f;
+    public float FarFrom(Vector3 at)
+    {
+        var p = top.InverseTransformPoint(at); if (Mathf.Abs(p.x) > 1.1f || Mathf.Abs(p.z) > .9f || p.y > .5f || p.y < -.15f) return 9; if (Clamped) return (p - new Vector3(Mathf.Clamp(p.x, -length * .5f, length * .5f), .03f, 0)).magnitude; bool ringed = metal.data.rings is { Length: > 0 };
+        if (!metal.Any || metal.data.Volume < Stuff.Lump * .4f || metal.wet > .4f) return 9; int first = ringed ? System.Array.FindIndex(metal.data.metal, t => t > SwordData.Thinnest) / SwordData.V + 12 : SwordData.U; float best = 81; for (int u = 0; u < first && u < SwordData.U; u++) for (int v = 0; v < SwordData.V; v++) if (metal.data.metal[u * SwordData.V + v] > SwordData.Thinnest) best = Mathf.Min(best, (Metal.Place(u, v) - p).sqrMagnitude); best = Mathf.Sqrt(best); return !ringed && metal.heat > .2f && best > .10f ? 9 : best;
+    }
+    bool shines; public void Light(bool on) { if (shines == on) return; shines = on; softLook.sharedMaterials = on ? new[] { softMat, game.haloMat } : new[] { softMat }; }
     public bool Grab(Hand h, bool easy)
     {
+        if (h.tracked) { if (FarFrom(h.palm) > Room + .04f) return false; if (Clamped) TakeHandle(h); else if (metal.data.rings is not { Length: > 0 } && metal.heat > .2f) Burned(h, h.palm + Vector3.down * .1f); else return Lift(h); return true; }
         var p = top.InverseTransformPoint(h.palm); if (p.y > (h.tracked ? .18f : .45f) || Mathf.Abs(p.x) > .85f || Mathf.Abs(p.z) > .6f) return false;
         if (Clamped && Mathf.Abs(p.x) < length * .5f + .12f && Mathf.Abs(p.z) < .16f) { TakeHandle(h); return true; }
         if (metal.data.Volume < Stuff.Lump * .4f || metal.wet > .4f) return false; int end = 0; float best = 9; for (int u = 0; u < SwordData.U; u++) for (int v = 0; v < SwordData.V; v++) if (metal.data.metal[u * SwordData.V + v] > SwordData.Thinnest) { float d = (Metal.Place(u, v) - new Vector3(p.x, 0, p.z)).magnitude; if (d < best) { best = d; end = u; } }
@@ -51,7 +59,7 @@ public class Forge : MonoBehaviour
     }
     void Burned(Hand h, Vector3 from) { h.Flinch(from); Effects.Now?.Burst(h.palm, new(3, 1.1f, .2f), 16, 1.2f, .004f, .15f); for (int i = 0; i < 6; i++) Effects.Now?.Dust(h.palm, Vector3.up * .8f + Random.insideUnitSphere * .3f, new Color(.5f, .52f, .58f) * .2f, .6f, .06f); Do("burn", h.palm); Hint.Say("Too hot to touch. Shape it with the hammer, lift it with the tongs."); }
 
-    static readonly Vector3 Pivot = new(0, .15f, 0); Transform[] arms; public float Squeeze { get; private set; } = 1; bool opened, biting; float idle;
+    static readonly Vector3 Pivot = new(0, .15f, 0); Transform[] arms; float clutched; public float Squeeze { get; private set; } = 1; bool opened, biting; float idle;
     static Mesh Tongs(int only)
     {
         var v = new List<Vector3>(); var t = new List<int>(); void Bar(Vector3 a, Vector3 b, float w, float z) { var side = Vector3.Cross((b - a).normalized, Vector3.forward) * w; var deep = Vector3.forward * w; int[] f = { 0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 4, 5, 0, 5, 1, 1, 5, 6, 1, 6, 2, 2, 6, 7, 2, 7, 3, 3, 7, 4, 3, 4, 0 }; var c = new[] { a - side - deep, a + side - deep, a + side + deep, a - side + deep, b - side - deep, b + side - deep, b + side + deep, b - side + deep }; foreach (int i in f) { t.Add(v.Count); v.Add(c[i] + Vector3.forward * z); } }
@@ -61,7 +69,7 @@ public class Forge : MonoBehaviour
     float clasping;
     void Clasp(float dt)
     {
-        var h = tongs.by; bool real = h != null && h.tracked, carries = blank && blank.on == tongs; Squeeze = Mathf.MoveTowards(Squeeze, h == null ? .4f : real ? Mathf.InverseLerp(.34f, .56f, h.Curl4) : 1, dt * 9); if (Squeeze < .45f) opened = true;
+        var h = tongs.by; bool real = h != null && h.tracked, carries = blank && blank.on == tongs; Squeeze = Mathf.MoveTowards(Squeeze, h == null ? .4f : real ? Mathf.InverseLerp(.34f, .56f, h.Curl4) : 1, dt * 9); clutched = h == null ? 0 : clutched + dt; if (Squeeze < .45f && (!real || clutched > .45f)) opened = true;
         float wide = Mathf.Lerp(11, carries ? 2 : 0, Squeeze); arms[0].localRotation = Quaternion.Euler(0, 0, wide); arms[1].localRotation = Quaternion.Euler(0, 0, -wide); if (h == null) { clasping = 0; opened = biting = false; return; }
         if (Squeeze > .8f != biting) { biting = !biting; if (real) { Sounds.Now?.Play("press", tongs.transform.position, .5f, biting ? .8f : 1.2f); } } if (carries) { if (real && Squeeze < .3f) { opened = true; Let(); } return; }
         var jaws = tongs.transform.TransformPoint(0, .29f, 0); bool on; if (blank) on = blank.by == null && PlayerBody.Closest(blank.transform.position, blank.transform.TransformPoint(0, made.reach, 0), jaws, jaws + Vector3.up * .01f, out _) < .09f; else { var p = top.InverseTransformPoint(jaws); on = false; if (metal.wet <= .3f && p.y < .08f) for (int i = 0; i < 9 && !on; i++) on = metal.Thick(p + new Vector3(i % 3 - 1, 0, i / 3 - 1) * .035f) > SwordData.Thinnest; }

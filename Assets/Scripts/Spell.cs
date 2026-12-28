@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class Spell : Hittable
 {
-    public int mix; public float power = 1; public bool foe; public Vector3 speed; public int side; public System.Action<Spell> Stolen;
+    public int mix; public float power = 1; public bool foe; public Vector3 speed; public int side; public System.Action<Spell> Stolen; public float blast;
     static readonly int Kind = Shader.PropertyToID("_Kind"), Core = Shader.PropertyToID("_Core"), Edge = Shader.PropertyToID("_Edge"), Seed = Shader.PropertyToID("_Seed"), Gone = Shader.PropertyToID("_Gone"), Wild = Shader.PropertyToID("_Wild"), Trait = Shader.PropertyToID("_Trait"), Drift = Shader.PropertyToID("_Drift"), Grain = Shader.PropertyToID("_Noise"), Shell = Shader.PropertyToID("_Shell");
     public static readonly Vector4[] Traits = { default, default, new(1, 0, 0, 0), default, new(0, 1, 0, 0), new(2, 0, 0, 0), new(0, .7f, 1, 0), new(.6f, .2f, 0, 0), new(0, 0, 0, .55f), new(0, 0, 0, 1), new(.75f, 0, 0, 0), new(0, 0, 0, 1), new(.4f, 0, 0, 0), new(0, 0, .15f, .4f), new(.6f, 0, .6f, 0), default };
     static readonly float[] Pulls = { 0, -.6f, 0, 0, 7, -.4f, 6, 0, 9.81f, 8, 4, 9.81f, 4, 9.81f, 5, 0 }; static MaterialPropertyBlock paint;
@@ -82,7 +82,7 @@ public class Spell : Hittable
     public static void Work(int mix, Enemy e, float much, Vector3 way)
     {
         var r = Elements.All[mix]; if (r.slow > 0) e.slowed = Mathf.Max(e.slowed, r.slow); if (r.hold > 0) e.held = Mathf.Max(e.held, r.hold); if (r.blind > 0) e.blind = Mathf.Max(e.blind, r.blind); if (r.burn > 0) e.burning = Mathf.Max(e.burning, r.burn);
-        bool brittle = e.frozen > 0; if (r.freeze > 0) { e.frozen = Mathf.Max(e.frozen, r.freeze * Mathf.Min(1.2f, much)); if (!brittle) Effects.Now?.Break(Elements.Water | Elements.Wind, e.Chest, Vector3.up * .3f, 20, 1.2f, .3f); } e.Harm(r.hurt * much * (brittle ? 2.5f : 1), way * r.push * .5f); if (e.Alive && r.push > 1.5f) e.Stagger(way * r.push * .35f);
+        bool brittle = e.frozen > 0; if (r.freeze > 0) { e.frozen = Mathf.Max(e.frozen, r.freeze * Mathf.Min(1.2f, much)); if (!brittle) Effects.Now?.Break(Elements.Water | Elements.Wind, e.Chest, Vector3.up * .3f, 20, 1.2f, .3f); } e.Harm(r.hurt * much * (brittle ? 2.5f : 1) * e.Ward(mix), way * r.push * .5f); if (e.Alive && r.push > 1.5f) e.Stagger(way * r.push * .35f);
     }
     public static void Bolt(Vector3 a, Vector3 b, int mix = Elements.Fire | Elements.Wind) => Effects.Now?.Bolt(a, b, Elements.All[mix].edge);
     static readonly Collider[] around = new Collider[24]; static void Push(Vector3 at, float wide, float force)
@@ -92,7 +92,7 @@ public class Spell : Hittable
 
     void Burst(Vector3 at)
     {
-        if (burst) return; burst = true; float wide = 1.7f * Mathf.Sqrt(Mathf.Max(power, .5f)) * (mix == 14 ? 1.8f : 1); var off = at.y < .1f ? Vector3.up * .7f : speed.normalized * -.35f + Vector3.up * .15f; Effects.Now?.Break(mix, at, off, 36, 3, .42f); Effects.Now?.Impact(mix, at, speed, power, true); Push(at, wide + .8f, row.push * power * 2.2f); Game.Now.magic?.Say("burst", at, power, mix); if (!foe) Game.Now.magic?.Strike(mix, at, 3 + power);
+        if (burst) return; burst = true; float wide = 1.7f * Mathf.Sqrt(Mathf.Max(power, .5f)) * (mix == 14 ? 1.8f : 1) * (1 + 1.3f * blast); if (blast > .12f) { for (int i = 0; i < 3; i++) Effects.Now?.Impact(mix, at + Random.insideUnitSphere * wide * .25f, Random.onUnitSphere + Vector3.up, power + 1.5f * blast, true); Effects.Now?.Halo(mix, at + Vector3.up * .3f, Vector3.up, 3 + 4 * blast); Effects.Now?.Stomp(at, 1 + blast); Puff.Burst(mix, at, wide); for (int i = 0; i < 40 + 60 * blast; i++) Effects.Now?.Wisp(mix, at + Vector3.up * .2f, (Random.onUnitSphere + Vector3.up * .3f) * Random.Range(2f, 5 + 6 * blast), .30f); } var off = at.y < .1f ? Vector3.up * .7f : speed.normalized * -.35f + Vector3.up * .15f; Effects.Now?.Break(mix, at, off, 36, 3, .42f); Effects.Now?.Impact(mix, at, speed, power, true); Push(at, wide + .8f, row.push * power * 2.2f); Game.Now.magic?.Say("burst", at, power, mix); if (!foe) Game.Now.magic?.Strike(mix, at, 3 + power);
         if (foe) return; for (int i = rounds.Alive.Count - 1; i >= 0; i--) if (i < rounds.Alive.Count && rounds.Alive[i] is var e && e && e.Alive && !met.Contains(e) && (e.Chest - at).magnitude < wide + .5f) Touch(e, e.Chest, (e.Chest - at).normalized, power * .7f); Patch.Make(mix, new(at.x, 0, at.z), power);
     }
     public void Pop() { Burst(transform.position); Fade(); } void Fade() { Destroy(gameObject); }
@@ -111,15 +111,17 @@ public class Puff : MonoBehaviour
     {
         var g = new GameObject(name); g.transform.SetPositionAndRotation(at, turn); g.AddComponent<MeshFilter>().sharedMesh = mesh; var p = g.AddComponent<Puff>(); p.show = g.AddComponent<MeshRenderer>(); p.show.sharedMaterial = Game.Now.spellMat; p.show.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; p.mix = mix; p.shell = shell; p.small = small; p.big = big; p.life = life; p.hold = hold; p.drift = drift; p.Update(); return p;
     }
+    Vector3 climb; public static void Waft(int mix, Vector3 at, float wide, Vector3 climb) { var p = Make("Waft", Spell.Round(), mix, 0, at, Random.rotation, Vector3.one * (wide * .45f), Vector3.one * wide, Random.Range(1.0f, 1.5f), .30f, Vector3.up); p.climb = climb; }
     public static void Blast(int mix, Vector3 at, Vector3 way, float power)
     {
         way = way.normalized; float far = 1.7f + .4f * power; Make("Shards", Spell.Crystals(true), mix, -1, at + way * .15f, Quaternion.LookRotation(way), Vector3.one * .3f, new(far * .9f, far * .9f, far * 1.15f), .36f, .5f, way);
         for (int i = 0; i < 16; i++) Effects.Now?.Wisp(mix, at + way * .15f, (way + Random.insideUnitSphere * .32f) * Random.Range(4f, 10), .22f);
     }
+    public static void Burst(int mix, Vector3 at, float wide) { Make("Blast", Spell.Round(), mix, 0, at + Vector3.up * .25f, Random.rotation, Vector3.one * .3f, Vector3.one * (wide * 1.5f), .42f, .25f, Vector3.up); if (Spell.Hard(mix)) Make("Blast shards", Spell.Crystals(), mix, -1, at + Vector3.up * .2f, Random.rotation, Vector3.one * .4f, Vector3.one * (wide * 1.7f), .5f, .35f, Vector3.up); }
     public static void Rise(int mix, Vector3 at, float tall, Vector3 way) => Make("Spike", Spell.Rocky(mix) ? Spell.Rocks() : Spell.Crystals(), mix, -1, new(at.x, 0, at.z), Quaternion.FromToRotation(Vector3.up, (Vector3.up + way * .35f + Random.insideUnitSphere * .25f).normalized) * Quaternion.Euler(0, Random.value * 360, 0), new(tall * .5f, .05f, tall * .5f), new(tall * .9f, tall * 1.7f, tall * .9f), 1.15f, .55f, Vector3.up);
     public static void Crystal(int mix, Vector3 at, float wide) { var p = Make("Crystals", Spell.Crystals(), mix, -1, at, Quaternion.Euler(Random.Range(-12, 12), Random.value * 360, 0), Vector3.one * wide * .1f, new Vector3(1.5f, 1, 1.5f) * wide, 9, .88f, Vector3.up); cold.Enqueue(p); while (cold.Count > 6) if (cold.Dequeue() is var old && old) old.age = Mathf.Max(old.age, old.life * old.hold); }
     void Update()
-    {
+    { transform.position += climb * Time.deltaTime;
         age += Time.deltaTime; float k = age / life; if (k >= 1) { Destroy(gameObject); return; } float grow = Mathf.Min(1, life > 1 ? age * 6 : k * 1.15f); transform.localScale = Vector3.Lerp(small, big, 1 - (1 - grow) * (1 - grow) * (1 - grow)); Spell.Cover(show, mix, Mathf.InverseLerp(hold, 1, k), .4f, drift, shell);
     }
 }

@@ -63,6 +63,8 @@ MonoBehaviour:
   tearMat: {fileID: 2100000, guid: 06e2f19424819ba46a97d79533b98de7, type: 2}
   edgeMat: {fileID: 2100000, guid: d7f856abc253d1a468397fecd9e3474f, type: 2}
   haloMat: {fileID: 2100000, guid: b32bcc02658e24d4e95b529744b496d0, type: 2}
+  woundMat: {fileID: 2100000, guid: fe5a5f4aca3829f4898add0e65c76f4f, type: 2}
+  vialMat: {fileID: 2100000, guid: 0254207340d55484f9a4eb9e37230fe6, type: 2}
   auraMat: {fileID: 2100000, guid: 734b5d43f3c0e434a92cdfd3eb548d41, type: 2}
   essenceMat: {fileID: 2100000, guid: 7e7629d051590814fb50d892e33afcf5, type: 2}
   graceMat: {fileID: 2100000, guid: b251747d90b95524e8e230ef792b8707, type: 2}

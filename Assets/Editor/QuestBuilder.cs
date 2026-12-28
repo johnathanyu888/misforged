@@ -23,7 +23,7 @@ public class QuestBuilder : IProcessSceneWithReport, IPreprocessBuildWithReport,
         try
         {
             Directory.CreateDirectory("Assets/XR/Loaders"); const string at = "Assets/XR/Loaders/OpenXRLoader.asset"; var loader = AssetDatabase.LoadAssetAtPath<OpenXRLoader>(at); if (!loader) { loader = ScriptableObject.CreateInstance<OpenXRLoader>(); AssetDatabase.CreateAsset(loader, at); }
-            FeatureHelpers.RefreshFeatures(BuildTargetGroup.Android); var set = OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android); foreach (var f in set.GetFeatures()) f.enabled = f is HandTracking or MetaQuestFeature; set.renderMode = OpenXRSettings.RenderMode.SinglePassInstanced; EditorUtility.SetDirty(set);
+            FeatureHelpers.RefreshFeatures(BuildTargetGroup.Android); var set = OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android); foreach (var f in set.GetFeatures()) f.enabled = f is HandTracking or MetaQuestFeature or MetaHandTrackingAim; set.renderMode = OpenXRSettings.RenderMode.SinglePassInstanced; EditorUtility.SetDirty(set);
             if (!set.GetFeature<HandTracking>() || !set.GetFeature<MetaQuestFeature>()) throw new System.Exception("the Quest or hand tracking feature is missing"); if (!all.TrySetLoaders(new() { loader })) throw new System.Exception("OpenXR could not be chosen"); AssetDatabase.SaveAssets();
             EditorUserBuildSettings.exportAsGoogleAndroidProject = false; EditorUserBuildSettings.buildAppBundle = false; Directory.CreateDirectory("Builds");
             var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(), locationPathName = file, target = BuildTarget.Android }).summary;

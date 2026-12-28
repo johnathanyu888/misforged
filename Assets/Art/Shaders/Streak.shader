@@ -28,7 +28,7 @@ Shader "Misforged/Streak"
                 half2 n = Grain(kind < .5 ? float2(a * 3 + seed, r * .22 - age * .15) : q * .27 + seed);
                 if (kind < .5)
                 {
-                    half wide = lerp(.048, .022, age) + .11 * k.w, d = r - .90 + .06 * k.w + (n.r - .65) * .16 * k.w, rim = Bump(d, wide) * lerp(.45 + .9 * n.g, .22 + .3 * n.g, k.w), wake = d < 0 ? Sqr(Sqr(saturate(1 + d * 1.5))) * smoothstep(.40, .90, n.r) : 0;
+                    half torn = Grain(float2(a * 2 + seed * 3, r * .5 + age * .3)).g, wide = lerp(.17, .05, age) + .11 * k.w, d = r - .84 + .06 * k.w + (n.r - .55) * (.20 + .16 * k.w), rim = Bump(d, wide) * smoothstep(.30 + .30 * age, .62 + .25 * age, torn + .12) * lerp(.45 + .9 * n.g, .22 + .3 * n.g, k.w), wake = d < 0 ? Sqr(Sqr(saturate(1 + d * 1.5))) * smoothstep(.40, .90, n.r) : 0;
                     c = (v.rgb * (rim * rim * 1.3 + rim * .4) + lerp(k.rgb, v.rgb, wake) * wake * .55) * left * left; cover = (rim * .55 + wake * .5) * k.w * left * v.a;
                 }
                 else

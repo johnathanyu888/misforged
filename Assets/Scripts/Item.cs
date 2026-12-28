@@ -32,7 +32,7 @@ public class Item : MonoBehaviour
         var flat = Vector3.ClampMagnitude(new(home.x, 0, home.z), 8); transform.position = home = new(flat.x, Mathf.Max(home.y, .3f), flat.z); Loosen(Vector3.zero, Vector3.zero);
     }
 
-    public void Take(Hand h) { if (called != null) { called.call = null; called = null; } by = h; h.held = this; set = null; Sounds.Now?.Play("grab", h.palm, .7f); Near(h); flying = .16f; vel = spin = Vector3.zero; if (keep) rest = Quaternion.Inverse(h.turn) * transform.rotation; if (own) Firm(false); }
+    public void Take(Hand h) { if (called != null) { called.call = null; called = null; } by = h; h.held = this; set = null; Sounds.Now?.Play("grab", h.palm, .5f); Sounds.Now?.Play("grab-" + Sounds.Of(this), h.palm, .7f); Near(h); flying = .16f; vel = spin = Vector3.zero; if (keep) rest = Quaternion.Inverse(h.turn) * transform.rotation; if (own) Firm(false); }
     public void Light(Material halo) { foreach (var r in GetComponentsInChildren<MeshRenderer>()) { var m = new List<Material>(r.sharedMaterials); m.RemoveAll(x => x == Game.Now.haloMat); if (guided) halo = Game.Now.haloMat; if (halo) m.Add(halo); r.sharedMaterials = m.ToArray(); } }
     public void Call(Hand h) { called = h; h.call = this; snag = 0; since = Time.time; Loosen(Vector3.zero, Vector3.zero); own.useGravity = false; }
     float since; public void Uncall() { if (called != null) called.call = null; called = null; free = Time.time; if (!own) return; own.useGravity = true; own.linearVelocity = Vector3.ClampMagnitude(own.linearVelocity, 3); }
@@ -61,7 +61,7 @@ public class Item : MonoBehaviour
     }
     void OnCollisionEnter(Collision c)
     {
-        if (Time.time < knocked || c.contactCount == 0) return; var p = c.GetContact(0); float v = Mathf.Abs(Vector3.Dot(c.relativeVelocity, p.normal)); if (v < .5f) return; knocked = Time.time + .12f; Sounds.Now?.Play(voice, p.point, Mathf.Clamp(Mathf.Sqrt(.5f * own.mass * v * v) * .22f, .05f, 1));
+        if (Time.time < knocked || c.contactCount == 0) return; var p = c.GetContact(0); float v = Mathf.Abs(Vector3.Dot(c.relativeVelocity, p.normal)); if (v < .5f) return; knocked = Time.time + .12f; Sounds.Now?.Play("drop-" + Sounds.Of(this), p.point, Mathf.Clamp(Mathf.Sqrt(.5f * own.mass * v * v) * .22f, .05f, 1));
     }
 
     public float Gap(Vector3 at)

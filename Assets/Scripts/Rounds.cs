@@ -4,11 +4,11 @@ using UnityEngine;
 
 public class Rounds : MonoBehaviour
 {
-    public const int Last = 8, AtOnce = 4, Attackers = 2; public const float Full = 6;
+    public const int Last = 8, AtOnce = 4; public int Attackers => round <= 2 ? 1 : round <= 6 ? 2 : 3; float Pace => Mathf.Lerp(2.6f, 1.2f, (round - 1) / 7f); public const float Full = 6;
     public int round = 1; public bool Fighting { get; private set; } public float health = Full; public readonly List<Enemy> Alive = new();
     public event System.Action<int> Began, Won; public event System.Action Lost, Rose; public event System.Action<string, Vector3> Dropped; public event System.Action<Enemy> Came, Swung; public event System.Action<float> Wounded; public event System.Action<Enemy, int> Cast;
 
-    Game game; Player player; readonly Queue<(string who, float grown)> coming = new(); readonly HashSet<Enemy> turns = new(); float next, hurtAt = -99, over; int arrived;
+    Game game; Player player; readonly Queue<(string who, float grown)> coming = new(); readonly HashSet<Enemy> turns = new(); float next, hurtAt = -99, over; int arrived, champion = -1; static readonly int[] Marks = { 9, 1, 8, 6, 3, 4, 9, 7, 13 };
 
     static readonly string[] Lists = { "",
         "Skeleton Skeleton Skeleton Skeleton",
@@ -29,8 +29,8 @@ public class Rounds : MonoBehaviour
     public void Begin()
     {
         if (Fighting) return; Fighting = true; health = Full; arrived = 0; coming.Clear(); turns.Clear();
-        if (round <= Last) foreach (var w in Lists[round].Split(' ')) coming.Enqueue((w, 1));
-        else { var all = new[] { "Skeleton", "Goblin", "Bandit", "HauntedArmor", "Knight", "Wizard" }; int n = Mathf.Min(6 + round - Last, 16); for (int i = 0; i < n; i++) coming.Enqueue((all[Random.Range(0, all.Length)], Random.Range(.94f, 1 + Mathf.Min(.15f, (round - Last) * .02f)))); if (round % 5 == 0) coming.Enqueue(("Dragon", 1)); }
+        if (round <= Last) { foreach (var w in Lists[round].Split(' ')) coming.Enqueue((w, 1)); champion = round is > 1 and < Last ? coming.Count - 1 : -1; }
+        else { var all = new[] { "Skeleton", "Goblin", "Bandit", "HauntedArmor", "Knight", "Wizard" }; int n = Mathf.Min(6 + round - Last, 16); for (int i = 0; i < n; i++) coming.Enqueue((all[Random.Range(0, all.Length)], Random.Range(.94f, 1 + Mathf.Min(.15f, (round - Last) * .02f)))); if (round % 5 == 0) coming.Enqueue(("Dragon", 1)); champion = n - 1; }
         next = 1.2f; Began?.Invoke(round);
     }
 
@@ -38,8 +38,8 @@ public class Rounds : MonoBehaviour
     {
         Alive.RemoveAll(e => !e || !e.Alive); if (over > 0 && (over -= Time.deltaTime) <= 0) { Reset(); Rose?.Invoke(); }
         if (!Fighting) return; if (Time.time > hurtAt + 5) health = Mathf.Min(Full, health + Time.deltaTime * .12f);
-        next -= Time.deltaTime; int room = arrived == 0 ? 1 : round == 1 ? 2 : AtOnce;
-        if (coming.Count > 0 && next <= 0 && Alive.Count < room) { var (who, grown) = coming.Dequeue(); Send(who, grown, arrived++ % 2); next = 2.2f; }
+        next -= Time.deltaTime; int room = arrived == 0 ? 1 : round == 1 ? 2 : round <= 3 ? 3 : AtOnce;
+        if (coming.Count > 0 && next <= 0 && Alive.Count < room) { var (who, grown) = coming.Dequeue(); int mine = arrived; var came = Send(who, mine == champion ? grown * 1.12f : grown, arrived++ % 2); if (came && mine == champion) came.Crown(Marks[round % Marks.Length]); next = Pace; }
         if (coming.Count == 0 && Alive.Count == 0 && !game.Dragon) { Fighting = false; int done = round++; Won?.Invoke(done); }
     }
 

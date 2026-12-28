@@ -52,11 +52,11 @@ PICO hasn't given us device limits we can test, so these are deliberately low fo
 ## How it is lit
 Light is baked in Blender into one texture, with a channel for each source: moon and sky, fire, and sunrise. The shader colors and mixes them live. Fires can light up with real bounce light and no real-time lights, and each round's change is one number.
 
-## What we have (Dec 26, 2026)
+## What we have (Dec 28, 2026)
 
 | Thing | Triangles | Draw calls |
 |---|---|---|
-| Whole world: courtyard, Lower Ward, valley, city, sky and forge set | 298,727 | 36 |
+| Whole world: courtyard, Lower Ward, valley, city, sky, forge set, waterfalls and glowing plants | 298,799 | 40, the limit |
 | Skeleton | 11,210 | 1 |
 | Goblin | 10,030 | 1 |
 | Haunted armor | 10,374 | 1 |
@@ -66,6 +66,8 @@ Light is baked in Blender into one texture, with a channel for each source: moon
 | Dragon | 11,320 | 1 |
 | One player gauntlet (drawn twice, the left is mirrored) | 3,258 | 1 |
 | All props together | not recounted since the new ores | 1 each |
+
+`Assets/Editor/WonderBuilder.cs` grows the ivy, wisteria, mushrooms, flowers, golden trees and waterfalls in Unity. To make room, about 10,000 triangles too small to see were taken off the far mountains. There is no room left for more: something has to go before anything is added.
 
 These numbers have not been tested for frame rate on a headset yet. If it struggles, cut the Lower Ward and the enemies first.
 

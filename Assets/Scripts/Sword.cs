@@ -20,7 +20,7 @@ public class Sword : MonoBehaviour
         if (Data == null) return true; if (part >= 0) return Data.lines[part].sharp; float y = Mathf.Lerp(hilt.y, tip.y, f), best = 9; bool sharp = true; foreach (var (a, b, thin) in Data.lines) { float d = Mathf.Max(a.y - y, y - b.y, 0); if (d < best) { best = d; sharp = thin; } } return sharp;
     }
     public bool Extra => part >= 0;
-    public float Bite => Data == null ? 1 : Mathf.Clamp(Data.Average(m => m.hard) * Mathf.Lerp(.8f, 1.2f, Data.thinness) * Mathf.Pow(Heft, .25f), .6f, 2.6f);
+    public float Bite => Data == null ? 1 : Mathf.Clamp(Data.Average(m => m.hard) * Mathf.Lerp(.8f, 1.2f, Data.thinness) * Mathf.Pow(Heft, .25f) * (Game.Now && Game.Now.flow ? Game.Now.flow.Power : 1), .6f, 3.2f);
     public float Heft => Body ? Body.mass / 1.24f : 1;
     public bool Held => placed && isActiveAndEnabled && !Away && !Thrown;
     public float Thick { get; private set; } = .015f; public float Half { get; private set; } = .004f; public float Wide { get; private set; } = .025f;

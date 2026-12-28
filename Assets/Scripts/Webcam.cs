@@ -93,11 +93,24 @@ public class Steer
 
 public class Lean
 {
-    public const float Dead = .085f, Full = .23f, Most = .55f; float on; public static readonly Vector3 Neck = new(0, .075f, .08f); const float Ahead = .045f;
+    public const float Dead = .11f, Full = .28f, Torso = .6f; public static readonly Vector3 Neck = new(0, .075f, .08f); const float Ahead = .045f;
     public static Vector3 Axis(Vector3 head, Quaternion look) { var f = Vector3.ProjectOnPlane(look * Vector3.forward, Vector3.up); return head - look * Neck - (f.sqrMagnitude > .04f ? f.normalized * Ahead : Vector3.zero); }
-    public Vector3 Step(Vector3 off, float dt)
+    public static float Deep(float far) { far = Mathf.Min(far, .5f); return Torso - Mathf.Sqrt(Torso * Torso - far * far); }
+    Vector3 home, was; float tall, yawWas, quick, turn, held, lost, low, size = 1; bool begun, settles; public bool On { get; private set; } public Vector3 Off { get; private set; } public Vector3 Home => home;
+    public Vector3 Step(Vector3 p, float yaw, float dt, bool busy = false)
     {
-        off.y = 0; float far = off.magnitude; on = far > Dead && far < Most ? on + dt : 0; if (on < .06f) return Vector3.zero; float k = Mathf.Clamp01((far - Dead) / (Full - Dead)); return off / far * Mathf.Lerp(.25f, 1.15f, k);
+        if (!begun || (p - was).magnitude > .25f) { begun = true; home = was = p; tall = p.y; yawWas = yaw; quick = turn = held = lost = low = 0; On = settles = false; } var go = (p - was) / dt; go.y = 0; quick = Mathf.Lerp(quick, go.magnitude, 1 - Mathf.Exp(-dt * 22)); turn = Mathf.Lerp(turn, Mathf.Abs(Mathf.DeltaAngle(yaw, yawWas)) / dt, 1 - Mathf.Exp(-dt * 10)); was = p; yawWas = yaw;
+        if (p.y > tall) tall = Mathf.Lerp(tall, p.y, 1 - Mathf.Exp(-dt * 1.5f)); size = Mathf.Clamp(tall / 1.54f, .75f, 1.15f); var off = p - home; off.y = 0; float real = off.magnitude, drop = tall - p.y, back = Mathf.Clamp01(-Vector3.Dot(real > .001f ? off / real : Vector3.zero, Quaternion.Euler(0, yaw, 0) * Vector3.forward)), far = real / size * (1 + .55f * back), deep = Deep(real);
+        bool bent = drop > deep + .07f * size, leans = far > Dead && real < .5f && drop > deep * .25f + .003f && !bent;
+        if (bent) { if (drop < deep + .17f && quick < .15f) tall = Mathf.Lerp(tall, p.y, 1 - Mathf.Exp(-dt)); settles = true; low = quick < .15f ? low + dt : 0; if (low > 8) { tall = p.y; home = p; low = 0; } if (real > .5f) home += off * (1 - .5f / real); } else low = 0;
+        if (settles) { leans = false; if (!bent) { tall = Mathf.Lerp(tall, p.y, 1 - Mathf.Exp(-dt * 6)); if (real < .025f) settles = false; } }
+        if (On) { lost = bent || real > .55f || drop < deep * .12f ? lost + dt : 0; if (far < Dead * .7f || lost > .1f) { On = false; held = lost = 0; } }
+        else
+        {
+            held = leans && !busy && quick < .38f && turn < 60 ? held + dt : 0; if (held > .06f) On = true;
+            else { bool still = quick < .3f; float rate = bent || leans && !busy ? 0 : turn > 45 ? 5 : far < Dead ? settles ? 6 : .6f : still ? settles ? 7 : 3 : 0; if (!settles && !leans && !bent && far > Dead && still) settles = true; home += off * (1 - Mathf.Exp(-dt * rate)); if (!leans && !bent && quick < .1f) tall = Mathf.Lerp(tall, p.y, 1 - Mathf.Exp(-dt * .5f)); }
+        }
+        Off = off; if (!On || real < .01f) return Vector3.zero; return off / real * Mathf.Pow(Mathf.Clamp01((far - Dead * .7f) / (Full - Dead * .7f)), 1.5f);
     }
 }
 

@@ -45,7 +45,7 @@ public static class AiTest
         float all = Each * Tries; float D(string n) => seen.TryGetValue(n, out var s) ? s.dodge / all : 0; float B(string n) => seen.TryGetValue(n, out var s) ? s.guard / all : 0;
         foreach (var n in Enemy.Kinds.Keys) Debug.Log($"MISFORGED ai: {n} dodges {D(n):P0}, blocks {B(n):P0}");
         Check(D("Goblin") > .35f && B("Goblin") == 0, "goblins dodge"); Check(B("Knight") > .4f, "knights block"); Check(D("Skeleton") + B("Skeleton") < .35f, "skeletons are slow to react"); Check(D("HauntedArmor") == 0, "haunted armor never dodges"); Check(D("Bandit") > .1f && B("Bandit") > .1f, "bandits do both");
-        stage = 2; start = Time.time; foreach (var n in new[] { "Knight", "Bandit", "Goblin", "Skeleton" }) { var e = Enemy.Make(g.Foe(n), n, g.hot, g.player, g.rounds, new Vector3[] { new(who.Count * .8f - 1.2f, 0, 2.4f) }); who.Add(e); g.rounds.Alive.Add(e); }
+        stage = 2; start = Time.time; g.rounds.round = 5; foreach (var n in new[] { "Knight", "Bandit", "Goblin", "Skeleton" }) { var e = Enemy.Make(g.Foe(n), n, g.hot, g.player, g.rounds, new Vector3[] { new(who.Count * .8f - 1.2f, 0, 2.4f) }); who.Add(e); g.rounds.Alive.Add(e); }
     }
 
     static void Watch(float t)
@@ -56,7 +56,7 @@ public static class AiTest
         }
         most = Mathf.Max(most, busy); if (t > 5) { var a = who.Select(e => Vector3.SignedAngle(Vector3.forward, Vector3.ProjectOnPlane(e.transform.position - g.player.Head, Vector3.up), Vector3.up)).OrderBy(x => x).ToArray(); spread += a[^1] - a[0]; faced++; }
         if (t < 30) return; Debug.Log($"MISFORGED ai: {most} attack at once, spread {spread / faced:F0} degrees, {feints} feints, {chains} second blows, {hits} hits, {flips / 30f / who.Count:F1} changes a second");
-        Check(most <= Rounds.Attackers, "never more than two attack at once"); Check(spread / faced > 60, "they spread around you"); Check(feints > 0 && chains > 0, "they feint and follow up"); Check(swung.Count >= 4, "every one of them gets to attack: " + string.Join(", ", swung)); Check(flips / 30f / who.Count < 2.5f, "they don't dither"); Check(!failed, "no errors"); Done(0);
+        Check(most <= Game.Now.rounds.Attackers, "never more attack at once than the round allows"); Check(spread / faced > 60, "they spread around you"); Check(feints > 0 && chains > 0, "they feint and follow up"); Check(swung.Count >= 4, "every one of them gets to attack: " + string.Join(", ", swung)); Check(flips / 30f / who.Count < 2.5f, "they don't dither"); Check(!failed, "no errors"); Done(0);
     }
     static void Done(int code) { EditorApplication.update -= Step; SessionState.EraseString(Flag); if (Application.isBatchMode) EditorApplication.Exit(code); else EditorApplication.ExitPlaymode(); }
 }

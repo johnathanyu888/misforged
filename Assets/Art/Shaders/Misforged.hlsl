@@ -16,6 +16,16 @@ half3 CastLight(float3 ws, half3 n)
     half3 c = half3(0, 0, 0); [unroll] for (int k = 0; k < 2; k++) { float3 l = _MfCast[k].xyz - ws; float d = dot(l, l); c += _MfCastC[k].rgb * (_MfCast[k].w / (1 + d * _MfCastC[k].a)) * saturate(dot(n, l / sqrt(d + 0.0004)) * 0.75 + 0.25); } return c;
 }
 float Sqr(float x) { return x * x; }
+#define FAE 5
+float4 _FaeP[FAE]; half4 _FaeC[FAE];
+half3 Fae(float3 w, half3 n)
+{
+    half3 c = 0; [branch] if (dot(w.xz, w.xz) < 400)
+    {
+        [unroll] for (int k = 0; k < FAE; k++) { float3 l = _FaeP[k].xyz - w; float d = dot(l, l); half f = saturate(1 - d * _FaeP[k].w); f *= f; half on = saturate(dot(n, l / sqrt(d + 0.0004)) * 0.75 + 0.25); half live = 0.86 + 0.14 * sin(_Time.y * (0.6 + 0.17 * k) + k * 2.1); if (k == 0) { float2 q = w.xz * 2.1 + w.y * float2(1.3, -0.9); half net = 1 - abs(sin(q.x + 1.2 * sin(q.y + _Time.y * 0.8)) + sin(q.y * 1.3 + 1.1 * sin(q.x * 0.9 - _Time.y * 0.6))) * 0.7; live *= 0.62 + 1.5 * saturate(net) * saturate(net); } c += _FaeC[k].rgb * (f * on * live / (d * 0.55 + 0.45)); }
+    }
+    return c * lerp(1, 0.4, _MfWake.x);
+}
 half3 Lin2(half3 c) { return c * c; }
 static const float2 WIND = float2(0.93, -0.36);
 float Gust(float3 w) { float a = dot(w.xz, WIND) * 0.11 - _Time.y * 0.75; float g = sin(a) * 0.5 + sin(a * 2.3 + w.z * 0.07) * 0.3 + sin(_Time.y * 0.23) * 0.35; return saturate(0.38 + g * 0.62); }
@@ -75,6 +85,7 @@ half3 Finish(half3 c)
     c = min(max(0, c) * 1.04, 60); c = max(0, lerp(dot(c, half3(0.3, 0.6, 0.1)), c, 1.10)); half m = max(max(c.r, c.g), max(c.b, 0.001));
     float4 x = float4(c, m); x = saturate((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14) * 1.06);
     half3 o = lerp(x.rgb, c * (x.a / m), 0.55 * smoothstep(0.35, 1.8, m)); o += (1 - o) * 0.10 * smoothstep(4, 12, m);
+    o = lerp(o, o * o * (3 - 2 * o), 0.22); o += (1 - o) * (1 - o) * half3(-0.004, 0.005, 0.017) * smoothstep(0, 0.05, m); o = max(o, 0); o *= lerp(half3(1, 1, 1), half3(1.03, 1.0, 0.955), saturate(o.r * 1.6 - 0.35));
     half3 tense = o * (0.62 + 0.76 * o * (1.5 - 0.5 * o)) * half3(1.06, 0.98, 0.95); o = lerp(o, tense, _MfMood.x * 0.65); half grey = dot(o, half3(0.35, 0.5, 0.15)); return lerp(o, half3(grey * 1.15, grey * 0.72, grey * 0.70), _MfMood.y * 0.45);
 }
 half Lamp(float3 w)
@@ -93,5 +104,5 @@ half3 Arcane(float3 w, half up)
     return c;
 }
 half3 Unband(half3 c, float2 p) { return c + (frac(52.9829189 * frac(dot(p, float2(0.06711056, 0.00583715)))) - 0.5) * (2 * sqrt(max(c, 0.0001)) + 0.02) / 255; }
-half3 Dusk(half3 a, half wake) { return lerp(a, dot(a, half3(0.3, 0.6, 0.1)) * half3(0.66, 1.06, 0.88), 0.42 * (1 - wake)); }
+half3 Dusk(half3 a, half wake) { return lerp(a, dot(a, half3(0.3, 0.6, 0.1)) * half3(0.44, 0.86, 0.88), 0.62 * (1 - wake)); }
 #endif

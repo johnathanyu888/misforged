@@ -49,7 +49,7 @@ public class Guide : MonoBehaviour
         if (goal == Goal.Stone)
         {
             if (Held(i => i.kind == "Stone") is { } mine) return Say("Lay the stone on the table", $"Point at the table with the stone", "drop", Bench(0, 0)); var stone = Best(i => i.kind == "Stone", null); if (!stone) stone = game.forge.Flint(Tutor.Flat_);
-            return On("Stretch your open hand out at the flat stone and hold still. When it floats to you, close your hand. Or just pick it up", $"Point at the flat stone and press {grab}", stone);
+            return On("Reach toward the flat stone. When it glows purple, close your hand and it flies to you", $"Point at the flat stone and press {grab}", stone);
         }
         if (goal is Goal.Improve or Goal.Crystal && f.Lumps <= 0)
         {

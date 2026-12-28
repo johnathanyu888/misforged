@@ -51,7 +51,7 @@ public class Board : MonoBehaviour
     void Update()
     {
         bool on = game.smithy.Inside && !game.rounds.Fighting && game.rounds.health > 0 && !game.tutor.InTheDark && !player.paused && (!game.tutor.Holding || game.tutor.Aim == Goal.New); if (slate.gameObject.activeSelf != on) { slate.gameObject.SetActive(on); cool = .6f; over = -1; tick = 0; } if (!on) return; cool -= Time.deltaTime;
-        int now = Menu.Touch(slate, player, Line, Wide, was, 1.6f, out bool press, out _); if (now != over) { over = now; Show(); } if (press && now >= 0 && now < rows.Count && rows[now].act != null && cool < 0) { cool = .5f; Press(rows[now].text); } if ((tick -= Time.deltaTime) < 0) { tick = .5f; Show(); }
+        int now = Menu.Touch(slate, player, Line, Wide, was, 1.6f, out bool press, out _); if (now != over) { if (now >= 0 && now < rows.Count && rows[now].act != null) Sounds.Now?.Play("hover", slate.position, 1.2f); over = now; Show(); } if (press && now >= 0 && now < rows.Count && rows[now].act != null && cool < 0) { cool = .5f; Press(rows[now].text); } if ((tick -= Time.deltaTime) < 0) { tick = .5f; Show(); }
     }
     void OnDestroy() => Destroy(mat);
 }

@@ -13,7 +13,7 @@ public class Menu : MonoBehaviour
     public static Menu Make(Game g)
     {
         var m = new GameObject("Menu").AddComponent<Menu>(); m.transform.SetParent(g.transform); m.game = g; m.slate = new GameObject("Slate").transform; m.slate.SetParent(m.transform); m.mat = new Material(g.pageMat); var back = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(back.GetComponent<Collider>()); back.transform.SetParent(m.slate, false); back.transform.localScale = new(.84f, .84f, 1); back.transform.localPosition = new(0, 0, .004f); var r = back.GetComponent<MeshRenderer>(); r.sharedMaterial = m.mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        m.title = Words.Make(m.slate, new(0, .355f, 0), .046f, Style.Heat, .8f); for (int i = 0; i < Lines; i++) m.texts[i] = Words.Make(m.slate, new(0, Top - i * High, 0), .031f, Style.Plain, .84f); m.slate.gameObject.SetActive(false); return m;
+        m.title = Words.Make(m.slate, new(0, .370f, 0), .046f, Style.Heat, .8f); for (int i = 0; i < Lines; i++) m.texts[i] = Words.Make(m.slate, new(0, Top - i * High, 0), .031f, Style.Plain, .84f); m.slate.gameObject.SetActive(false); return m;
     }
 
 
@@ -22,7 +22,7 @@ public class Menu : MonoBehaviour
     static string Yes(bool b) => b ? "on" : "off"; static float Nudge(float v, int d, float by, float lo, float hi) => Mathf.Clamp(Mathf.Round((v + d * by) / by) * by, lo, hi);
     public void Go(string to)
     {
-        page = to; rows.Clear(); waiting = -1; over = -1; var s = Save.Now.settings; title.Said = to switch { "" => "Misforged  <size=45%>version " + Game.Version + "</size>", "keys2" => "Keys", _ => char.ToUpper(to[0]) + to[1..] };
+        if (Open && to != page) Sounds.Now?.Play("page", slate.position, .8f); page = to; rows.Clear(); waiting = -1; over = -1; var s = Save.Now.settings; title.Said = to switch { "" => "Misforged  <size=45%>version " + Game.Version + "</size>", "keys2" => "Keys", _ => char.ToUpper(to[0]) + to[1..] };
         switch (to)
         {
             case "": Add("Continue", Close); Add("Choose a round", () => Go("rounds")); Add("Spellbook", () => Go("spellbook")); Add("Settings", () => Go("settings")); Add("Keys", () => Go("keys")); Add(() => game.tutor.Teaching ? "Skip the tutorial" : "Play the tutorial", () => { if (game.tutor.Teaching) game.tutor.Skip(); else game.tutor.Begin(); Close(); }); Side(() => "Headset: first forge in your real room: " + Yes(s.room), _ => s.room = !s.room); break;
@@ -42,8 +42,8 @@ public class Menu : MonoBehaviour
     }
     void Show() { for (int i = 0; i < Lines; i++) { bool on = i < rows.Count; texts[i].gameObject.SetActive(on); if (!on) continue; texts[i].Said = rows[i].text(); texts[i].Dye = rows[i].act == null ? new Color(.78f, .84f, .92f) : i == over ? Color.white : new Color(.96f, .93f, .86f); } mat.SetFloat(Lit, over < 0 || over >= rows.Count || rows[over].act == null ? -1 : (Top - over * High + .42f) / .84f); }
 
-    public void Begin() { if (Open) return; Sounds.Now?.Play("page", game.player.Head); Time.timeScale = 0; var cam = Camera.main.transform; var f = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized; if (f == Vector3.zero) f = Vector3.forward; slate.SetPositionAndRotation(cam.position + f * (game.player.Hands ? .52f : .80f) + Vector3.down * .06f, Quaternion.LookRotation(f)); if (game.player.Desk) slate.SetPositionAndRotation(cam.position + cam.forward * .80f, cam.rotation); slate.gameObject.SetActive(true); game.player.paused = true; cool = .25f; Go(""); }
-    public void Close() { if (!Open) return; slate.gameObject.SetActive(false); Time.timeScale = 1; game.player.paused = false; Save.Write(); }
+    public void Begin() { if (Open) return; Sounds.Now?.Play("menu", game.player.Head); Time.timeScale = 0; var cam = Camera.main.transform; var f = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized; if (f == Vector3.zero) f = Vector3.forward; slate.SetPositionAndRotation(cam.position + f * (game.player.Hands ? .52f : .80f) + Vector3.down * .06f, Quaternion.LookRotation(f)); if (game.player.Desk) slate.SetPositionAndRotation(cam.position + cam.forward * .80f, cam.rotation); slate.gameObject.SetActive(true); game.player.paused = true; cool = .25f; Go(""); }
+    public void Close() { if (!Open) return; Sounds.Now?.Play("shut", slate.position); slate.gameObject.SetActive(false); Time.timeScale = 1; game.player.paused = false; Save.Write(); }
     void OnDestroy() { if (slate && Open) Time.timeScale = 1; Destroy(mat); }
     public void Press(int i, int side = 1) { if (i < 0 || i >= rows.Count || rows[i].act == null) return; Sounds.Now?.Play("press", slate.position); rows[i].act(side); if (Open) Show(); }
 
@@ -52,8 +52,15 @@ public class Menu : MonoBehaviour
         float dt = Time.unscaledDeltaTime; cool -= dt; var k = Keyboard.current;
         if (waiting >= 0 && k != null) { var hit = k.allKeys.FirstOrDefault(x => x != null && x.wasPressedThisFrame); if (hit != null) { if (hit.keyCode != Key.Escape) Binds.Set((Act)waiting, hit.keyCode); waiting = -1; Save.Write(); Show(); } return; }
         if (Binds.Down(Act.Menu) || Open && k != null && k.escapeKey.wasPressedThisFrame) { if (Open) Close(); else Begin(); return; }
+        if (Summoned(dt)) { if (Open) Close(); else Begin(); return; }
         var off = game.player.Off; bool flat = off.tracked && !off.Unseen && !off.held && !off.Tucked && !game.player.Running && off.Curl4 < .16f && off.curl[0] < .4f && Vector3.Dot(off.Facing, (game.player.Head - off.palm).normalized) > .86f && Vector3.Dot(game.player.Aiming, (off.palm - game.player.Head).normalized) > .88f && off.speed.magnitude < .2f; float held = palm; palm = flat && game.magic.Rested > 1.5f ? palm + dt : 0; if (!Open) { if (palm >= 1 && held < 1) Hint.Say("Keep your palm still to open the menu", 1.4f); if (palm > 2.4f) { palm = -2; Begin(); } return; }
-        int now = Touch(slate, game.player, Line, Wide, was, 9, out bool press, out int side); if (now != over) { over = now; Show(); } if (press && now >= 0 && cool < 0) { cool = .18f; Press(now, side); }
+        int now = Touch(slate, game.player, Line, Wide, was, 9, out bool press, out int side); if (now != over) { if (now >= 0 && now < rows.Count && rows[now].act != null) Sounds.Now?.Play("hover", slate.position, 1.2f); over = now; Show(); } if (press && now >= 0 && cool < 0) { cool = .18f; Press(now, side); }
+    }
+    float pinch; bool pressed;
+    bool Summoned(float dt)
+    {
+        bool press = UnityEngine.XR.Hands.MetaAimHand.left is { added: true } aim && ((UnityEngine.XR.Hands.MetaAimFlags)aim.aimFlags.ReadValue() & UnityEngine.XR.Hands.MetaAimFlags.MenuPressed) != 0, now = press && !pressed; pressed = press; var p = game.player; bool any = false; foreach (var h in new[] { p.left, p.right }) any |= h.tracked && !h.Unseen && !h.held && !h.call && h.Pinch && !(h == p.Arm && p.Armed) && Vector3.Dot(h.Facing, (p.Head - h.palm).normalized) > .7f && Vector3.Dot(p.Aiming, (h.palm - p.Head).normalized) > .75f;
+        if (any && !game.magic.Busy && !game.magic.other.Busy) { if (pinch >= 0 && (pinch += dt) > .3f) now = true; } else pinch = pinch < 0 && any ? pinch : 0; if (now) { pinch = -1; if (cool > 0) return false; cool = .6f; } return now;
     }
     public static int Touch(Transform slate, Player player, System.Func<float, int> line, float wide, bool[] was, float far, out bool press, out int side)
     {

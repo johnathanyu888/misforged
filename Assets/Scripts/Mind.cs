@@ -52,7 +52,7 @@ public partial class Enemy
     Vector3 Facing { get { var f = Vector3.ProjectOnPlane(player.Aiming, Vector3.up).normalized; return f == Vector3.zero ? Vector3.forward : f; } }
     bool Open => !player.sword.Held || player.sword.Tip > 6 && (player.sword.Middle - Chest).magnitude > 1.2f || Vector3.Dot(Facing, (transform.position - player.Head).normalized) < .2f;
 
-    void Attack(int which, bool fast) { before = blow; blow = which; move = moves[which]; quick = fast; landed = met = false; wind = move.Tell(kind.windup, fast); castSide = move.arm; Brew = move.mix; Go(State.Winding); }
+    void Attack(int which, bool fast) { before = blow; blow = which; move = moves[which]; quick = fast; landed = met = false; wind = move.Tell(kind.windup, fast) * Mathf.Lerp(1.12f, .80f, Mathf.Clamp01(((rounds ? rounds.round : 4) - 1) / 7f)) * (raging ? .82f : 1); castSide = move.arm; Brew = move.mix; Go(State.Winding); }
     void Begin() { chains = Random.value < mind.chain * Skill ? rounds && rounds.round >= 6 ? 2 : 1 : 0; feints = !riposte && moves[plan].step < .6f && Random.value < mind.feint * Skill; Attack(plan, riposte); riposte = false; }
 
     Vector3 Circle(Vector3 way, float far)

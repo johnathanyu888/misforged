@@ -8,7 +8,7 @@ public class Hand
     public readonly float[] curl = new float[5];
     public readonly Vector3[] points = new Vector3[26];
     public bool Fist { get; private set; } public bool Shut { get; private set; } public bool Opened { get; private set; }
-    public bool grab;
+    public bool grab, eager; bool loose, pinched; float shutAt = -9, gripped = 1, flat = 1; public bool Pinch { get; private set; } public bool Grips => tracked ? Fist && Time.time - shutAt < .4f : Shut; public void Used() => shutAt = -9;
     public Item held, call;
     public Vector3 Facing => turn * Vector3.down;
     public Vector3 Fingers => turn * Vector3.forward;
@@ -32,8 +32,10 @@ public class Hand
     {
         if (Unseen) { Shut = Opened = false; speed = Vector3.zero; last = palm; return; }
         if (fresh) { last = palm; speed = Vector3.zero; trails = 0; } else if (dt > 0) speed = Vector3.Lerp(speed, (palm - last) / dt, 1 - Mathf.Exp(-dt * 30)); last = palm; fresh = false; if (dt > 0) { step = (step + 1) % 24; trail[step] = (palm, Time.time); trails = Mathf.Min(trails + 1, 24); }
-        wide = Curl4 < (held && held.jaws ? .17f : .34f) ? wide + dt : 0; bool was = Fist;
-        Fist = !tracked ? grab : was ? held || armed ? wide < (speed.magnitude > 2.2f ? .30f : .13f) : Curl4 > .42f : Curl4 > .56f && Least > .42f; Shut = Fist && !was; Opened = was && !Fist;
+        if (tracked) { var gap = (points[XRHandJointID.ThumbTip.ToIndex()] - points[XRHandJointID.IndexTip.ToIndex()]).magnitude; Pinch = gap < (Pinch ? .045f : .022f); } else Pinch = false;
+        bool was = Fist, firm = Pinch && loose; flat = Mathf.Min(flat + dt * .5f, Curl4); wide = Curl4 < (held && held.jaws ? .17f : loose ? Mathf.Clamp(gripped - .14f, .16f, .34f) : .34f) && !firm ? wide + dt : 0;
+        bool closing = tracked && eager && !was && (Pinch && !pinched || Curl4 > .38f && Curl4 - flat > .13f && Least > .24f); pinched = Pinch; if (closing) { loose = true; gripped = Curl4; } else if (!was) loose = false; else gripped = Mathf.Max(gripped, Curl4);
+        Fist = closing || (!tracked ? grab : was && loose && !(held || armed) ? firm || Curl4 > Mathf.Max(.2f, gripped - .14f) : was ? held || armed ? wide < (speed.magnitude > 2.2f ? .30f : .13f) : Curl4 > .42f : Curl4 > .56f && Least > .42f); Shut = Fist && !was; if (Shut) shutAt = Time.time; Opened = was && !Fist;
     }
     public float force; public Vector3 kick, snap; Vector3 kicking; public void Jolt(Vector3 speed) => kicking = Vector3.ClampMagnitude(kicking + speed, 3);
     public void Ease(float dt) { for (int i = 0; i < 4; i++) { kicking += (kick * -700 - kicking * 30) * (dt / 4); kick += kicking * (dt / 4); } }
@@ -73,7 +75,7 @@ public class Hand
 
     public static Vector3 Shoulder(Transform head, bool left) { var (face, side) = Body(head, left); return head.position + side * .19f + Vector3.down * .25f - face * .06f; }
     public static Vector3 Shoulder(Transform head, bool left, Vector3 wrist) => Shoulder(head, left) - Body(head, left).face * .08f;
-    static (Vector3 face, Vector3 side) Body(Transform head, bool left) { var face = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized; if (face == Vector3.zero) face = Vector3.forward; return (face, Vector3.Cross(Vector3.up, face) * (left ? -1 : 1)); }
+    public static (Vector3 face, Vector3 side) Body(Transform head, bool left) { var face = Vector3.ProjectOnPlane(head.forward - head.up * head.forward.y, Vector3.up).normalized; if (face == Vector3.zero) face = Vector3.forward; return (face, Vector3.Cross(Vector3.up, face) * (left ? -1 : 1)); }
     static float Span(float far) => far > .46f ? .55f - .09f * Mathf.Exp((.46f - far) / .09f) : Mathf.Max(far, .19f);
     public const float Fold = 68, Cock = 58, ToThumb = 22, ToLittle = 38;
     public static Vector2 Wrist(Vector3 along, Quaternion hand, bool left) { var to = Quaternion.Inverse(hand) * along; if (left) to.x = -to.x; var d = new Vector2(to.x, to.y); return d.normalized * (Mathf.Atan2(d.magnitude, to.z) * Mathf.Rad2Deg); }

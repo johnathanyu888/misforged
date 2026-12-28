@@ -37,7 +37,7 @@ We changed color, size and channel layout. The scripts show exactly how.
 
 ## Sound
 
-All CC0. The first six rows are from [150 Combat Sound Effects](https://opengameart.org/node/195932). `ArtSource/sounds.py` lists which recording each sound uses. It trims them, evens out the level, changes the speed of some and layers others.
+All CC0. The first six rows are from [150 Combat Sound Effects](https://opengameart.org/node/195932). `ArtSource/sounds.py` lists which recording each sound uses. It trims them, evens out the level, changes the speed of some, layers others and adds the same courtyard echo to all of them.
 
 | Thing | Source | License |
 |---|---|---|
@@ -45,16 +45,18 @@ All CC0. The first six rows are from [150 Combat Sound Effects](https://opengame
 | Wind, earth, plant, rush | [Druid Spell Impacts](https://lentikula.itch.io/druid-spell-impacts), lentikula | CC0 |
 | Grace, reveal, rise | [Healing Spell Impacts](https://lentikula.itch.io/healing-spell-impacts), lentikula | CC0 |
 | Boom | [Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds), Kenney | CC0 |
-| Thump, bash | [Impact Sounds](https://kenney.nl/assets/impact-sounds), Kenney | CC0 |
+| Thump, bash, punch | [Impact Sounds](https://kenney.nl/assets/impact-sounds), Kenney | CC0 |
 | Cut, stab | [RPG Audio](https://kenney.nl/assets/rpg-audio), Kenney | CC0 |
 | Forge tools, wood, metal, footsteps, armor, skeleton rattle | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) and [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | CC0 |
 | Sword on sword, drawing and sheathing | [20 Sword Sound Effects](https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes), StarNinjas | CC0 |
-| Pouring, quenching | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | CC0 |
+| Pouring, quenching, waterfall, wet cuts | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | CC0 |
 | Stone, pages, gems, fire, dragon and spirit voices | [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) | CC0 |
 | Bandit, knight, wizard and haunted armor voices, part of the dragon voice | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | CC0 |
 | Goblin voices | [Goblins Sound Pack](https://opengameart.org/content/goblins-sound-pack) | CC0 |
 | Skeleton voice | [SkeletonSFXShortPack](https://opengameart.org/content/skeletonsfxshortpack) | CC0 |
 | Swings | [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) | CC0 |
+| Footsteps | [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | CC0 |
+| Night in the courtyard | [Forest Ambience](https://opengameart.org/content/forest-ambience) and [Crickets Ambient Noise](https://opengameart.org/content/crickets-ambient-noise-loopable) | CC0 |
 | Forge fire | [Fire Crackling](https://opengameart.org/content/fire-crackling) | CC0 |
 | Music at the forge | [Medieval: Exploration](https://opengameart.org/content/medieval-exploration) | CC0 |
 | Music in a fight | [Medieval: Battle](https://opengameart.org/content/medieval-battle) | CC0 |

@@ -27,7 +27,7 @@ public class Tutor : MonoBehaviour
         Do(1, "Hold up one finger, like counting to one. One is fire", $"Step away from the table and press {K(Act.Fire)} to make fire", "m-sign", "sign", Ahead);
         Do(1, "Now open your hand. The fire comes to your palm and stays with it", $"Press {K(Act.Combine)} to turn your palm up. The fire comes down to it", "m-palm", "open", Ahead);
         Do(1, "Turn your palm away from you. A circle marks where it will land. Now shove your hand forward to throw it", $"Press {K(Act.Throw)} to throw it", "m-launch", "push", Ahead);
-        Do(2, "One finger is fire, two is wind, three is water, four is stone. Make two or more side by side. To merge them, open your hand to the left of the first one and sweep right through them all", $"Press {K(Act.Fire)}, then {K(Act.Wind)}, then {K(Act.Combine)}. What happens?", "m-mixed", "sweep", Ahead);
+        Do(2, "One finger is fire, two is wind, three is water, four is stone. Make two or more side by side. To merge them, open your hand beside the row and sweep across them all, from either side. Or hold one in each hand and bring your palms together", $"Press {K(Act.Fire)}, then {K(Act.Wind)}, then {K(Act.Combine)}. What happens?", "m-mixed", "sweep", Ahead);
         Do(2, "With an element in your hand, hold your palm out, still, until it flashes. Then sweep sideways", $"Press {K(Act.Wave)} to sweep it into a wave", "m-wave", "sweep", Ahead);
         Do(2, "Draw your sword arm back, snap it forward and open your hand", $"Hold {K(Act.Hurl)} to draw back, let go to throw your sword", "throw", "push", Ahead);
         Do(3, "Make an element and wipe it along your sword", $"Make an element, then press {K(Act.Smear)}", "m-smear", "up", Ahead);
@@ -110,7 +110,7 @@ public class Tutor : MonoBehaviour
 
     void Dark()
     {
-        Lift(); dome = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(dome.GetComponent<Collider>()); dome.name = "The dark"; dome.transform.SetParent(transform); dome.transform.position = Room; dome.transform.localScale = Vector3.one * 9.6f; rift = new Material(game.riftMat); var r = dome.GetComponent<MeshRenderer>(); r.sharedMaterial = rift; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; open = -1; rift.SetFloat("_Open", -1);
+        Lift(); dome = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(dome.GetComponent<Collider>()); dome.name = "The dark"; dome.transform.SetParent(transform); dome.transform.position = Room; dome.transform.localScale = Vector3.one * 8.6f; rift = new Material(game.riftMat); var r = dome.GetComponent<MeshRenderer>(); r.sharedMaterial = rift; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; open = -1; rift.SetFloat("_Open", -1);
         if (Save.Now.settings.room && player.Vr) See(true);
     }
     void See(bool on)

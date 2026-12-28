@@ -7,6 +7,7 @@ public class World : MonoBehaviour
     [Range(0, 1)] public float courtyard, valley, sky;
     [Range(0, 1.5f)] public float fire = 1;
     public float fadeSeconds = 6;
+    public Vector4[] fae = new Vector4[5], faeColor = new Vector4[5];
     static readonly int Wake = Shader.PropertyToID("_MfWake"), Magic = Shader.PropertyToID("_MfMagic");
     Vector4 now; float magic, lit, wantMagic, wantLit, surge = -1; Mesh motes;
 
@@ -16,7 +17,7 @@ public class World : MonoBehaviour
     public float Level => magic;
     public void Woken(int beaten, bool burst = false) { int n = Mathf.Clamp(beaten, 0, 8); var s = Steps[n]; (courtyard, valley, sky, fire) = (s.x, s.y, s.z, s.w); wantMagic = Levels[n]; wantLit = n; if (burst) surge = 0; else { magic = wantMagic; lit = wantLit; } }
 
-    void OnEnable() { Shader.SetGlobalVector(Wake, now = Target); Shader.SetGlobalVector(Magic, Vector4.zero); }
+    void OnEnable() { if (fae.Length == 5 && faeColor.Length == 5) { Shader.SetGlobalVectorArray("_FaeP", fae); Shader.SetGlobalVectorArray("_FaeC", faeColor); } Shader.SetGlobalVector(Wake, now = Target); Shader.SetGlobalVector(Magic, Vector4.zero); }
     void Start() { if (Application.isPlaying) Motes(); }
     void OnDestroy() { if (motes) Destroy(motes); }
     Vector4 Target => new(courtyard, valley, sky, fire);

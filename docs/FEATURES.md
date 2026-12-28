@@ -20,7 +20,14 @@ Every feature in [PLAN.md](../PLAN.md), and whether it works. "Tested" means an 
 | World wakes up: a wave of light at every win, then one more thing lit, more veins, ribbons and northern lights | Built, seen in pictures. Speed needs a headset |
 | Gather: pull to hand, drop pile, labels on ore and wood | Tested |
 | Outstretched open palm, held for most of a second, floats things to you, outlined first (E with a mouse) | Tested with pretend headset hands: never by accident, works with a loose hand and rough aim |
-| Move by leaning any way, further to go faster. Off at the table with a tool | Tested with a pretend headset. Not yet on a real one |
+| Move by leaning any way, further to go faster, also while holding things. Small movements at the table are ignored | Tested with a pretend headset. Not yet on a real one |
+| Real steps count once; turning, crouching, bending and swinging never move you | Tested with a pretend headset. Not yet on a real one |
+| Forgiving grabs: floor, odd angles, pinch, stone blade. The purple glow and the grab follow the same rule | Tested with pretend headset hands |
+| A spell in each hand, merging in both directions, throwing downward, throwing from the sign with a wrist flick | Tested with pretend headset hands |
+| Two-handed magic: squeeze into an explosion, stretch into a wave | Tested with pretend headset hands |
+| Two elements side by side react, and merge at about two thirds overlap | Tested with pretend headset hands |
+| Punching and element fists | Tested with pretend headset hands |
+| Hit streaks, a stronger blow after a parry, elemental champions from round 2 | Tested |
 | Or jog on the spot, slow or fast, arms still, pumping or out of sight | Tested with a pretend headset. Not yet on a real one |
 | Short losses of hand tracking are ridden out: nothing drops, no magic ends | Tested with a pretend headset |
 | A sword on the ground is marked by a beam of light and a label | Tested |

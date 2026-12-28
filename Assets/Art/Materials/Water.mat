@@ -44,6 +44,7 @@ Material:
     - _Boil: 0
     - _Pool: 0
     m_Colors:
+    - _Dip: {r: 0, g: 0, b: 0, a: 0}
     - _Eye: {r: 6, g: -41.5, b: 285, a: 0}
     - _Ring: {r: 0, g: 0, b: 9, a: 0}
   m_BuildTextureStacks: []
