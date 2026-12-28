@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 [System.Serializable]
 public class Settings
 {
-    public bool lefty, room, jogs = true, darken = true, subtitles = true, flashes = true; public int glow; public float height, bounce = 1, sound = 1, music = .6f; public int[] keys = (int[])Binds.Default.Clone();
+    public bool lefty, room, leans = true, jogs = true, darken = true, subtitles = true, flashes = true; public int glow; public float height, bounce = 1, sound = 1, music = .6f; public int[] keys = (int[])Binds.Default.Clone();
 }
 
 public enum Act { Forward, Back, Left, Right, Grab, Sheathe, Fire, Wind, Water, Stone, Cancel, Throw, Smear, Menu, Hurl, Stab, Combine, Wave, Rune }

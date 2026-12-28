@@ -17,6 +17,24 @@ public static class Pad
     }
 }
 
+public class Mana : MonoBehaviour
+{
+    const float Long = .10f, High = .010f; Game game; Transform fill, all; Material back, front; float shown = 1; public bool Shown => all.gameObject.activeSelf; public float Level => shown;
+    public static Mana Make(Game g)
+    {
+        var m = new GameObject("Mana").AddComponent<Mana>(); m.transform.SetParent(g.transform); m.game = g; m.all = new GameObject("Bar").transform; m.all.SetParent(m.transform, false); Material Mat(int queue) { var x = new Material(g.edgeMat) { renderQueue = queue }; x.SetFloat("_Hole", -20); return x; } m.back = Mat(3016); m.front = Mat(3017); m.back.SetColor("_Tint", new(.01f, .02f, .05f, .80f));
+        Transform Quad(string name, Material mat) { var o = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(o.GetComponent<Collider>()); o.name = name; o.transform.SetParent(m.all, false); var r = o.GetComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return o.transform; }
+        Quad("Back", m.back).localScale = new(Long + .005f, High + .005f, 1); m.fill = Quad("Fill", m.front); Words.Make(m.all, new(0, .017f, 0), .013f, Style.Plain, .2f).Said = "Mana"; m.all.gameObject.SetActive(false); return m;
+    }
+    void LateUpdate()
+    {
+        var magic = game.magic; var h = magic.By; var p = game.player; bool on = !p.paused && (game.rounds.Fighting || magic.Busy) && !h.held && h.glove && (!p.Hands || h.tracked); if (Shown != on) all.gameObject.SetActive(on); if (!on) return;
+        var wrist = h.glove.transform.position; var to = (wrist - p.Head).normalized; var side = Vector3.Cross(Vector3.up, to).normalized * (h.left ? -1 : 1); var at = wrist + side * .10f - to * .05f + Vector3.down * .02f; all.SetPositionAndRotation(at, Quaternion.LookRotation(p.Aiming));
+        shown = Mathf.MoveTowards(shown, magic.charge, Time.deltaTime * 1.5f); fill.localScale = new(Mathf.Max(.0001f, Long * shown), High, 1); fill.localPosition = new((shown - 1) * Long * .5f, 0, -.0005f); float beat = .5f + .5f * Mathf.Sin(Time.time * 7); front.SetColor("_Tint", magic.Low ? new(1.2f, .15f, .08f, .5f + .5f * beat) : new(.16f, .48f, 1.5f, .95f));
+    }
+    void OnDestroy() { Destroy(back); Destroy(front); }
+}
+
 public class Bar : MonoBehaviour
 {
     static readonly (string name, Act act)[] Keys = { ("Grab", Act.Grab), ("Stab", Act.Stab), ("Sheathe", Act.Sheathe), ("Hurl", Act.Hurl), ("Fire", Act.Fire), ("Wind", Act.Wind), ("Water", Act.Water), ("Stone", Act.Stone), ("Merge", Act.Combine), ("Throw", Act.Throw), ("Wave", Act.Wave), ("Imbue", Act.Smear), ("Rune", Act.Rune), ("Menu", Act.Menu), ("Turn left", Act.Menu), ("Look up", Act.Menu), ("Walk", Act.Forward), ("Look down", Act.Menu), ("Turn right", Act.Menu) };

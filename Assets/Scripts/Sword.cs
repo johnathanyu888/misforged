@@ -24,7 +24,7 @@ public class Sword : MonoBehaviour
     public float Heft => Body ? Body.mass / 1.24f : 1;
     public bool Held => placed && isActiveAndEnabled && !Away && !Thrown;
     public float Thick { get; private set; } = .015f; public float Half { get; private set; } = .004f; public float Wide { get; private set; } = .025f;
-    public bool Away { get; private set; }
+    public bool Away { get; private set; } public bool Hidden { get => !look.gameObject.activeSelf; set => look.gameObject.SetActive(!value); }
     public bool Both { get => both; set { if (both != value) { both = value; Firm(); } } }
     public float Slack => slack; public float Burden { get { if (!Body) return 1; float far = .6f + (Body.centerOfMass - Grip).magnitude; return (.35f + Body.mass * far * far + Mathf.Max(Body.inertiaTensor.x, Body.inertiaTensor.z)) / 1.32f; } }
     public void Knock(float much, Vector3 at = default, Vector3 blow = default)
@@ -62,7 +62,7 @@ public class Sword : MonoBehaviour
     void Firm()
     {
         if (stage == Stage.Loose) { joint.slerpDrive = default; return; }
-        float k = (Data == null ? 1 : Stuff.Woods[Data.wood].control * Mathf.Lerp(.9f, 1.1f, Data.join)) * (both ? 2.2f : 1) * (1 - .8f * slack); joint.slerpDrive = new JointDrive { positionSpring = 60 * k, positionDamper = 4.5f * Mathf.Sqrt(k), maximumForce = 40 * k };
+        float k = (Data == null ? 1 : Stuff.Woods[Data.wood].control * Mathf.Lerp(.9f, 1.1f, Data.join)) * (both ? 2.2f : 1) * (1 - .8f * slack); if (direct) { float far = (Body.centerOfMass - Grip).magnitude, turns = Body.mass * far * far + Mathf.Max(Body.inertiaTensor.x, Body.inertiaTensor.z); joint.slerpDrive = new JointDrive { positionSpring = 240 * k, positionDamper = 2.3f * Mathf.Sqrt(240 * k * turns), maximumForce = 90 * k }; return; } joint.slerpDrive = new JointDrive { positionSpring = 60 * k, positionDamper = 4.5f * Mathf.Sqrt(k), maximumForce = 40 * k };
     }
 
     public void Wear(SwordData d, Game game)
@@ -176,8 +176,16 @@ public class Sword : MonoBehaviour
         lastHilt = h; lastTip = t; for (int i = 0; i < rims.Length; i++) { lastA[i] = At(Data.lines[rims[i]].a); lastB[i] = At(Data.lines[rims[i]].b); }
     }
     public System.Func<Quaternion, Quaternion> Allow;
+    bool direct; public bool Direct { get => direct; set { if (direct != value) { direct = value; Firm(); } } } float leash = Loosest, touching; public const float Tightest = 6, Loosest = 70;
+    void Leash(float dt)
+    {
+        touching -= dt; leash = slack > 0 || lodged > 0 || touching > 0 ? Loosest : Mathf.MoveTowards(leash, Tightest, dt * 420); (Body.rotation * Quaternion.Inverse(turn)).ToAngleAxis(out float a, out var axis); if (a > 180) { a = 360 - a; axis = -axis; } if (a <= leash) return;
+        var at = At(Grip); var q = Quaternion.RotateTowards(turn, Body.rotation, leash); float over = Vector3.Dot(Body.angularVelocity - hand.angularVelocity, axis); if (over > 0) Body.angularVelocity -= axis * over; Body.rotation = q; Body.position = at - q * Grip;
+    }
+    void OnCollisionStay(Collision c) => touching = .1f;
     void Stop()
     {
+        if (direct) { Leash(Time.fixedDeltaTime); return; }
         if (Allow == null) return; var q = Allow(Body.rotation); (q * Quaternion.Inverse(Body.rotation)).ToAngleAxis(out float a, out var axis); if (a > 180) { a = 360 - a; axis = -axis; } if (a < 1) return; var at = At(Grip); float into = Vector3.Dot(Body.angularVelocity, axis); if (into < 0) Body.angularVelocity -= axis * into; Body.rotation = q; Body.position = at - q * Grip;
     }
     void Scrape(Vector3 t)

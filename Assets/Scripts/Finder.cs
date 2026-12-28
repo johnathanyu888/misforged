@@ -1,9 +1,19 @@
 using System.Linq;
 using UnityEngine;
 
+public class Wisp
+{
+    float gone = -1, wait; Vector3 eye, from;
+    public void Step(Player player, Vector3 to, Color tint, float dt)
+    {
+        if (gone < 0) { if ((wait -= dt) > 0 || Vector3.Angle(player.Aiming, to - player.Head) < 30) return; gone = 0; eye = player.Head; from = Vector3.ProjectOnPlane(player.Aiming, Vector3.up).normalized * 1.3f + Vector3.down * .3f; }
+        gone += dt / 1.3f; if (gone >= 1) { gone = -1; wait = 1.8f; return; } if (Random.value > dt * 70) return; var way = to - eye; float k = Mathf.SmoothStep(0, 1, gone); Effects.Now?.Spark(eye + Vector3.Slerp(from.normalized, way.normalized, k) * Mathf.Lerp(from.magnitude, way.magnitude, k) + Random.insideUnitSphere * .015f, Random.insideUnitSphere * .04f, tint, .6f, .006f);
+    }
+}
+
 public class Finder : MonoBehaviour
 {
-    Game game; Player player; Transform beam, ring; Words label, ore, wood; float away, told = -99, look; bool hip, lit; int taught; Vector3 oreAt, woodAt; bool ores, woods;
+    Game game; Player player; Transform beam, ring; Words label, ore, wood; float away, told = -99, look; bool hip, lit; int taught; Vector3 oreAt, woodAt; bool ores, woods; readonly Wisp wisp = new();
     public bool Shown => beam.gameObject.activeSelf; public Vector3 At => beam.position;
     public static Finder Make(Game g)
     {
@@ -17,7 +27,7 @@ public class Finder : MonoBehaviour
         if (on)
         {
             var at = s.Middle; float beat = .5f + .5f * Mathf.Sin(Time.time * 4), far = Mathf.Clamp(Vector3.Distance(at, player.Head) * .003f, .006f, .03f); beam.SetPositionAndRotation(at + Vector3.up * 1.0f, Quaternion.identity); beam.localScale = new(far, .85f, far); ring.position = new(at.x, .012f, at.z); ring.localScale = new(.05f + .03f * beat, .002f, .05f + .03f * beat);
-            var to = (at - player.Head).normalized; if (Vector3.Angle(player.Aiming, to) > 30 && Random.value < dt * 34) { var from = player.Head + player.Aiming * .7f; Effects.Now?.Spark(from + Random.insideUnitSphere * .02f, Vector3.ProjectOnPlane(to, player.Aiming).normalized * 1.2f, new(3, 1.9f, .6f), .5f, .007f); }
+            wisp.Step(player, at, new(3, 1.9f, .6f), dt);
             if (Time.time > told + 14 && !game.tutor.Running) { told = Time.time; Hint.Say(player.Hands ? "Follow the light to your sword. Or stretch your open hand toward it to call it back" : $"Point at your sword and hold {Binds.Name(Act.Hurl)} to call it back", 5); }
         }
         Face(label, s.Middle + Vector3.up * Mathf.Clamp(Vector3.Distance(s.Middle, player.Head) * .22f, .35f, 1.2f), on);

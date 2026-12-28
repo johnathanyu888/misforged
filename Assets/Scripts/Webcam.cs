@@ -91,19 +91,40 @@ public class Steer
     }
 }
 
+public class Lean
+{
+    public const float Dead = .085f, Full = .23f, Most = .55f; float on; public static readonly Vector3 Neck = new(0, .075f, .08f); const float Ahead = .045f;
+    public static Vector3 Axis(Vector3 head, Quaternion look) { var f = Vector3.ProjectOnPlane(look * Vector3.forward, Vector3.up); return head - look * Neck - (f.sqrMagnitude > .04f ? f.normalized * Ahead : Vector3.zero); }
+    public Vector3 Step(Vector3 off, float dt)
+    {
+        off.y = 0; float far = off.magnitude; on = far > Dead && far < Most ? on + dt : 0; if (on < .06f) return Vector3.zero; float k = Mathf.Clamp01((far - Dead) / (Full - Dead)); return off / far * Mathf.Lerp(.25f, 1.15f, k);
+    }
+}
+
+public class Stature
+{
+    public const float Eye = 1.62f, Least = 1.3f, Most = 2.1f; float age, up, last = -9; public float Raise { get; private set; }
+    public float Step(Vector3 head, float dt)
+    {
+        if (head == Vector3.zero) return Raise; if (Mathf.Abs(head.y - last) > .4f) age = 0; last = head.y; float want = head.y > Least && head.y < Most ? 0 : Eye - head.y;
+        if (age < 1.5f) { age += dt; up = 0; Raise = want; } else if (Raise != 0 && head.y > Least + .12f && head.y < Most) { if ((up += dt) > 1) Raise = 0; } else up = 0; return Raise;
+    }
+}
+
 public class Gait
 {
-    float mark, peak, troughAt = -9, left, wasDrop, tiltLow, tiltHigh, over; Vector2 low, high; bool begun, falling; int beats; public bool On => left > 0; public float Quick { get; private set; } = 1;
+    float mark, peak, troughAt = -9, left, wasDrop, tiltLow, tiltHigh, over, ranAt = -9, pace = .5f; Vector2 low, high; bool begun, falling, plain; int beats; public bool On => left > 0; public float Quick { get; private set; } = 1;
     void Fresh(Vector3 p, float tilt) { low = high = new(p.x, p.z); tiltLow = tiltHigh = tilt; }
     public bool Step(Vector3 p, float tilt, float need, float dt)
     {
         if (!begun) { begun = true; mark = peak = p.y; Fresh(p, tilt); } var flat = new Vector2(p.x, p.z); low = Vector2.Min(low, flat); high = Vector2.Max(high, flat); tiltLow = Mathf.Min(tiltLow, tilt); tiltHigh = Mathf.Max(tiltHigh, tilt); over += dt; left -= dt;
-        if (falling) { if (p.y < mark) { mark = p.y; over = 0; } else if (p.y - mark > need) { Beat(peak - mark, Time.time - over); falling = false; mark = p.y; Fresh(p, tilt); } } else if (p.y > mark) mark = p.y; else if (mark - p.y > need) { peak = mark; falling = true; mark = p.y; over = 0; }
-        if (Time.time - troughAt > 1.3f) beats = 0; return left > 0;
+        if (falling) { if (p.y < mark) { mark = p.y; over = 0; } else if (p.y - mark > need) { Beat(peak - mark, Time.time - over); falling = false; mark = p.y; Fresh(p, tilt); } } else if (p.y > mark) mark = p.y; else if (mark - p.y > need) { float rose = mark - peak + wasDrop, ago = Time.time - troughAt; if (left <= 0 && plain && ago > .1f && ago < 1.1f && rose > .4f * wasDrop && rose < .17f && Even) left = .5f; peak = mark; falling = true; mark = p.y; over = 0; }
+        if (Time.time - troughAt > 1.3f) beats = 0; if (!falling && beats > 0 && Time.time - troughAt > pace * .95f + .08f) left = Mathf.Min(left, .08f); if (left > 0) ranAt = Time.time; return left > 0;
     }
+    bool Even => (high - low).magnitude < .10f && tiltHigh - tiltLow < 11;
     void Beat(float drop, float at)
     {
-        float gap = at - troughAt; if (gap < .19f) return; troughAt = at; bool like = drop < .17f && gap < 1.2f && (high - low).magnitude < .10f && tiltHigh - tiltLow < 11 && Mathf.Min(drop, wasDrop) > .3f * Mathf.Max(drop, wasDrop); wasDrop = drop; if (!like) { beats = 0; if (drop > .17f) left = 0; return; }
+        float gap = at - troughAt; if (gap < .19f) return; troughAt = at; plain = drop > .012f && drop < .12f && Even; pace = Mathf.Clamp(gap, .25f, 1.1f); bool like = drop < .17f && gap < 1.2f && (high - low).magnitude < .10f && tiltHigh - tiltLow < 11 && Mathf.Min(drop, wasDrop) > .3f * Mathf.Max(drop, wasDrop); wasDrop = drop; if (!like) { beats = 0; if (drop > .17f) left = 0; else if (plain && drop > .016f && Time.time - ranAt < 4) left = Mathf.Max(left, .75f); return; }
         beats++; Quick = Mathf.Lerp(beats == 1 && left <= 0 ? 1 : Quick, Mathf.Lerp(1.4f, .72f, Mathf.InverseLerp(.24f, .52f, gap)), .4f); left = Mathf.Clamp(gap * 1.32f, .5f, 1.35f);
     }
 }

@@ -10,14 +10,15 @@ Hands only: put the controllers down. Your **sword hand** is the right one and y
 4. Plug the headset into a computer and allow USB debugging inside the headset. Install the file with SideQuest or Meta Quest Developer Hub, or run `adb install -r Misforged-Quest3.apk`.
 5. In the headset, open the app library, filter by Unknown Sources and start Misforged. Allow hand tracking if it asks.
 
-Clear about 2 by 2 meters. You swing your arms and jog on the spot.
+Clear about 2 by 2 meters. You swing your arms and lean.
 
 ## Moving
 
 | To do this | Do this |
 |---|---|
-| Run | Jog on the spot. You run where you look. Jog faster to run faster. A heavy sword slows you |
-| Stop | Stand still |
+| Move | Lean the way you want to go: forward, back or sideways. Lean further to go faster. A heavy sword slows you |
+| Or jog | Menu, Settings, Move by: jogging on the spot. You run where you look. Jog faster to run faster |
+| Stop | Stand straight |
 | Small steps, dodge, duck | Really step, lean or duck |
 | Turn | Turn your body |
 
@@ -66,17 +67,19 @@ On a Quest, a small menu icon can show up when your left palm faces your face. T
 
 1. **One element:** make the sign, then open your hand. It comes to your palm and stays with it.
 2. **Several:** make one sign, then the next. They line up side by side. Up to four.
-3. **Merge.** Open your hand and swipe once from **left to right**. They join, and the result comes to your palm. Right to left does nothing.
+3. **Merge.** Open your hand flat to the **left of the first one** and sweep right through them all. They join, and the result comes to your palm. Right to left does nothing.
 
 | To do this | Do this |
 |---|---|
-| Throw it | Push your open palm forward, like shoving a door. It works with a held element, or with the whole row without merging |
+| Throw it | Turn your palm away from you until a glowing circle marks where it will land, then shove your hand forward. With your palm up or toward you it never flies, however you move. It works with a held element, or with the whole row without merging |
 | Put it on your sword | Hold it and wipe it along the blade |
 | Send out a wave | Hold your open palm out, still, until the element flashes. Then sweep it sideways |
 | Cancel | Close your hand, at any step |
 | Take a wizard's spell | Cut it: downward if their arm is raised, sideways if their arm is out to the side |
 
-Magic runs out. Cutting enemies fills it again.
+**Mana:** between waves and in the lessons, magic is free. During a wave each spell takes mana. A blue bar by your wrist shows how much is left, and cutting enemies fills it again.
+
+Either hand can make magic, as long as it is empty. One spell at a time: a sign from your other hand adds to the same row.
 
 <details>
 <summary>All the mixes (spoilers)</summary>
@@ -132,7 +135,7 @@ Leaving the smithy, or poking "Fight" on the sign, starts the raid 5 seconds lat
 
 1. Does it start, and are both hands visible and in the right place?
 2. Is the floor at the right height?
-3. Does jogging start and stop when you want it to? Does it ever start by accident?
+3. Does leaning (or jogging) move and stop you when you want it to? Does it ever start by accident?
 4. Does each of the four signs work 9 times out of 10?
 5. Holding an element, throwing it, merging two, and closing your hand: which ones fail? The menu shows the version number at the top, so please send that too.
 6. Drawing, swinging and throwing the sword: does it follow your hand?

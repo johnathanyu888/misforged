@@ -5,7 +5,7 @@ using UnityEngine;
 public class Game : MonoBehaviour
 {
     public Mesh sword, walls; public Material swordMat, gauntletMat, skin, hot, streak, propsRaw, bladeMat, slabMat, spellMat, timberMat, moonMat, ghostMat, pageMat, riftMat, tearMat, edgeMat, haloMat, auraMat, essenceMat, graceMat, shadeMat, smeltMat, lettersMat; public TMPro.TMP_FontAsset fontBig, fontSmall; public GameObject gauntlet; public GameObject[] foes; public Mesh[] props;
-    public const string Version = "0.2.0";
+    public const string Version = "0.2.1";
     public static Game Now { get; private set; } public Player player; public Rounds rounds; public Forge forge; public Cuttable dummy; public Magic magic; public Tutor tutor; public Menu menu; public Smithy smithy; public Guide guide; public Board board; public Dragon Boss { get; private set; } public bool Dragon => Boss; public World world { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -27,8 +27,9 @@ public class Game : MonoBehaviour
         p.sword.Snapped += at => { Sounds.Now?.Play("break", at); Hint.Say("Your blade snapped! Fight on with the stump, or reforge it.", 4, Style.Crit); forge.Kept(); };
         rounds.Swung += e => { var to = Vector3.ProjectOnPlane(e.transform.position - p.Head, Vector3.up); if (Save.Now.settings.subtitles && Vector3.Angle(to, Vector3.ProjectOnPlane(p.Aiming, Vector3.up)) > 80) Hint.Say("Behind you!", 1.2f, Style.Crit); };
         rounds.Began += n => Hint.Say(n == Rounds.Last ? "The Dragon" : n > Rounds.Last ? "Endless" : "Round " + Words.Count(n), 2.6f, Style.Banner); rounds.Lost += () => magic.Cancel(); rounds.Lost += () => Hint.Say("You fell", 2.8f, Style.Banner); rounds.Won += n => { world.Woken(n, true); Hint.Say(n == Rounds.Last ? "Dragonslayer" : "Round won", 3, Style.Banner); if (n < World.Wakes.Length) Hint.Say(World.Wakes[n] + ".", 4); };
-        Sounds.Make(this); Shadows.Make(transform, shadeMat, this); Comfort.Make(this); guide = Guide.Make(this); tutor = Tutor.Make(this); menu = Menu.Make(this); smithy = Smithy.Make(this); board = Board.Make(this); Finder.Make(this); Bar.Make(this); p.rune = Rune.Make(p);
+        Sounds.Make(this); Shadows.Make(transform, shadeMat, this); Comfort.Make(this); guide = Guide.Make(this); tutor = Tutor.Make(this); menu = Menu.Make(this); smithy = Smithy.Make(this); board = Board.Make(this); Finder.Make(this); Bar.Make(this); mana = Mana.Make(this); p.rune = Rune.Make(p);
     }
+    [System.NonSerialized] public Mana mana;
     void Start()
     {
         player.Ready_(); var s = Save.Now; rounds.round = s.round; world.Woken(s.round - 1); foreach (int k in s.known) magic.known.Add(k); foreach (var d in s.swords) if (d.Build()) forge.rack.Add(d); if (s.held >= 0 && s.held < s.swords.Count && forge.rack.Contains(s.swords[s.held])) player.Wield(s.swords[s.held]); forge.Hang(); Apply();
@@ -37,7 +38,7 @@ public class Game : MonoBehaviour
     void Keep() { var s = Save.Now; s.round = rounds.round; s.known = magic.known.ToList(); s.swords = forge.rack.ToList(); s.held = forge.rack.IndexOf(player.sword.Data); Save.Write(); }
     void OnApplicationPause(bool away) { if (away && magic) Keep(); }
     void OnApplicationQuit() { if (magic) Keep(); }
-    public void Apply() { var s = Save.Now.settings; if (player.lefty != s.lefty) { player.left.armed = player.right.armed = false; player.lefty = s.lefty; } player.jogs = s.jogs; player.bounce = s.bounce; player.higher = s.height; if (Effects.Now) { Effects.Now.flashes = s.flashes; } Sounds.Now?.Louder(); }
+    public void Apply() { var s = Save.Now.settings; if (player.lefty != s.lefty) { player.left.armed = player.right.armed = false; player.lefty = s.lefty; } player.jogs = s.jogs || s.leans; player.leans = s.leans; player.bounce = s.bounce; player.higher = s.height; if (Effects.Now) { Effects.Now.flashes = s.flashes; } Sounds.Now?.Louder(); }
     public void Jump(int n)
     {
         tutor.Skip(); rounds.Jump(n); smithy.Return(true); world.Woken(n - 1); if (player.sword.Data == null) Plain(); var at = new Vector3(5, .6f, 3.5f); foreach (var i in Item.All.Where(i => i.by == null && !i.on).ToArray()) if (i.tool) i.Home(); else { i.gameObject.SetActive(false); Destroy(i.gameObject); } forge.Stock(); if (n > 1) for (int k = 0; k < 3; k++) Drop(Rounds.Metal(n - 1), at + Vector3.up * k * .15f); if (n > 2) Drop(n > 7 ? "Moonwood" : n > 5 ? "Yew" : "Oak", at + Vector3.up * .6f); if (n > 3) Drop(Rounds.Crystal(n - 1), at + Vector3.up * .8f); Keep();

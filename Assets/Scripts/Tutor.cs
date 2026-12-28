@@ -26,8 +26,8 @@ public class Tutor : MonoBehaviour
         Do(1, "Put new wood on the table and carve it", "Bring new wood to the table, then use the hammer or knife on it", "carve", "strike", () => Bench(0, 0) + Vector3.up * .1f);
         Do(1, "Hold up one finger, like counting to one. One is fire", $"Step away from the table and press {K(Act.Fire)} to make fire", "m-sign", "sign", Ahead);
         Do(1, "Now open your hand. The fire comes to your palm and stays with it", $"Press {K(Act.Combine)} to turn your palm up. The fire comes down to it", "m-palm", "open", Ahead);
-        Do(1, "Throw it: push your open palm forward, like shoving a door", $"Press {K(Act.Throw)} to throw it", "m-launch", "push", Ahead);
-        Do(2, "One finger is fire, two is wind, three is water, four is stone. Make two different ones, then swipe your open hand from left to right to merge them", $"Press {K(Act.Fire)}, then {K(Act.Wind)}, then {K(Act.Combine)}. What happens?", "m-mixed", "sweep", Ahead);
+        Do(1, "Turn your palm away from you. A circle marks where it will land. Now shove your hand forward to throw it", $"Press {K(Act.Throw)} to throw it", "m-launch", "push", Ahead);
+        Do(2, "One finger is fire, two is wind, three is water, four is stone. Make two or more side by side. To merge them, open your hand to the left of the first one and sweep right through them all", $"Press {K(Act.Fire)}, then {K(Act.Wind)}, then {K(Act.Combine)}. What happens?", "m-mixed", "sweep", Ahead);
         Do(2, "With an element in your hand, hold your palm out, still, until it flashes. Then sweep sideways", $"Press {K(Act.Wave)} to sweep it into a wave", "m-wave", "sweep", Ahead);
         Do(2, "Draw your sword arm back, snap it forward and open your hand", $"Hold {K(Act.Hurl)} to draw back, let go to throw your sword", "throw", "push", Ahead);
         Do(3, "Make an element and wipe it along your sword", $"Make an element, then press {K(Act.Smear)}", "m-smear", "up", Ahead);
@@ -40,7 +40,7 @@ public class Tutor : MonoBehaviour
     public void Begin()
     {
         Save.Now.step = 0; extra = null; game.rounds.Jump(1); game.forge.Clean(); foreach (var i in Item.All.ToArray()) if (i.kind == "Stone") { i.gameObject.SetActive(false); Destroy(i.gameObject); } else if (i.tool && i.by == null && !i.on) i.Home();
-        game.forge.Stock(); game.forge.Flint(Flat_); game.forge.Spare(); player.transform.position = Stand; Physics.SyncTransforms(); player.Unhand(); Dark(); before = null; Goto(0); if (!player.Vr || player.Desk) player.Travel(Stand, Flat_ + Vector3.up);
+        game.forge.Stock(); game.forge.Flint(Flat_); game.forge.Spare(); player.transform.position = Stand; Physics.SyncTransforms(); player.Unhand(); player.Bare = true; Dark(); before = null; Goto(0); if (!player.Vr || player.Desk) player.Travel(Stand, Flat_ + Vector3.up);
     }
     public void Skip() { if (Running) Hint.Clear(); at = -1; extra = null; Rest(); Lift(); Save.Now.step = 99; Save.Write(); if (!player.Armed) player.Wield(player.sword.Data); }
     public void Face() { if (at == 0) player.Travel(Stand, Flat_ + Vector3.up); }
@@ -59,7 +59,7 @@ public class Tutor : MonoBehaviour
     {
         var s = Now; if (s == null || verdict != "") return; think = .1f; var c = shown = Cue(); string text = player.Hands || c.mouse == null ? c.line : c.mouse; if (text == line && (Hint.Showing == text || Hint.Showing != "" && (other += Time.deltaTime) < 2.5f)) return; other = 0; bool fresh = text != line; line = text; Hint.Say(text, 9999); if (fresh) { showing = 4; if (cue > .5f) Sounds.Now?.Play("press", player.Head, .5f, 1.3f); cue = 0; }
     }
-    Guide.Cue Cue() { var s = Now; return s.goal != Goal.None ? guide.Next(s.goal) : new() { line = s.headset, mouse = s.mouse, show = s.show, at = s.where(), item = s.what?.Invoke() }; }
+    Guide.Cue Cue() { var s = Now; return s.goal != Goal.None ? guide.Next(s.goal) : new() { line = s.show == "jog" && player.leans ? "A goblin is coming. Lean toward it to move, further to go faster. Stand straight to stop" : s.headset, mouse = s.mouse, show = s.show, at = s.where(), item = s.what?.Invoke() }; }
     public void Hear(string what, float much) { if (what == "sword" && Aim == Goal.New && player.sword.Data is { stone: true }) return; if (Now == null || Now.done != what || (got += much) < Now.need) return; Next(); }
 
     void Come() { foe = game.rounds.Send("Goblin", .92f, new Vector3[] { new(1, 0, 13), new(.5f, 0, 6.5f) }); foe.health = 1; foe.slowed = 0; game.rounds.gift = "Iron"; Sounds.Now?.Music("fight"); }
@@ -80,7 +80,7 @@ public class Tutor : MonoBehaviour
     {
         float dt = Time.deltaTime; if (dt <= 0) return; if (title) { if ((titled -= dt) < 0) title.Leave(); if (title.Done) { Destroy(title.gameObject); title = null; } else Lead(1 - Mathf.Exp(-dt * 4)); } if (open >= 0) { open += dt; rift.SetFloat("_Open", open); if (open > 2.6f) Lift(); } if (verdict != "") { if (praise == 0) Hint.Say(verdict, 5); praise += dt; if (praise < 4) return; verdict = ""; praise = 0; line = ""; } var s = Now; if (s == null) return; if (s.ready != null && s.ready()) { Next(); return; } cue += dt; if (ore && ore.by == null && s.show == "grab" && s.what?.Invoke() == ore && (hop -= dt) < 0) { hop = .5f; if (Hidden) Hop(); }
         held = s.done == "slice" && player.sword.Held ? held + Time.deltaTime : 0; if (held > 1.2f && dome && (!player.Desk || Pad.Left) && player.sword.Tip > 3.2f) { Slice(); Hear("slice", 1); return; }
-        if (cue > .4f || Hint.Showing == "") Tell(); if ((think -= dt) < 0) { think = .1f; shown = Cue(); } var c = shown; guide.Mark(c); bool jog = c.show == "jog" && player.Hands; if (jog && !runner) runner = Runner.Make(game, transform); if (runner) { if (jog) runner.Stand(player.Head, Flat); else { Destroy(runner.gameObject); runner = null; } }
+        if (cue > .4f || Hint.Showing == "") Tell(); if ((think -= dt) < 0) { think = .1f; shown = Cue(); } var c = shown; guide.Mark(c); bool jog = c.show == "jog" && player.Hands && !player.leans; if (jog && !runner) runner = Runner.Make(game, transform); if (runner) { if (jog) runner.Stand(player.Head, Flat); else { Destroy(runner.gameObject); runner = null; } }
         showing -= dt; if (showing < -8) showing = 4; bool busy = player.Off.held && c.show is "grab" or "strike" && player.Arm.held, on = showing > 0 && got == 0 && c.show is not (null or "" or "jog") && !busy && player.Hands && (c.at - player.Head).magnitude < 3; Hands(on); if (on) Demo(c.show, c.at, (4 - showing) % 2 / 2, Mathf.Clamp01(Mathf.Min(showing, 4 - showing) * 3));
     }
 
@@ -120,7 +120,8 @@ public class Tutor : MonoBehaviour
         try { ByteDance.PICO.XR.PXR_Manager.EnableVideoSeeThrough = on; Camera.main.backgroundColor = new Color(0, 0, 0, on ? 0 : 1); } catch (System.Exception x) { Debug.LogWarning("MISFORGED room view: " + x.Message); rift?.SetFloat("_See", 0); }
 #endif
     }
-    public bool InTheDark => dome;
+    public bool InTheDark => dome; public const float Bound = 3.6f; public Vector3? Fence => dome && open < 0 ? Room : null; float bumped = -9;
+    public void Bump() { if (Time.time < bumped + 6) return; bumped = Time.time; Words.Pop(player.sword.Data is { stone: true } && player.Armed ? "Slash the dark open" : "Your sword will cut the way out", player.Head + Flat * 1.6f, Style.Prompt, 0, 2.4f); Sounds.Now?.Play("warn", player.Head + Flat, .5f); }
     public void Slice() { var tip = player.sword.Body.position + player.sword.Body.rotation * player.sword.tip; var way = player.sword.TipWay; var look = (tip - player.Head).normalized; var n = Vector3.Cross(look, way).normalized; rift.SetVector("_Cut", new(n.x, n.y, n.z, 0)); rift.SetVector("_Eye", player.Head); rift.SetVector("_Mid", look); open = 0; Effects.Now?.Burst(tip, new(3, 1.6f, .5f), 60, 3, .008f, .3f); Sounds.Now?.Play("rift", tip); }
     void Lift() { if (!dome) return; if (Save.Now.settings.room && player.Vr) See(false); Destroy(dome); Destroy(rift); dome = null; open = -1; }
 }

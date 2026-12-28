@@ -19,8 +19,9 @@ Every feature in [PLAN.md](../PLAN.md), and whether it works. "Tested" means an 
 | Leaving the smithy starts the raid after 5 seconds; a rift or the lights lead back | Tested |
 | World wakes up: a wave of light at every win, then one more thing lit, more veins, ribbons and northern lights | Built, seen in pictures. Speed needs a headset |
 | Gather: pull to hand, drop pile, labels on ore and wood | Tested |
-| Outstretched open palm, held for a second, floats things to you, outlined first (E with a mouse) | Tested with pretend headset hands: never by accident, 6 of 6 on purpose |
-| Running: jog on the spot, slow or fast, arms still, pumping or out of sight | Tested with a pretend headset. Not yet on a real one |
+| Outstretched open palm, held for most of a second, floats things to you, outlined first (E with a mouse) | Tested with pretend headset hands: never by accident, works with a loose hand and rough aim |
+| Move by leaning any way, further to go faster. Off at the table with a tool | Tested with a pretend headset. Not yet on a real one |
+| Or jog on the spot, slow or fast, arms still, pumping or out of sight | Tested with a pretend headset. Not yet on a real one |
 | Short losses of hand tracking are ridden out: nothing drops, no magic ends | Tested with a pretend headset |
 | A sword on the ground is marked by a beam of light and a label | Tested |
 | Tongs open and close with your grip | Tested with pretend headset hands |
