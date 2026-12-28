@@ -23,7 +23,7 @@ public static class Binds
 
 public static class Save
 {
-    [System.Serializable] public class Data { public int version = 2, round = 1, step, held = -1; public List<int> known = new(); public List<SwordData> swords = new(); public Settings settings = new(); }
+    [System.Serializable] public class Data { public int version = 4, round = 1, step, held = -1; public List<int> known = new(); public List<SwordData> swords = new(); public Settings settings = new(); }
     static Data now; public static Data Now => now ??= Load(); public static string File_ = null; static string Where => File_ ?? Path.Combine(Application.persistentDataPath, "misforged.json");
     public static bool On = !Application.isBatchMode;
 
@@ -31,7 +31,7 @@ public static class Save
     static Data Load()
     {
         if (!On || !File.Exists(Where)) return new Data();
-        try { var d = JsonUtility.FromJson<Data>(File.ReadAllText(Where)) ?? new Data(); d.settings ??= new(); if (d.settings.keys == null || d.settings.keys.Length != Binds.Default.Length) d.settings.keys = (int[])Binds.Default.Clone(); d.round = Mathf.Max(1, d.round); if (d.version < 2) { d.version = 2; d.step = d.step > 11 ? 99 : 0; } d.swords.RemoveAll(s => s == null || s.metal == null || s.metal.Length != SwordData.U * SwordData.V || s.mix == null || s.mix.Length != 4); return d; }
+        try { var d = JsonUtility.FromJson<Data>(File.ReadAllText(Where)) ?? new Data(); d.settings ??= new(); if (d.settings.keys == null || d.settings.keys.Length != Binds.Default.Length) d.settings.keys = (int[])Binds.Default.Clone(); d.round = Mathf.Max(1, d.round); if (d.version < 2) { d.version = 2; d.step = d.step > 11 ? 99 : 0; } if (d.version < 3) { d.version = 3; if (d.step < 99) d.step = d.step < 12 ? 0 : d.step - 6; } if (d.version < 4) { d.version = 4; d.step = 0; } d.swords.RemoveAll(s => s == null || s.metal == null || s.metal.Length != SwordData.U * SwordData.V || s.mix == null || s.mix.Length != 4); return d; }
         catch (System.Exception x) { Debug.LogWarning("MISFORGED save could not be read, kept as .bad: " + x.Message); try { File.Copy(Where, Where + ".bad", true); } catch (IOException) { } return new Data(); }
     }
     public static void Write()

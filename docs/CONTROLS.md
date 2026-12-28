@@ -16,22 +16,26 @@ Clear about 2 by 2 meters. You swing your arms and jog on the spot.
 
 | To do this | Do this |
 |---|---|
-| Run | Jog on the spot. You run where you look |
+| Run | Jog on the spot. You run where you look. Jog faster to run faster. A heavy sword slows you |
 | Stop | Stand still |
 | Small steps, dodge, duck | Really step, lean or duck |
 | Turn | Turn your body |
 
+A faint ring on the floor marks the spot you started on. If you drift off it, the edges glow orange, a gong sounds and text tells you which way to step back. Start the game, or recenter the headset, while standing in the middle of your clear space.
+
 ## Menu
 
-Hold your free hand flat with the palm toward your face, and look at it for about a second and a half. Poke a line with your finger. For lines with arrows, poke the left or right half. Settings has sword hand, height, how easily jogging starts, and a mode without jogging.
+Hold your free hand flat with the palm toward your face, and look at it, still, for two and a half seconds. A line of text warns you before it opens. Poke a line with your finger. For lines with arrows, poke the left or right half. Settings has sword hand, height, how easily jogging starts, and a mode without jogging.
 
 ## Grabbing
 
 | To do this | Do this |
 |---|---|
-| Pick something up | Reach for it and close your hand |
-| Let go | Open your hand wide |
-| Pull something from far away | Point your open palm at it until it lights up and floats over, then close your hand to catch it |
+| Pick something up | Touch it and close your whole hand. Things out of reach are never picked up by a fist |
+| Let go | Open your hand |
+| Pull something from far away | Stretch your arm out, look at the thing and hold your open palm at it for a full second. It lights up first, then floats over. Close your hand to catch it. A relaxed open hand does nothing, and during a fight only your own sword comes |
+
+Both hands can pick things up. If your sword is in the way, open your sword hand first and the sword goes to your hip.
 
 ## Sword
 
@@ -42,29 +46,34 @@ Hold your free hand flat with the palm toward your face, and look at it for abou
 | Cut, stab, block | Swing it, thrust it, or hold it in the way of the attack |
 | Two hands | Close your free hand on a long handle |
 | Throw it | Draw your arm well back, snap it forward and open your hand |
-| Call it back | Point your open palm at it, then close your hand to catch it |
+| Find it | When it lies on the ground, a beam of light and a label mark it |
+| Call it back | Stretch your arm out with your open palm at it, look at it, then close your hand to catch it. Or pick it up |
 
 ## Magic: hand signs
 
-Use your free hand, empty, away from the forge, with the **palm toward your face**. Hold the sign for about half a second.
+Use your free hand, empty, fingers pointing up, where you can see it. **Count with your fingers.** Your palm can face you or face away. Hold the sign for about half a second.
 
 | Element | Sign |
 |---|---|
-| **Fire** | One finger up, the rest closed |
-| **Wind** | Two fingers up, the rest closed |
-| **Water** | Cupped hand, all fingers half bent, as if holding water |
-| **Stone** | Closed fist |
+| **Fire** | One finger up |
+| **Wind** | Two fingers up |
+| **Water** | Three fingers up |
+| **Stone** | Four fingers up, thumb folded across the palm |
 
-1. **Make a row.** Make a sign on the left, move your hand to the right, and make the next one. Up to four.
-2. **Merge.** Open your hand and swipe from **left to right** through them. They join where the last one is. Right to left does nothing.
-3. **Take it.** Turn your open palm up, and it comes down to your hand.
+An open hand or a relaxed hand never casts anything.
+
+On a Quest, a small menu icon can show up when your left palm faces your face. That is the headset, not the game. Make the signs with the back of your hand toward you and it stays away.
+
+1. **One element:** make the sign, then open your hand. It comes to your palm and stays with it.
+2. **Several:** make one sign, then the next. They line up side by side. Up to four.
+3. **Merge.** Open your hand and swipe once from **left to right**. They join, and the result comes to your palm. Right to left does nothing.
 
 | To do this | Do this |
 |---|---|
-| Throw it | Palm forward, then push your hand out fast. It works with a held element, or with the whole row without merging |
+| Throw it | Push your open palm forward, like shoving a door. It works with a held element, or with the whole row without merging |
 | Put it on your sword | Hold it and wipe it along the blade |
-| Send out a wave | Hold your open palm out with the element, and sweep it slowly sideways |
-| Cancel | Close your hand, at any step. If a row is waiting in the air, turn your palm away from your face first, because a fist facing you is the stone sign |
+| Send out a wave | Hold your open palm out, still, until the element flashes. Then sweep it sideways |
+| Cancel | Close your hand, at any step |
 | Take a wizard's spell | Cut it: downward if their arm is raised, sideways if their arm is out to the side |
 
 Magic runs out. Cutting enemies fills it again.
@@ -90,15 +99,26 @@ Magic runs out. Cutting enemies fills it again.
 
 ## Forging
 
-The tutorial walks you through this.
+The tutorial walks you through it. It starts the first time you play, and it is in the menu too:
+
+1. A flat stone and a handle lie by the forge. Lay the stone on the table, chip its edges sharp with the hammer, and push it onto the handle.
+2. Slash the dark open. One goblin comes. Cut it down with your stone sword.
+3. It drops iron ore. Bring it back and forge a real sword from it.
+
+Nothing is forced: a floating marker and one short line show a next step, and they change with what you do.
+
+**Between rounds**, the sign by the forge shows what you brought back and how your sword is doing. Poke a line: forge a new sword, make this sword better, set a crystal, or fight. While you work, it compares the new blade with your old one. "Stop helping me" turns the marker off.
+
+All the steps:
 
 1. Put ore in the box and let it melt in the fire.
 2. Take the box and tip it over the slab.
-3. Hold the metal still with the tongs in one hand, and hammer with the other. The middle stretches it, the edges narrow it.
+3. Loosen your grip to open the tongs, put them around the metal and squeeze. Hold it still like that, and hammer with the other. The middle stretches it, the edges narrow it.
 4. If it goes stiff, lift it with the tongs and hold it in the fire. Never touch hot metal: your hand jerks away.
 5. Lift it with the tongs and push the whole blade under the water in the barrel.
-6. Put wood on the slab. Take it as it is, or carve it with the hammer and knife.
-7. Hold the blade in one hand and the handle in the other, and push them together each time the ring closes.
+6. Wood lies on the floor by the table, with a label. Put it on the slab. Take it as it is, or slide the knife along it to carve it.
+7. The handle comes off the table bare. Hold it in one hand and one of the three crossguards in the other, close together, until the bar is full.
+8. Do the same with the handle and the blade. Either hand can hold either part. Holding still makes a stronger bond.
 
 - **Keep an element for good:** push a crystal into the metal while it glows.
 - **Take a kept element off the blade:** close your free hand by the blade.
@@ -106,7 +126,7 @@ The tutorial walks you through this.
 
 ## Fighting
 
-Leaving the smithy starts the raid 5 seconds later. After a round, cut the glowing rift or follow the lights to go back.
+Leaving the smithy, or poking "Fight" on the sign, starts the raid 5 seconds later. After a round, cut the glowing rift or follow the lights to go back.
 
 ## What to test
 
@@ -114,9 +134,12 @@ Leaving the smithy starts the raid 5 seconds later. After a round, cut the glowi
 2. Is the floor at the right height?
 3. Does jogging start and stop when you want it to? Does it ever start by accident?
 4. Does each of the four signs work 9 times out of 10?
-5. Swipe, palm up, throw, and closing your hand: which ones fail?
+5. Holding an element, throwing it, merging two, and closing your hand: which ones fail? The menu shows the version number at the top, so please send that too.
 6. Drawing, swinging and throwing the sword: does it follow your hand?
-7. Can you finish a whole sword at the forge?
-8. Where does it stutter? Did you feel sick at any point?
+7. Can you finish the tutorial without help? Where did you stop and wonder what to do?
+8. Does the sign by the forge react to a poke, and is its text easy to read?
+9. Does the "You left your spot" warning come when it should, and never when it shouldn't?
+10. Is any sound missing, too loud or annoying? Can you hear someone behind you?
+11. Where does it stutter? Did you feel sick at any point?
 
 A screen recording from the headset helps most, with a note of the time when something goes wrong.

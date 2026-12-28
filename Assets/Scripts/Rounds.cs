@@ -48,10 +48,12 @@ public class Rounds : MonoBehaviour
         if (who == "Dragon") { game.SendDragon(); return null; } var p = Ways[way].Select(v => v + new Vector3(Random.Range(-.6f, .6f), 0, 0)).ToArray();
         var e = Enemy.Make(game.Foe(who), who, game.hot, player, this, p, grown); e.Fell += Fell; Alive.Add(e); Came?.Invoke(e); return e;
     }
+    public Enemy Send(string who, float grown, Vector3[] path) { var e = Enemy.Make(game.Foe(who), who, game.hot, player, this, path, grown); e.Fell += Fell; Alive.Add(e); Came?.Invoke(e); return e; }
+    public string gift;
     void Fell(Enemy e)
     {
         foreach (var o in Alive) if (o && o != e && o.Alive) o.SawFall();
-        string what = e.kind.drop switch { "Metal" => Metal(round), "Crystal" => Crystal(round), "Oak" when round >= 7 => "Moonwood", var d => d }; Dropped?.Invoke(what, e.transform.position + Vector3.up * .8f);
+        string what = gift ?? e.kind.drop switch { "Metal" => Metal(round), "Crystal" => Crystal(round), "Oak" when round >= 7 => "Moonwood", var d => d }; gift = null; Dropped?.Invoke(what, e.transform.position + Vector3.up * .8f);
     }
 
     public bool Turn(Enemy e) { turns.RemoveWhere(t => !t || !t.Alive); if (turns.Contains(e)) return true; if (turns.Count >= Attackers) return false; turns.Add(e); return true; }
@@ -65,7 +67,7 @@ public class Rounds : MonoBehaviour
 
     public void Hurt(float much, Vector3 at, Vector3 way)
     { if (Pad.Emulator) much *= .5f;
-        if (health <= 0 || Time.time < hurtAt + .4f) return; hurtAt = Time.time; health -= much; Wounded?.Invoke(much); Effects.Now?.Burst(at, new(2.2f, .35f, .2f), 10, 1.2f, .006f, 0);
+        if (health <= 0 || Time.time < hurtAt + .4f) return; hurtAt = Time.time; if (!Fighting) much = Mathf.Min(much, Mathf.Max(0, health - Full * .5f)); health -= much; Wounded?.Invoke(much); Effects.Now?.Burst(at, new(2.2f, .35f, .2f), 10, 1.2f, .006f, 0);
         if (health <= 0 && Fighting) { Fighting = false; coming.Clear(); over = 3.2f; Lost?.Invoke(); }
     }
     public void Jump(int n) { Fighting = false; coming.Clear(); over = 0; Reset(); foreach (var s in Spell.Flying.ToArray()) Destroy(s.gameObject); round = n; }

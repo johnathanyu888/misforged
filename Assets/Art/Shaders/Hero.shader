@@ -1,6 +1,6 @@
 Shader "Misforged/Hero"
 {
-    Properties { _Color ("Color, A smoothness", 2D) = "gray" {} _Detail ("RG relief, B crevices, A metal", 2D) = "bump" {} _Bump ("Relief", Range(0,3)) = 1 _Power ("Glow", Range(0,8)) = 2 _Stone ("Carved from stone", Range(0,1)) = 0 _Rock ("Rock", 2D) = "gray" {} _Burn ("Burned away", Range(0,1)) = 0 _Frost ("Frozen", Range(0,1)) = 0 _Flash ("Just hit", Range(0,1)) = 0 _Fire ("On fire", Range(0,1)) = 0 _Ail ("Element it suffers from", Color) = (0,0,0,0) }
+    Properties { _Color ("Color, A smoothness", 2D) = "gray" {} _Detail ("RG relief, B crevices, A metal", 2D) = "bump" {} _Bump ("Relief", Range(0,3)) = 1 _Power ("Glow", Range(0,8)) = 2 _Stone ("Carved from stone", Range(0,1)) = 0 _Rock ("Rock", 2D) = "gray" {} _Cast ("Metal it is made of", Color) = (1,1,1,0) _Moon ("Glowing moonwood", Range(0,1)) = 0 _Burn ("Burned away", Range(0,1)) = 0 _Frost ("Frozen", Range(0,1)) = 0 _Flash ("Just hit", Range(0,1)) = 0 _Fire ("On fire", Range(0,1)) = 0 _Ail ("Element it suffers from", Color) = (0,0,0,0) }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" } Cull Off
@@ -12,7 +12,7 @@ Shader "Misforged/Hero"
             #pragma multi_compile_instancing
             #include "Misforged.hlsl"
             TEXTURE2D(_Color); SAMPLER(sampler_Color); TEXTURE2D(_Detail); TEXTURE2D(_Rock); SAMPLER(sampler_Detail);
-            CBUFFER_START(UnityPerMaterial) half4 _Ail; half _Bump, _Power, _Stone, _Burn, _Frost, _Fire, _Flash; CBUFFER_END
+            CBUFFER_START(UnityPerMaterial) half4 _Ail, _Cast; half _Bump, _Power, _Stone, _Burn, _Frost, _Fire, _Flash, _Moon; CBUFFER_END
             static const float3 FORGE = float3(10, 1.7, 0); float4 _Hot, _HotLine;
             struct A { float4 p : POSITION; half3 n : NORMAL; half4 t : TANGENT; half4 c : COLOR; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 p : SV_POSITION; float4 uv : TEXCOORD0; half4 c : COLOR; half3 n : TEXCOORD1; half4 t : TEXCOORD2; float3 ws : TEXCOORD3; half4 fog : TEXCOORD4; UNITY_VERTEX_OUTPUT_STEREO };
@@ -34,7 +34,7 @@ Shader "Misforged/Hero"
                 half keep = 1; half3 ember = 0; if (_Burn > 0) ember = Burn(i.ws, _Burn, keep); half4 tex = SAMPLE_TEXTURE2D(_Color, sampler_Color, i.uv.xy), d = SAMPLE_TEXTURE2D(_Detail, sampler_Color, i.uv.xy);
                 float2 b = (d.rg * 2 - 1) * _Bump; float3 n = normalize(ng * sqrt(saturate(1.02 - dot(b, b) * 0.5)) + i.t.xyz * b.x + cross(normalize(i.n), i.t.xyz) * i.t.w * b.y);
                 float3 v = normalize(_WorldSpaceCameraPos - i.ws), r = reflect(-v, n); half metal = d.a, w = _MfWake.x, ao = lerp(0.28, 1, d.b); if (i.c.a < 0.02) ao *= i.c.r;
-                half3 alb = lerp(dot(tex.rgb, half3(0.3, 0.6, 0.1)), tex.rgb, 0.96); half gl = tex.a;
+                half3 alb = lerp(dot(tex.rgb, half3(0.3, 0.6, 0.1)), tex.rgb, 0.96); half gl = tex.a; half made = _Cast.a * metal; alb = lerp(alb, dot(alb, half3(0.33, 0.34, 0.33)) * _Cast.rgb * 1.6, made); if (_Moon > 0.5) alb = lerp(alb, half3(0.40, 0.58, 0.95) * (0.65 + 1.2 * dot(alb, half3(0.33, 0.34, 0.33))), saturate(i.c.a * 2));
                 half ice = 0; if (_Frost > 0) { half f1 = Lumps(i.ws * 9), f2 = Lumps(i.ws * 34); ice = smoothstep(1.05 - _Frost * 1.1, 1.25 - _Frost * 1.1, f1 * .7 + f2 * .3 + ng.y * .15); alb = lerp(alb, half3(.42, .66, .86) * (.6 + .7 * f2), ice * .85); gl = lerp(gl, .62 + .3 * f1, ice); metal *= 1 - ice; }
                 half3 bowl = 0; float3 fireDir = 0; half fires = 0;
                 [unroll] for (int k = 0; k < 2; k++) { float3 e = float3(k ? 4.14 : -4.14, 1.75, 6.13) - i.ws; float ed = dot(e, e); e /= sqrt(ed); half a = _MfWake.w * Flicker(3 + k) * 1.5 / (1 + ed * 0.35); bowl += a * saturate(dot(n, e) * 0.85 + 0.15); fires += a; fireDir += e * a; }

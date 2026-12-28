@@ -37,6 +37,17 @@ public class Metal
 
     public bool Under(Vector3 p, float radius = .036f) { var s = Spot(p); float r = radius / Cell; for (int u = Mathf.Max(1, (int)(s.x - r)); u <= Mathf.Min(U - 2, s.x + r + 1); u++) for (int v = Mathf.Max(1, (int)(s.y - r)); v <= Mathf.Min(V - 2, s.y + r + 1); v++) if (T[u * V + v] > SwordData.Thinnest && (new Vector2(u, v) - s).magnitude <= r) return true; return false; }
 
+    public bool Chip(Vector3 p, float force, float radius = .055f)
+    {
+        var s = Spot(p); float r = radius / Cell; bool any = false; bool Bare(int a, int b) => a < 0 || b < 0 || a >= U || b >= V || T[a * V + b] <= SwordData.Thinnest; System.Array.Clear(add, 0, add.Length);
+        for (int u = Mathf.Max(1, (int)(s.x - r)); u <= Mathf.Min(U - 2, s.x + r + 1); u++) for (int v = Mathf.Max(1, (int)(s.y - r)); v <= Mathf.Min(V - 2, s.y + r + 1); v++)
+        {
+            int i = u * V + v; if (T[i] <= SwordData.Thinnest || (new Vector2(u, v) - s).magnitude > r) continue; int e = 4; for (int k = 1; k < 4 && e == 4; k++) if (Bare(u, v - k) || Bare(u, v + k) || Bare(u + k, v)) e = k; if (e == 4) continue;
+            float to = .0036f + .0042f * (e - 1) + Random.Range(0, .0012f); if (T[i] > to) add[i] = Mathf.Min(T[i], Mathf.Lerp(T[i], to, .45f + .6f * force)) - T[i]; any |= add[i] < 0;
+        }
+        for (int i = 0; i < add.Length; i++) T[i] += add[i]; changed |= any; return any;
+    }
+
     public float Hammer(Vector3 p, float force, float radius = .042f)
     {
         if (heat < .2f) return 0; var s = Spot(p); float r = radius / Cell, moved = 0, mean = 0; int n = 0; var lean = Vector2.zero; for (int u = Mathf.Max(1, (int)(s.x - r)); u <= Mathf.Min(U - 2, s.x + r + 1); u++) for (int v = Mathf.Max(1, (int)(s.y - r)); v <= Mathf.Min(V - 2, s.y + r + 1); v++) if ((new Vector2(u, v) - s).magnitude <= r && T[u * V + v] > 0) { mean += T[u * V + v]; lean += (new Vector2(u, v) - s) * T[u * V + v]; n++; }

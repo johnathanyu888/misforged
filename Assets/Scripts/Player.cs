@@ -10,17 +10,18 @@ public class Player : MonoBehaviour
     public float walk = 3, look = .09f, swing = .0032f;
     public Sword sword; public Hand right, left; public bool lefty; public Forge forge; public Magic magic; public Vector3 Aiming => cam ? cam.forward : transform.forward;
     public Hand Arm => lefty ? left : right; public Hand Off => lefty ? right : left;
-    public bool jogs = true; public float bounce = 1; public bool Running => jog > 0; public float Pace => speed.magnitude / walk;
-    public Vector2 Aim => want; public bool Vr { get; private set; } public bool Hands => left.tracked || right.tracked || Vr && !Desk; public bool Desk { get; private set; } public Vector3 Head => cam ? cam.position : transform.position + Vector3.up * Eyes;
+    public bool jogs = true; public float bounce = 1; public bool Running => jog > 0; public Vector3 Drift => speed; public float Pace => speed.magnitude / walk;
+    public Vector2 Aim => want; public bool Vr { get; private set; } public bool Hands => left.tracked || right.tracked || Vr && !Desk || acted; [System.NonSerialized] public bool acted; public bool Desk { get; private set; } public Vector3 Head => cam ? cam.position : transform.position + Vector3.up * Eyes;
 
     const float Yard = 9.2f, Eyes = 1.65f;
     static readonly Vector2 Ready = new(.3f, .55f);
 
     Transform cam; TrackedPoseDriver driver; CharacterController feet; XRHandSubsystem hands; readonly List<XRHandSubsystem> found = new(); float yaw, pitch; Vector2 want = Ready, aim = Ready, flow, sway; Vector3 edge, speed; float stride; bool seen, looking, working, grip, drawn = true; Hand busy; float grabbed, lift, jog, dip, high; int beats; Vector3 heading, spot;
 
-    void Start()
+    void Start() => Ready_();
+    public void Ready_()
     {
-        Hand.Eye = cam = Camera.main.transform; floor = cam.parent.localPosition.y; driver = cam.GetComponent<TrackedPoseDriver>(); yaw = transform.eulerAngles.y; edge = Vector3.down;
+        if (feet) return; Hand.Eye = cam = Camera.main.transform; floor = cam.parent.localPosition.y; driver = cam.GetComponent<TrackedPoseDriver>(); yaw = transform.eulerAngles.y; edge = Vector3.down;
         feet = gameObject.AddComponent<CharacterController>(); feet.radius = .32f; feet.height = 1.7f; feet.center = new(0, .95f, 0); feet.stepOffset = 0; feet.slopeLimit = 0; feet.minMoveDistance = 0;
         sword.Jarred += v => { Arm.Jolt(v); if (sword.Both) Off.Jolt(v * .6f); }; sword.Struck += (hit, _, _) => { if (hit is Hit.Cut or Hit.Stab || !sword.Held || sword.Slack < .15f) return; if (hit != Hit.Clang) { flow *= .1f; want = Vector2.Lerp(want, aim, .5f); return; } Vector2 n = cam.InverseTransformDirection(sword.Against); n = n.sqrMagnitude > .01f ? n.normalized : -flow.normalized; float into = Mathf.Min(0, Vector2.Dot(flow, n)); flow = (flow - n * into) * Tuning.SlideKeep - n * (into * Tuning.Rebound); var ahead = want - aim; want = aim + (ahead - n * Mathf.Min(0, Vector2.Dot(ahead, n))) * .6f; };
     }
@@ -34,7 +35,7 @@ public class Player : MonoBehaviour
     {
         if (scripted) { if (!drawn) { var (at, angle) = Hip; sword.Sheathe(at, angle); } return; } float dt = Time.deltaTime; bool vr = InputSystem.GetDevice<XRHMD>() != null; Vr = vr; if (driver) driver.enabled = vr;
         if (vr && Pad.Emulator) Webcam.Listen("10.0.2.2"); if (Webcam.Live && Webcam.Hands != null) hands = Webcam.Hands; else if (hands is not { running: true } || hands == Webcam.Hands) { SubsystemManager.GetSubsystems(found); hands = found.Find(h => h.running && h != Webcam.Hands); }
-        bool tracked = hands != null && Real(lefty ? hands.leftHand : hands.rightHand); Desk = vr && Pad.Emulator && !tracked; var mouse = Desk ? null : Mouse.current; if (vr && Pad.Emulator) { Follow(dt); if (!paused) { Roam(dt); if (!Turned) Face(dt); } } clicks = Desk ? Pad.Click && !Pad.Over : mouse != null && mouse.leftButton.wasPressedThisFrame; Raw = Desk && Pad.Turn is { } aimed ? cam.parent.rotation * aimed * Vector3.forward : cam.forward; Settled(dt); bool button = !paused && !tracked && (Desk ? Pad.Left : mouse != null && mouse.leftButton.isPressed); var drag = Desk ? Chase() : mouse != null ? mouse.delta.ReadValue() : Vector2.zero; working = !tracked && !(rune && rune.On) && !(Desk && Game.Now.tutor && Game.Now.tutor.Wants == "slice") && Bench(out spot); if (Desk && dipping && !paused && forge.blank && forge.heat > 0 && (Vector3.Angle(Raw, pinnedBy) < .15f || Vector3.Angle(Point, dipAt - From) < 24)) { working = barrel = true; spot = dipAt; } else if (dipping = Desk && working && barrel) { dipAt = spot; pinnedBy = Raw; pinned = Vector3.zero; } else if (Desk && (working || letting > 0) && !barrel) { if (letting > 0 || pinned != Vector3.zero && Vector3.Angle(Raw, pinnedBy) < .15f) { spot = pinned; working = true; } else { pinned = spot; pinnedBy = Raw; } } else pinned = Vector3.zero; bool slash = button && !working && !(rune && rune.On) && (sword.Held || Arm.held && Arm.held == forge?.pick), brace = !paused && !tracked && (mouse != null && mouse.rightButton.isPressed || Desk && Arm.held && Arm.held == forge?.hammer); bool main = !drawn && Works(Arm.held);
+        bool tracked = hands != null && (Real(lefty ? hands.leftHand : hands.rightHand) || Arm.Lingers); Desk = vr && Pad.Emulator && !tracked; var mouse = Desk ? null : Mouse.current; if (vr && Pad.Emulator) { Follow(dt); if (!paused) { Roam(dt); if (!Turned) Face(dt); } } clicks = Desk ? Pad.Click && !Pad.Over : mouse != null && mouse.leftButton.wasPressedThisFrame; Raw = Desk && Pad.Turn is { } aimed ? cam.parent.rotation * aimed * Vector3.forward : cam.forward; Settled(dt); bool button = !paused && !tracked && (Desk ? Pad.Left : mouse != null && mouse.leftButton.isPressed); var drag = Desk ? Chase() : mouse != null ? mouse.delta.ReadValue() : Vector2.zero; working = !tracked && !(rune && rune.On) && !(Desk && Game.Now.tutor && Game.Now.tutor.Wants == "slice") && Bench(out spot); if (Desk && dipping && !paused && forge.blank && forge.heat > 0 && (Vector3.Angle(Raw, pinnedBy) < .15f || Vector3.Angle(Point, dipAt - From) < 24)) { working = barrel = true; spot = dipAt; } else if (dipping = Desk && working && barrel) { dipAt = spot; pinnedBy = Raw; pinned = Vector3.zero; } else if (Desk && (working || letting > 0) && !barrel) { if (letting > 0 || pinned != Vector3.zero && Vector3.Angle(Raw, pinnedBy) < .15f) { spot = pinned; working = true; } else { pinned = spot; pinnedBy = Raw; } } else pinned = Vector3.zero; bool slash = button && !working && !(rune && rune.On) && sword.Held, brace = !paused && !tracked && (mouse != null && mouse.rightButton.isPressed || Desk && Arm.held && Arm.held == forge?.hammer); bool main = !drawn && Works(Arm.held);
         if (vr && !Pad.Emulator) { cam.parent.localPosition = new(cam.parent.localPosition.x, floor + higher, cam.parent.localPosition.z); Jog(dt); }
 
         if (!vr)
@@ -72,7 +73,7 @@ public class Player : MonoBehaviour
         var a = Arm;
         foreach (var h in new[] { left, right }) { h.Ease(Time.deltaTime); if (h.held && h.held.shaft && !h.Hurting) h.glove.Wrap(h.held.thick, h.held.slant); if (!(h == Arm && drawn)) h.glove.transform.position += h.kick + h.snap; }
         Off.Recoil(Time.deltaTime); if (!drawn) Arm.Recoil(Time.deltaTime); if (drawn && !sword.Thrown) { sword.kick = a.kick; a.glove.Grip(a.palm + a.kick, sword.Drawn.Item2, sword.Thick); }
-        foreach (var h in new[] { left, right }) { h.elbow = h.Elbow(cam); h.force = Mathf.MoveTowards(h.force, h.call ? 1 : h == forcing && aiming > 0 ? .35f + aiming : 0, Time.deltaTime * 5); if (h.force > .02f) Effects.Now?.Glyph(0, h.palm + h.Facing * .075f, h.Facing, Mathf.Clamp01(h.force), .15f * Mathf.SmoothStep(.4f, 1, h.force)); h.glove.Forearm(h.elbow); h.glove.Upper(Hand.Shoulder(cam, h.left, h.glove.transform.position)); }
+        foreach (var h in new[] { left, right }) { h.elbow = h.Elbow(cam); h.force = Mathf.MoveTowards(h.force, h.call ? 1 : h == forcing && aiming > .3f ? aiming : 0, Time.deltaTime * 5); if (h.force > .02f) Effects.Now?.Glyph(0, h.palm + h.Facing * .075f, h.Facing, Mathf.Clamp01(h.force), .15f * Mathf.SmoothStep(.4f, 1, h.force)); h.glove.Forearm(h.elbow); h.glove.Upper(Hand.Shoulder(cam, h.left, h.glove.transform.position)); }
     }
 
     Vector3 Loose(Vector3 at, float half) { float p = speed.magnitude / walk; return at + new Vector3(sway.x + Mathf.Sin(stride + half) * .018f * p, sway.y + Mathf.Cos(stride * 2 + .7f) * .013f * p, 0); }
@@ -91,13 +92,14 @@ public class Player : MonoBehaviour
             Vector2 a = Flat(left.elbow), b = Flat(left.glove.transform.position), c = Flat(right.elbow), d = Flat(right.glove.transform.position); return Turn(a, b, c) * Turn(a, b, d) < 0 && Turn(c, d, a) * Turn(c, d, b) < 0;
         }
     }
+    public bool NearHip => (Arm.palm - Hip.Item1).magnitude < .42f;
     public void Unhand() { sword.Land(); drawn = false; Arm.armed = false; }
     public bool Armed => drawn;
 
     void Hurl(float dt)
     {
         var a = Arm; sword.Home(sword.Thrown && !a.tracked ? cam.TransformPoint(a.left ? -.2f : .2f, -.12f, .5f) : a.palm + a.Facing * .1f);
-        if (sword.Thrown) { if (sword.Here && !a.tracked) { drawn = true; } bool aims = !sword.Coming && (a.tracked ? !a.Fist && a.Curl4 < .3f && Vector3.Dot(a.Facing, cam.forward) > .5f && Vector3.Angle(a.Facing, sword.Middle - a.palm) < 25 : Vector3.Angle(Point, sword.Middle - cam.position) < 14); if (aims != glows) { glows = aims; sword.Light(aims ? Game.Now.haloMat : null); } calling = aims ? calling + dt : 0; if (a.tracked && calling > .4f) sword.Back(); return; }
+        if (sword.Thrown) { if (sword.Here && !a.tracked) { drawn = true; } bool aims = !sword.Coming && (a.tracked ? !a.Fist && !a.held && Means(a) && Vector3.Angle(a.Facing, sword.Middle - a.palm) < 20 && Vector3.Angle(cam.forward, sword.Middle - cam.position) < 25 : Vector3.Angle(Point, sword.Middle - cam.position) < 14); if (aims != glows) { glows = aims; sword.Light(aims ? Game.Now.haloMat : null); } calling = aims ? calling + dt : 0; if (a.tracked && calling > .7f) sword.Back(); return; }
         calling = 0; if (glows) { glows = false; sword.Light(null); } if (!drawn || !a.tracked) { open = fast = 0; backFor = 9; return; } var face = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized; float z = Vector3.Dot(a.palm - cam.position, face), ahead = Vector3.Dot(a.speed, cam.forward); backFor += dt; if (backFor > .7f || z < backMost) { backMost = z; backFor = 0; }
         var swipe = a.Swipe; float toward = Vector3.Dot(swipe, cam.forward); if (toward > Tuning.ThrowLeast && toward > swipe.magnitude * .6f && (fast <= 0 || swipe.sqrMagnitude > snap.sqrMagnitude)) { snap = swipe; fast = .18f; wound = z - backMost > .22f && backMost < .24f && ahead > 0; } else fast -= dt; open = a.Curl4 < .3f ? open + dt : 0; if (fast > 0 && open > .04f) Throw(snap, wound);
     }
@@ -110,24 +112,28 @@ public class Player : MonoBehaviour
 
     void Mark(bool slash)
     {
-        var i = Off.call ? Off.call : Arm.call ? Arm.call : wanted; if (!i && !Off.tracked && !slash && !paused && !Off.held && !Arm.held && Pointed() is { } far && (far.transform.position - cam.position).magnitude > 1.3f && Callable(far)) i = far; if (i == lit) return; if (lit) lit.Light(null); lit = i; if (lit) lit.Light(Game.Now.haloMat);
+        var i = Off.call ? Off.call : Arm.call ? Arm.call : aiming > .3f ? wanted : null; if (!i && !paused) foreach (var h in new[] { Off, Arm }) if (!i && h.tracked && !h.Fist && !h.held && !(h == Off && magic && magic.Busy)) i = Item.Touch(h); if (!i && !Off.tracked && !slash && !paused && !Off.held && !Arm.held && Pointed() is { } far && (far.transform.position - cam.position).magnitude > 1.3f && Callable(far)) i = far; if (i == lit) return; if (lit) lit.Light(null); lit = i; if (lit) lit.Light(Game.Now.haloMat);
     }
     Item lit;
 
     public void Force(Hand h, float dt)
     {
-        if (h.call) { var to = h.call.transform.position - h.palm; bool keep = !h.Hurting && !h.held && (!h.tracked || h.Fist || h.Curl4 < .5f && (to.magnitude < .3f || Vector3.Angle(h.Facing, to) < 50)); if (!keep) h.call.Uncall(); else if (!h.tracked && to.magnitude < .2f) { busy = h; h.grab = true; grabbed = Time.time; } return; }
-        bool out_ = h.tracked && !h.Fist && !h.held && !h.armed && !h.Hurting && h.Curl4 < .28f && Vector3.Dot(h.Facing, cam.forward) > .5f && Vector3.Dot((h.palm - cam.position).normalized, cam.forward) > .6f && h.speed.magnitude < .6f && !(magic && magic.Busy) && !(forge && (forge.top.position - h.palm).sqrMagnitude < .5f);
-        var i = out_ ? Item.Reach(h.palm, h.Facing, 9, 18) : null; if (!i || !Callable(i) || i != wanted) { if (i && Callable(i)) { wanted = i; forcing = h; aiming = 0; } else if (forcing == h || !out_ && forcing == null) { wanted = null; aiming = 0; } return; } if (forcing != h) return; if ((aiming += dt) < .4f) return; aiming = 0; wanted = null; Pull(i, h);
+        if (h.call) { var to = h.call.transform.position - h.palm; bool keep = !h.Hurting && !h.held && (!h.tracked || h.Fist || to.magnitude < .3f || Vector3.Angle(h.Facing, to) < 50); if (!keep) h.call.Uncall(); else if (!h.tracked && to.magnitude < .2f) { busy = h; h.grab = true; grabbed = Time.time; } return; }
+        bool means = h.tracked && !h.Fist && !h.held && !h.armed && !h.Hurting && Means(h) && !Running && !Game.Now.rounds.Fighting && !(magic && magic.Rested < .7f), mine = forcing == h && wanted; if (!means && !h.Unseen) h.pulled = false;
+        float Off_(Item i) => Vector3.Angle(h.Facing, i.transform.position - h.palm); bool Fits(Item i, float cone, float sight) => i && Callable(i) && (i.transform.position - h.palm).magnitude > .4f && Off_(i) < cone && Vector3.Angle(cam.forward, i.transform.position - cam.position) < sight && (i.guided || !forge || (forge.top.position - h.palm).sqrMagnitude > .5f);
+        Item best = null; if (means && !h.pulled) { float least = 11; foreach (var i in Item.All) if (i.by == null && (i.transform.position - h.palm).sqrMagnitude < 49 && Fits(i, least, 22)) { best = i; least = Off_(i); } if (mine && Fits(wanted, 18, 26) && (!best || least + 3 > Off_(wanted))) best = wanted; }
+        if (!best) { if (mine && (lapse += dt) > .25f) { wanted = null; aiming = 0; } return; } lapse = 0; if (best != wanted || forcing != h) { wanted = best; forcing = h; aiming = 0; } if ((aiming += dt) < 1) return; aiming = 0; wanted = null; h.pulled = true; Pull(best, h);
     }
-    Item wanted; Hand forcing; float aiming; bool Callable(Item i) => i.called == null && !i.on && Time.time > i.free + 1.2f && !(forge && i == forge.blank && forge.heat > 0);
+    bool Means(Hand h) => !h.Unseen && h.Curl4 < .24f && h.speed.magnitude < .25f && (h.palm - Hand.Shoulder(cam, h.left)).magnitude > .42f && Vector3.Dot(h.Facing, cam.forward) > .8f && Vector3.Dot((h.palm - cam.position).normalized, cam.forward) > .75f;
+    Item wanted; Hand forcing; float aiming, lapse; bool Callable(Item i) => i.called == null && !i.on && Time.time > i.free + 1.2f && !(forge && i == forge.blank && forge.heat > 0);
     void Pull(Item i, Hand h) { i.Call(h); Sounds.Now?.Play("pull", i.transform.position); Effects.Now?.Burst(i.transform.position, new(1.1f, .7f, 2.6f), 10, .7f, .004f, 0); }
 
     void Hold(Hand h)
     {
-        if (h.Opened) { if (h.held) { var i = h.held; h.held = null; i.Drop(h.speed * 1.3f); if (h == Arm && resume && !h.tracked) { hipFor = .22f; resume = false; } } else if (h == Arm && drawn && h.tracked) drawn = false; return; } if (h == Arm && sword.Thrown) { if (h.Shut && sword.Here) drawn = true; return; }
-        if (!h.Shut || h.held || h.goal || h.Hurting || h == Arm && drawn) return; if (h.call) { var c = h.call; if (c.Refuse != null && c.Refuse(h)) { c.Uncall(); return; } if (c.kind == "Sword") { c.Uncall(); forge.Equip(c); } else c.Take(h); return; } if (h == Arm && h.tracked && (h.palm - Hip.Item1).magnitude < .24f) { drawn = true; return; }
-        if (magic && magic.Pull(h) || forge && (h.tracked || !Aimed_() && !(h == Arm && Works(Pointed()))) && forge.Grab(h, !h.tracked)) return; var way = h.tracked ? Vector3.Slerp((h.palm - cam.position).normalized, h.Fingers, .35f) : Point; var got = h.tracked ? Item.Reach(h.palm, way, 9) : Pointed(); if (!got || got.Refuse != null && got.Refuse(h)) return; if (h.tracked) Get(h, got); else { h.goal = got; h.goalAt = Time.time; }
+        if (h == Arm && drawn && h.tracked && !h.Fist && !h.Opened) { if ((loosened += Time.deltaTime) > .3f) { loosened = 0; drawn = false; } return; } if (h == Arm) loosened = 0;
+        if (h.Opened) { if (h.held) { var i = h.held; h.held = null; i.Drop(h.speed * 1.3f); if (h == Arm && resume && !h.tracked) { hipFor = .22f; resume = false; } } else if (h == Arm && drawn && h.tracked) drawn = false; return; } if (h == Arm && sword.Thrown && !h.held && h.Shut && (sword.Here || h.tracked && !sword.Flying && sword.Near(h.palm) < .16f)) { drawn = true; return; }
+        if (!h.Shut || h.held || h.goal || h.Hurting || h == Arm && drawn) return; if (h.call) { var c = h.call; if (c.Refuse != null && c.Refuse(h)) { c.Uncall(); return; } if (c.kind == "Sword") { c.Uncall(); forge.Equip(c); } else c.Take(h); return; } var touch = h.tracked ? Item.Touch(h) : null; if (h == Arm && h.tracked && !touch && !sword.Thrown && (h.palm - Hip.Item1).magnitude < .30f) { drawn = true; return; } if (h.tracked && (Running && !touch || h == Off && magic && magic.Rested < .7f)) return;
+        if (magic && magic.Pull(h) || forge && (h.tracked || !Aimed_() && !(h == Arm && Works(Pointed()))) && !touch && forge.Grab(h, !h.tracked)) return; var got = h.tracked ? touch : Pointed(); if (!got || got.Refuse != null && got.Refuse(h)) return; if (h.tracked) Get(h, got); else { h.goal = got; h.goalAt = Time.time; }
     }
     void Get(Hand h, Item got) { if (got.kind == "Sword") forge.Equip(got); else got.Take(h); }
     void Fetch(Hand h)
@@ -136,7 +142,7 @@ public class Player : MonoBehaviour
         h.Place(at, i.shaft ? Quaternion.LookRotation(Vector3.ProjectOnPlane(way, Vector3.up) + Vector3.down * .2f) : Quaternion.LookRotation(way), t < .7f ? .12f : .85f); if (t >= 1) { h.goal = null; Get(h, i); }
     }
 
-    bool Works(Item i) => i && forge && (i == forge.hammer || i == forge.knife || i == forge.pick); bool resume, putting, then; float braced, pull = 1, hipFor;
+    bool Works(Item i) => i && forge && (i == forge.hammer || i == forge.knife); bool resume, putting, then; float braced, pull = 1, hipFor;
     public void Brace(bool on, float dt, Vector3 forward = default)
     {
         var h = Off; bool can = forge.Rest(forge.top.position + Side * (h.left ? -1 : 1) - forge.top.position, out var at, out bool tong); on &= can; var f = forward != default ? forward : Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized; var side = Vector3.Cross(Vector3.up, f) * (h.left ? -1 : 1);
@@ -160,18 +166,19 @@ public class Player : MonoBehaviour
     {
         if (Keyboard.current == null && !Desk) return; if (Choose()) return; bool stuff = Off.held && !Arm.held && !Off.held.tool && Off.held != forge?.box && Off.held != forge?.blank && Off.held != forge?.handle, grabs = Binds.Down(Act.Grab) || Desk && clicks && !(forge && forge.Bonding) && (stuff && working || !drawn && !Off.held && !Arm.held && !Off.call && !Off.goal && !Arm.goal && !Off.grab && !Arm.grab && !putting && hipFor <= 0 && (Pointed() || working)); if (letting > 0) { grabs = (letting -= Time.deltaTime) <= 0 && Off.held; } else if (grabs && Desk && stuff && working) { grabs = false; letting = .32f; } if (sword.Thrown) { if (Binds.Down(Act.Hurl) || glows && grabs) { sword.Back(); called = true; return; } } else if (Binds.Down(Act.Sheathe) && !Arm.held) { if (drawn) putting = !putting; else { hipFor = .22f; } } 
         if (grabs && Off.call) Off.call.Uncall(); else if (grabs && !Off.held && !Arm.held && Pointed() is { } far && (far.transform.position - cam.position).magnitude > 1.3f && Callable(far)) Pull(far, Off);
-        else if (grabs) { bool takes = !Arm.held && !Off.held && Works(Pointed()); if (takes) { resume = drawn; if (drawn) { putting = then = true; return; } } busy = takes || Works(Arm.held) || Arm.held && Pointed() == null ? Arm : Off.held && !Arm.held && forge && forge.blank && System.Array.IndexOf(Stuff.WoodNames, Pointed()?.kind) >= 0 ? Arm : Off; if (busy == Arm) drawn = false; if (Desk && busy.held && busy.held.tool && busy.held != forge?.handle && busy.held != forge?.blank) { var tool = busy.held; tool.Drop(default); busy.held = null; busy.grab = false; tool.Home(); if (busy == Arm && resume) { hipFor = .22f; resume = false; } return; } if (busy.held && !busy.grab) { busy.held.Drop(default); busy.held = null; return; } busy.grab = !busy.grab; grabbed = Time.time; }
+        else if (grabs) { bool takes = !Arm.held && !Off.held && Works(Pointed()); if (takes) { resume = drawn; if (drawn) { putting = then = true; return; } } busy = takes || Works(Arm.held) || Arm.held && Pointed() == null ? Arm : Off.held && !Arm.held && forge && Pairs(Off.held, Pointed()) ? Arm : Off; if (busy == Arm) drawn = false; if (Desk && busy.held && busy.held.tool && busy.held != forge?.handle && busy.held != forge?.blank) { var tool = busy.held; tool.Drop(default); busy.held = null; busy.grab = false; tool.Home(); if (busy == Arm && resume) { hipFor = .22f; resume = false; } return; } if (busy.held && !busy.grab) { busy.held.Drop(default); busy.held = null; return; } busy.grab = !busy.grab; grabbed = Time.time; }
         if (magic) { if (Binds.Down(Act.Fire)) magic.Ask(Elements.Fire); if (Binds.Down(Act.Wind)) magic.Ask(Elements.Wind); if (Binds.Down(Act.Water)) magic.Ask(Elements.Water); if (Binds.Down(Act.Stone)) magic.Ask(Elements.Stone); if (rune && Binds.Down(Act.Rune)) rune.Toggle(); if (Binds.Down(Act.Cancel)) { if (rune && rune.On) rune.Wipe(); else magic.Fold(); } if (Binds.Down(Act.Throw)) magic.Throw(); if (Binds.Down(Act.Combine)) magic.Combine(); if (Binds.Down(Act.Wave)) magic.Sweep(); if (Binds.Down(Act.Smear)) Coat(); }
         foreach (var h in new[] { left, right }) if (h.grab && !h.held && !h.goal && Time.time > grabbed + .15f) h.grab = false;
-        if (Desk || mouse != null) forge?.Press(working && (Desk ? Pad.Left : mouse.leftButton.isPressed), clicks); if (mouse != null && working && forge.Clamped) forge.Turn(mouse.scroll.ReadValue().y * 12);
+        if (mouse != null && working && forge.Clamped) forge.Turn(mouse.scroll.ReadValue().y * 12);
     }
+    bool Pairs(Item a, Item b) => a && b && a != b && (a == forge.handle && (b == forge.blank || b.kind.StartsWith("Guard")) || b == forge.handle && (a == forge.blank || a.kind.StartsWith("Guard")));
     bool Choose()
     {
-        if (!Desk || !clicks || !forge || forge.Bonding || letting > 0 || Off.goal || Arm.goal || Off.call || Arm.held || drawn && (!working || Game.Now.rounds.Fighting)) return false; bool wood = forge.Clamped && working && forge.OnWood(forge.top.InverseTransformPoint(spot)); var t = wood ? null : Aimed_(); Hand h = Off; if (Off.held) { if (wood ? Off.held != forge.blank : !t || t != forge.blank && t != forge.handle || Off.held != forge.blank && Off.held != forge.handle && System.Array.IndexOf(Stuff.WoodNames, Off.held.kind) < 0) return false; h = Arm; } else if (t && Works(t)) h = Arm;
+        if (!Desk || !clicks || !forge || forge.Bonding || letting > 0 || Off.goal || Arm.goal || Off.call || Arm.held || drawn && (!working || Game.Now.rounds.Fighting)) return false; bool wood = forge.Clamped && working && forge.OnWood(forge.top.InverseTransformPoint(spot)); var t = wood ? null : Aimed_(); Hand h = Off; if (Off.held) { if (wood ? Off.held != forge.blank : !Pairs(Off.held, t)) return false; h = Arm; } else if (t && Works(t)) h = Arm;
         if (t && t == forge.blank && t.Refuse != null && t.Refuse(h)) return true; if (t) { h.goal = t; h.goalAt = Time.time; } else if (wood) forge.TakeHandle(h); else return false; h.grab = true; grabbed = Time.time; if (h == Arm) { resume = drawn; drawn = false; } return true;
     }
-    Item Aimed_() { if (!Desk || !forge) return null; Item best = null; float near = 3; foreach (var i in new[] { forge.hammer, forge.knife, forge.tongs, forge.pick, forge.box, forge.blank, forge.handle }) if (i && i.by == null && (!i.on || i == forge.blank) && i.GetComponentInChildren<Renderer>() is { } r) { var m = r.transform; float size = m.lossyScale.x; var b = r.localBounds; b.Expand(.03f / size); if (b.IntersectRay(new Ray(m.InverseTransformPoint(From), m.InverseTransformDirection(Point)), out float d) && d * size < near) { near = d * size; best = i; } } return best; }
-    Item Pointed() => Aimed_() is { } tool ? tool : Item.Reach(From, Point, 10, Desk ? 7 : 12) is { } i && i ? i : Desk && forge && Vector3.Angle(Point, forge.RockAt + Vector3.up * .3f - From) < 8 ? Item.All.Where(x => x.kind == "Bronze" && x.by == null && !x.on).OrderBy(x => (x.transform.position - forge.RockAt).sqrMagnitude).FirstOrDefault() : null;
+    Item Aimed_() { if (!Desk || !forge) return null; Item best = null; float near = 3; foreach (var i in new[] { forge.hammer, forge.knife, forge.tongs, forge.box, forge.blank, forge.handle, forge.guards[0], forge.guards[1], forge.guards[2] }) if (i && i.by == null && (!i.on || i == forge.blank) && i.GetComponentInChildren<Renderer>() is { } r) { var m = r.transform; float size = m.lossyScale.x; var b = r.localBounds; b.Expand(.03f / size); if (b.IntersectRay(new Ray(m.InverseTransformPoint(From), m.InverseTransformDirection(Point)), out float d) && d * size < near) { near = d * size; best = i; } } return best; }
+    Item Pointed() => Aimed_() is { } tool ? tool : Item.Reach(From, Point, 10, Desk ? 7 : 12);
 
     bool barrel; bool Bench(out Vector3 at) { at = default; barrel = false; return forge && !sword.live && forge.Aim(new Ray(From, Point), out at, out barrel) || forge && (Off.held || !drawn || (forge.top.position - cam.position).magnitude < 1.9f) && forge.Aim(new Ray(From, Point), out at, out barrel); }
 
@@ -184,7 +191,7 @@ public class Player : MonoBehaviour
     }
     public void Tie()
     {
-        Hand a = forge.Blade, b = forge.Shaft; var f = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized; var r = Vector3.Cross(Vector3.up, f) * (a.left ? -1 : 1); var axis = (Vector3.up * .55f + r * .85f + f * .12f).normalized; var low = cam.position + f * .46f + Vector3.down * .33f - r * .14f; var hold = Quaternion.LookRotation(Vector3.Cross(r, axis), axis); forge.Lean(axis); b.Place(low, Gauntlet.ForSword(hold, b.left), .95f); a.Place(low + axis * (.085f + .07f + forge.Gap + forge.Drawn), Gauntlet.ForSword(hold, a.left), .85f);
+        Hand a = forge.Blade, b = forge.Shaft; var f = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized; var r = Vector3.Cross(Vector3.up, f) * (a.left ? -1 : 1); var axis = (Vector3.up * .55f + r * .85f + f * .12f).normalized; var low = cam.position + f * .46f + Vector3.down * .33f - r * .14f; var hold = Quaternion.LookRotation(Vector3.Cross(r, axis), axis); forge.Lean(axis); b.Place(low, Gauntlet.ForSword(hold, b.left), .95f); a.Place(low + axis * (.085f + .07f + forge.Gap), Gauntlet.ForSword(hold, a.left), .85f);
     }
     float dunk, lunge; bool brace_;
     void Aimed(Hand h, Vector3 at, Quaternion hold, float slant, float reach, float curl)
@@ -230,17 +237,19 @@ public class Player : MonoBehaviour
         bool pumps = Off.tracked && Off.Fist && !Off.held && !Off.call && !(magic && magic.Busy), run = false; if (pumps) run = fist.Step(cam.InverseTransformPoint(Off.palm).y, .045f, .30f, dt, .75f, 3); else fist.Reset();
         if (Webcam.Live) { steer.Step(Webcam.Now, bounce, dt); run |= steer.Runs && !pumps; Turn(steer.Turn * dt, steer.Tilt - Mathf.Asin(Mathf.Clamp(cam.forward.y, -1, 1)) * Mathf.Rad2Deg); } if (run && jogs) Binds.Press(Act.Forward, .1f);
     }
+    public float Light => drawn && sword.Held ? Mathf.Clamp(1.14f - .14f * sword.Burden, .68f, 1.05f) : 1;
+    readonly Gait gait = new(); float loosened;
     void Jog(float dt)
     {
-        jog = stride_.Step(cam.localPosition.y, .016f / bounce, .16f, dt) ? 1 : 0;
-        var face = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized; if (jog <= 0 || heading == Vector3.zero) heading = face; else heading = Vector3.Slerp(heading, face, 1 - Mathf.Exp(-dt * 2)); var go = jogs && jog > 0 ? heading * walk : Vector3.zero; speed = Vector3.Lerp(speed, go, 1 - Mathf.Exp(-dt * 7)); if (speed.sqrMagnitude > .0001f) Step(speed * dt);
+        jog = gait.Step(cam.localPosition - cam.localRotation * new Vector3(0, .075f, .08f), Mathf.DeltaAngle(0, cam.localEulerAngles.x), .012f / bounce, dt) ? 1 : 0;
+        var face = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized; if (jog <= 0 || heading == Vector3.zero) heading = face; else heading = Vector3.Slerp(heading, face, 1 - Mathf.Exp(-dt * 2)); var go = jogs && jog > 0 ? heading * (walk * gait.Quick * Light) : Vector3.zero; speed = Vector3.Lerp(speed, go, 1 - Mathf.Exp(-dt * 7)); if (speed.sqrMagnitude > .0001f) Step(speed * dt);
     }
 
     void Walk(float dt)
     {
         var k = Keyboard.current; if (k == null && !Desk || Vr && !Binds.Held(Act.Forward) && !Binds.Held(Act.Back) && !Binds.Held(Act.Left) && !Binds.Held(Act.Right)) return; float On(Act a) => Binds.Held(a) ? 1 : 0; Vector3 f = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized, r = Vector3.Cross(Vector3.up, f);
         float ahead = On(Act.Forward) - On(Act.Back); var go = Vector3.ClampMagnitude(f * ahead + r * (On(Act.Right) - On(Act.Left)), 1); go = f * (Vector3.Dot(go, f) * (ahead < 0 ? .6f : 1)) + r * (Vector3.Dot(go, r) * .8f);
-        speed = Vector3.MoveTowards(speed, go * walk, dt * (go == Vector3.zero || Vector3.Dot(go, speed) < 0 ? 14 : 11)); if (speed.sqrMagnitude > .0001f) Step(speed * dt);
+        speed = Vector3.MoveTowards(speed, go * (walk * Light), dt * (go == Vector3.zero || Vector3.Dot(go, speed) < 0 ? 14 : 11)); if (speed.sqrMagnitude > .0001f) Step(speed * dt);
         if (k != null && k.escapeKey.wasPressedThisFrame) { looking = false; Cursor.lockState = CursorLockMode.None; }
     }
 

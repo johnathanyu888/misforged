@@ -206,3 +206,14 @@ public class Cuttable : Hittable
         if (heals > 0 && cutAt > 0 && Time.time > cutAt + heals) { cutAt = 0; Restore(); }
     }
 }
+
+public struct Sway
+{
+    public Vector3 lean, turn;
+    public bool Still => lean.sqrMagnitude < 1e-6f && turn.sqrMagnitude < 1e-6f;
+    public Quaternion Turned => Quaternion.AngleAxis(lean.magnitude * Mathf.Rad2Deg, lean);
+    public void Step(Vector3 pull, float drag, float most, float dt)
+    {
+        for (float h; dt > 0; dt -= h) { h = Mathf.Min(dt, .005f); turn += (-Vector3.Scale(lean, pull) - turn * drag) * h; lean += turn * h; if (lean.sqrMagnitude > most * most) { lean = lean.normalized * most; turn *= -.2f; } }
+    }
+}

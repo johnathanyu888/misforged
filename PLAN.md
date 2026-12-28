@@ -40,7 +40,6 @@ If you die, your sword breaks but you get its materials back. Then you retry the
 
 ### Gathering
 - **Starting area:** bronze ore and pine lie around on the ground. Hold your open palm toward a piece and it floats to you, like magic. Close your hand to take it, or turn your palm away to let it fall. Whatever would come gets a glowing outline first, so you always know what you're about to pull. Closing your fist at a piece also works, and it jumps straight to your hand. Carry it to the forge, one piece in each hand.
-- **Pickaxe:** a pickaxe stands by the forge. Swing it at an ore rock to break pieces off: bigger swings break off more.
 - **After a round:** pull drops to your hand the same way. They then land in a pile beside the forge, so you don't make ten trips (suggested, not decided).
 
 ### Starting a round (changed Dec 27, 2026: no bell to ring)
@@ -62,7 +61,7 @@ You can make **any shape**: a katana, a giant slab, a hook, a fish.
 There is no sharpening step, and swords never go dull. They do wear out (changed Dec 26, 2026):
 - **Toughness:** every hammer blow makes the blade tougher, and every time you heat it, hammer it and dip it again adds more. Blows count for less after 40 in one heating.
 - **Wear:** hitting stone, shields and steel wears it most, clean cuts hardly at all. Cracks show when it is close to breaking. Hammering a hot blade mends it.
-- **Bond:** joining the handle right on the beat makes the whole sword last twice as long as a bad join.
+- **Bond:** holding the parts still while they join makes the whole sword last twice as long as a bad join.
 - **Too hot to hold:** a bare hand closed on a glowing blade springs open and jumps back. Carry it with the tongs, or by its handle once it has one.
 - **Breaking:** a worn-out sword breaks and its materials go back to the forge.
 - **Too thin:** a blade with a thin or narrow spot bends when it is blocked or bounces off something hard, and snaps there on the third such hit. You keep fighting with the stump.
@@ -84,15 +83,14 @@ There is no sharpening step, and swords never go dull. They do wear out (changed
    - **Hammer:** each hit knocks off a chunk. Fast and rough.
    - **Carving knife:** slide it along the wood to shave off curls. Slow and smooth, for curves and grips.
 3. **Turn it:** swipe the wood with your free hand to reach the other side.
-4. **Pick a guard.**
+4. **Bond a crossguard to it.** The handle comes off the table bare. Hold it in one hand and one of three crossguards in the other until the bar is full (changed after the first Quest test)
 
 You can use either tool or both. Wood only gets smaller, never bigger, and it can't get thin enough to snap. What you carve off is gone. To start over, use a new piece.
 
 ### Joining them (changed Dec 27, 2026)
-1. Hold the blade in one hand and the handle in the other.
-2. A ring closes around the joint, five times.
-3. **Push your hands together each time it closes.** The handle slides on a bit further with every push.
-4. Good timing makes a stronger join. Bad timing still gives you a working sword.
+1. Hold the blade in one hand and the handle, with its crossguard on, in the other.
+2. **Hold them close together.** A bar fills in about two and a half seconds. Move apart and it pauses.
+3. Holding still makes a stronger join. Shaking still gives you a working sword. Either hand can hold either part.
 
 Hands stay a little apart, one on the blade and one on the handle, because headsets lose track of hands that cover each other.
 
@@ -128,24 +126,25 @@ A small glowing dot shows the balance point while you shape the blade, so you ca
 ### Magic: one hand casts, the other holds the sword
 (Changed Dec 27, 2026.) Every step flows into the next, and a spinning magic circle above your fingertips shows it is listening.
 
-1. **Sign, across your view.** Turn your palm toward you and hold a sign. The circle draws itself in the air above your fingertips, the world dims, a shaft of golden light opens from above, and the element is born in it. It stays right there, crowned with a halo.
+1. **Sign, across your view.** Count with your fingers, palm toward you or away. The circle draws itself in the air above your fingertips, the world dims, a shaft of golden light opens from above, and the element is born in it. It stays right there, crowned with a halo.
    - **Fire:** one finger up, like a candle
-   - **Wind:** two fingers up, held together
-   - **Water:** cupped hand, like holding water
-   - **Stone:** closed fist
+   - **Wind:** two fingers up
+   - **Water:** three fingers up
+   - **Stone:** four fingers up, thumb folded in
+   - An open or relaxed hand is never a sign (changed after the first Quest test)
 2. **Move over and sign again**, if you want: the first on the left, the next a bit further right, and so on. They form an arch joined by a golden thread. Moving on to the next sign never pushes the last one.
 3. **Swipe.** Sweep your open hand across them from left to right. Your hand catches the first and pushes it into the next, and so on, and they come together in the place of the last one. Moving back from right to left does nothing. Stop halfway and the rest stay for another swipe. When only one is left, everything goes still, then six wings of light open and reveal the new element.
-4. **Turn your palm up.** The element sinks slowly into a lotus of light in your hand. One element alone comes down without a swipe. While you hold it, it swings after your hand and leaves a trail of itself.
+4. **Open your hand.** The element sinks into a lotus of light at your palm, whichever way it faces. One element alone comes without a swipe. While you hold it, it swings after your hand and leaves a trail of itself.
 
 **Throw without merging:** with elements in the air, face your palm forward and push your hand out, fast. They all fly, one after another. The same push throws what your hand holds.
 
-**Close your hand at any step** and the magic disperses: while a circle forms, in the air, mid-swipe, during the merge, on its way down, in your hand, or while you draw a wave. One exception: with a row waiting in the air, a fist with your palm toward your face is the stone sign, so turn your palm away first.
+**Close your hand at any step** and the magic disperses: while a circle forms, in the air, mid-swipe, during the merge, on its way down, in your hand, or while you draw a wave.
 
 It should feel divine, never like a game effect. There is no vibration, so light and sound carry every beat: each one flashes, throws out rings and rays, and lights up the yard. From the last swipe to your hand takes about a second and a half. **No magic circle ever touches a hand:** it opens above your fingertips, floats around what you hold, and fades before a hand reaches it. Elements move out of the way of your sword and sword hand.
 
 **To cancel:** close your hand, wait, or press the cancel key. It fades by itself. Cancelling is free, because magic is only spent when you use the spell.
 
-Signs only count with your palm toward you and away from the slab, so fists while jogging or grabbing never cast by accident.
+Signs only count with fingers up, in view and not over the slab, and a fist is never a sign, so fists while jogging or grabbing never cast by accident.
 
 ### What you can make
 **Two elements**
@@ -218,14 +217,20 @@ One map for the whole game: a forge in the courtyard of a ruined castle, above a
 ### Tutorial: spread through the first three rounds
 Nothing moves on until you've done it, and you can't fail.
 
-1. **Your room:** pick up bronze and a pine branch and bring them to the forge. Melt, pour, shape, hammer flat, dip in water, and join it to the branch as it is.
+1. **Your room:** a flat stone and a ready handle lie by the forge. Chip the stone sharp and join them into a stone sword.
 2. **First slice:** cut your room open into the dark world.
-3. **Run:** a see-through person shows the real-life move, jogging on the spot. Copy it, run to the training dummy and cut off an arm.
-4. **Round 1:** leave the smithy. One skeleton comes alone, then more.
-5. **Back at the forge:** reheat your sword, and carve a handle.
-6. **Before round 2:** make the fire sign, turn your palm up so it comes down to you, and throw it.
-7. **Before round 3:** "What happens if you add another one?" Then it lets you find out, and shows pushing down to cancel.
-8. **After the first wizard:** smear an element on your sword, then lock it in with the crystal.
+3. **Run:** a see-through person shows the real-life move, jogging on the spot. Copy it.
+4. **One goblin:** cut it down. The ore it drops lights up: enemies carry the metal you forge with.
+5. **First real sword:** bring the ore back, melt, pour, hammer, dip, and join it to a piece of wood. The game says how it beats the stone one.
+6. **Round 1:** leave the smithy. One skeleton comes alone, then more.
+7. **Before round 2:** carve a handle. Hold up one finger, open your hand so the fire comes to it, and throw it.
+8. **Before round 3:** "What happens if you add another one?" Then it lets you find out.
+9. **After the first wizard:** smear an element on your sword, then lock it in with the crystal.
+
+It guides and never takes control: the marker and the line follow what you have done, in any order (changed Dec 27, 2026).
+
+### Between rounds
+A sign by the forge shows what you brought back and lets you choose: a new sword, a better sword, a crystal, or the fight. The next thing to use is marked, with one short line. While you work, it compares the new blade with your old one.
 
 - A see-through person or pair of hands shows the real-life move for each step. Words stay under one short line.
 - If you're stuck for 8 seconds, the hands show it again.
@@ -337,7 +342,7 @@ When you cut them, the edges glow like hot metal for a moment. Living enemies al
 - Keep every source file. A public GitHub repo for the headset prizes can then include everything.
 
 ### Other new art
-The forging box and slab, a water barrel, a sword rack, a bell, ore, four metals, four woods, three crystals, three guards, a hammer, a pickaxe, a carving knife, your gauntlets (steel and gold, with a joint in every finger so they follow your tracked hands), a training dummy, and simple looks for fifteen elements.
+The forging box and slab, a water barrel, a sword rack, ore, four metals, four woods, three crystals, three guards, a hammer, a carving knife, your gauntlets (steel and gold, with a joint in every finger so they follow your tracked hands), a training dummy, and simple looks for fifteen elements.
 
 ---
 
@@ -370,8 +375,8 @@ The forging box and slab, a water barrel, a sword rack, a bell, ore, four metals
 - **Blade hits:** check the whole path between two frames, so fast swings can't skip through.
 - **Your body:** nothing is drawn but your gauntlets. `PlayerBody` works out a head, chest and belly from the headset alone, so leaning, ducking and sidestepping really dodge. Every enemy blade and spell calls `PlayerBody.Hit`.
 - **Cuts:** split the piece that was hit along the blade's path and cap it with a glowing surface. Limit loose pieces and reuse them.
-- **Hand shapes:** both PICO and Quest track 26 points per hand. Unity turns them into a 0 to 1 curl for each finger, with a tolerance. Signs need the palm toward the face and a 0.3 second hold, with separate on and off limits so they don't flicker.
-- **Jogging:** the same app has both jogging and W A S D, so it works on a real headset and in the emulator. Watch only the headset's height and never the hands, so arms can't start, stop or slow a run. Two quick, even bounces in a row start a run, and a missed bounce stops it. One dip is a duck and a sideways move is a dodge, so neither counts. The direction follows your view slowly, so a quick glance doesn't steer you.
+- **Hand shapes:** both PICO and Quest track 26 points per hand. Unity turns them into a 0 to 1 curl for each finger, with a tolerance. Signs need the fingers pointing up in view and a 0.3 second hold, with separate on and off limits so they don't flicker.
+- **Jogging:** the same app has both jogging and W A S D, so it works on a real headset and in the emulator. Watch only the headset's height and never the hands, so arms can't start, stop or slow a run. Two even bounces in a row start a run, slow or quick, and it carries through one missed bounce. One dip is a duck and a sideways move is a dodge, so neither counts. The direction follows your view slowly, so a quick glance doesn't steer you.
 - **The pot:** one floating object that holds a list of elements. It hovers at chest height on your casting side and follows you smoothly. Opening the hand and moving it up about 10 cm adds the element.
 - **Shaping spells:** within about 20 cm of the pot, average the curl of the four fingers into three bands: tight, half, loose. Further away, the same hand makes signs instead.
 - **Cancelling:** an open palm moving down about 10 cm at the pot clears it. Sideways merges the row, or makes a wall while you hold an element, down cancels and forward throws, so check which direction is strongest and ignore unclear ones.

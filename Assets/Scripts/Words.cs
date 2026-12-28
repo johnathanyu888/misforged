@@ -27,10 +27,11 @@ public class Words : MonoBehaviour
     }
     public void Dress(Style s, int mix = 0)
     {
-        style = s; var l = Looks[(int)s]; top = l.top; low = l.low; if (s == Style.Element) { var e = Elements.All[mix]; top = Color.Lerp(e.core, Color.white, .35f); low = Color.Lerp(e.edge, e.core, .35f); float m = low.maxColorComponent; if (m < .6f) low *= .6f / Mathf.Max(m, .05f); } still = l.enter == 0; int k = l.big ? 1 : 0; var font = l.big ? Game.Now.fontBig : Game.Now.fontSmall; if (!mats[k]) { mats[k] = new Material(Game.Now.lettersMat) { mainTexture = font.atlasTexture }; mats[k].SetFloat("_GradientScale", font.atlasPadding + 1); mats[k].SetFloat("_TextureWidth", font.atlasWidth); mats[k].SetFloat("_TextureHeight", font.atlasHeight); }
+        style = s; var l = Looks[(int)s]; top = l.top; low = l.low; if (s == Style.Element) { var e = Elements.All[mix]; top = Color.Lerp(e.core, Color.white, .35f); low = Color.Lerp(e.edge, e.core, .35f); float m = low.maxColorComponent; if (m < .6f) low *= .6f / Mathf.Max(m, .05f); } still = l.enter == 0; int k = l.big ? 1 : 0; var font = l.big ? Game.Now.fontBig : Game.Now.fontSmall; if (!mats[k]) { mats[k] = new Material(Game.Now.lettersMat) { mainTexture = font.atlasTexture }; mats[k].SetFloat("_Fat", k == 1 ? .075f : .015f); mats[k].SetFloat("_GradientScale", font.atlasPadding + 1); mats[k].SetFloat("_TextureWidth", font.atlasWidth); mats[k].SetFloat("_TextureHeight", font.atlasHeight); }
         text.font = font; text.fontSharedMaterial = mats[k]; said = null;
     }
     public Color Dye { set { if (top == value) return; top = value; low = new(value.r * .84f, value.g * .80f, value.b * .74f, 1); Move(); } }
+    static readonly string[] Numbers = { "none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve" }; public static string Count(int n) => n >= 0 && n < Numbers.Length ? Numbers[n] : n.ToString();
     public void Leave() { if (gone < 0) gone = Clock; }
 
     public static void Pop(string what, Vector3 at, Style style, int mix = 0, float life = .9f)

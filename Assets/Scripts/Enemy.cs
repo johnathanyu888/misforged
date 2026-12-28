@@ -24,11 +24,22 @@ public partial class Enemy : Hittable
 
     public static Enemy Make(GameObject prefab, string who, Material hot, Player player, Rounds rounds, Vector3[] way, float grown = 1)
     {
-        var g = Instantiate(prefab, way[0], Quaternion.identity); g.name = who; g.SetActive(false); g.transform.localScale = Vector3.one * grown; var e = g.AddComponent<Enemy>(); e.kind = Kinds[who]; e.mind = Styles[who]; e.restless = e.mind.patience * Random.Range(.4f, 1); e.health = e.kind.health; e.hot = hot; e.player = player; e.target = player.GetComponent<PlayerBody>(); e.rounds = rounds; e.coat = g.GetComponent<Garment>(); e.coat.skin.updateWhenOffscreen = true;
+        var g = Instantiate(prefab, way[0], Quaternion.identity); g.name = who; g.SetActive(false); g.transform.localScale = Vector3.one * grown; var e = g.AddComponent<Enemy>(); e.kind = Kinds[who]; e.mind = Styles[who]; e.restless = e.mind.patience * Random.Range(.4f, 1); e.health = e.kind.health; e.hot = hot; e.player = player; e.target = player.GetComponent<PlayerBody>(); e.rounds = rounds; e.coat = g.GetComponent<Garment>(); e.coat.skin.updateWhenOffscreen = true; e.Wears(rounds ? rounds.round : 1);
         e.rig = new Stance(g, who); e.blades = Tip(e); for (int i = 1; i < way.Length; i++) e.path.Enqueue(way[i]); var r = e.rig; e.pose = e.from = e.ready = Stance.Ready(who); e.ground = way[0];
         Limb L(string n, Transform a, Transform b, float rad, float worth, Vector3 past = default) => new() { name = n, a = a, b = b, root = a, r = rad * r.size, worth = worth, past = past };
         e.limbs = new[] { L("Head", r.neck, r.head, .11f, 99, Vector3.up * .16f * r.size), L("Forearm", r.foreR, r.handR, .06f, 1), L("Forearm", r.foreL, r.handL, .06f, 1), L("Arm", r.armR, r.foreR, .075f, 1), L("Arm", r.armL, r.foreL, .075f, 1), L("Shin", r.shinR, r.footR, .075f, 99), L("Shin", r.shinL, r.footL, .075f, 99), L("Thigh", r.legR, r.shinR, .10f, 99), L("Thigh", r.legL, r.shinL, .10f, 99), L("Waist", r.spine, r.chest, .17f, 99), L("Chest", r.chest, r.neck, .18f, 1) };
         if (way.Length > 1) g.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(way[1] - way[0], Vector3.up)); e.body = new GameObject("Body") { layer = Sword.Stops }.AddComponent<CapsuleCollider>(); e.body.transform.SetParent(g.transform, false); e.body.center = Vector3.up * 1.05f * r.size; e.body.height = .9f * r.size; e.body.radius = .08f; e.body.excludeLayers = 1 << Ragdoll.Layer; e.Fit(); g.SetActive(true); e.Place(0); return e;
+    }
+
+    static readonly Dictionary<(string, int), Material> suits = new(); static readonly Dictionary<Mesh, Mesh> glowing = new(); public Color Suit => coat.skin.sharedMaterial.HasProperty("_Cast") ? coat.skin.sharedMaterial.GetColor("_Cast") : default;
+    void Wears(int round)
+    {
+        int tier = round < 4 ? 1 : round < 7 ? 2 : 3; if (kind.name == "Knight") { if (!suits.TryGetValue((kind.name, tier), out var m) || !m) { m = new Material(coat.skin.sharedMaterial); var c = tier == 1 ? new Color(.46f, .36f, .29f, .92f) : tier == 2 ? new Color(1.25f, 1.30f, 1.40f, .85f) : new Color(.62f, 1.05f, 1.75f, .85f); m.SetColor("_Cast", c); suits[(kind.name, tier)] = m; } coat.skin.sharedMaterial = m; }
+        if (kind.name != "Goblin" || round < 7) return; var skin = coat.skin; var from = skin.sharedMesh; if (!glowing.TryGetValue(from, out var lit) || !lit)
+        {
+            lit = Instantiate(from); lit.name = from.name; var hand = System.Array.FindIndex(skin.bones, b => b && (b.name == "RightHand" || b.name.EndsWith(":RightHand") || b.name.EndsWith("_RightHand"))); var v = lit.vertices; var w = lit.boneWeights; var c = lit.colors; if (c.Length != v.Length) c = Enumerable.Repeat(Color.white, v.Length).ToArray(); var to = skin.bones[hand].worldToLocalMatrix * skin.transform.localToWorldMatrix; for (int i = 0; i < v.Length; i++) if (w[i].boneIndex0 == hand) { float far = Vector3.Scale(to.MultiplyPoint3x4(v[i]), skin.bones[hand].lossyScale).magnitude; c[i].a = Mathf.Max(c[i].a, Mathf.InverseLerp(.13f, .30f, far) * .75f); } lit.colors = c; glowing[from] = lit;
+        }
+        skin.sharedMesh = lit; if (!suits.TryGetValue(("Goblin", 3), out var moon) || !moon) { moon = new Material(skin.sharedMaterial); moon.SetFloat("_Moon", 1); suits[("Goblin", 3)] = moon; } skin.sharedMaterial = moon;
     }
 
     static float Tip(Enemy e)

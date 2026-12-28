@@ -19,7 +19,7 @@ public class QuestBuilder : IProcessSceneWithReport, IPreprocessBuildWithReport,
 
     public static void Apk()
     {
-        const string file = "Builds/Misforged-Quest3.apk"; var all = XRGeneralSettingsPerBuildTarget.XRGeneralSettingsForBuildTarget(BuildTargetGroup.Android).AssignedSettings; var before = all.activeLoaders.ToList(); quest = true;
+        const string file = "Builds/Misforged-Quest3.apk"; var all = XRGeneralSettingsPerBuildTarget.XRGeneralSettingsForBuildTarget(BuildTargetGroup.Android).AssignedSettings; var before = all.activeLoaders.ToList(); quest = true; string old = PlayerSettings.bundleVersion; PlayerSettings.bundleVersion = Game.Version;
         try
         {
             Directory.CreateDirectory("Assets/XR/Loaders"); const string at = "Assets/XR/Loaders/OpenXRLoader.asset"; var loader = AssetDatabase.LoadAssetAtPath<OpenXRLoader>(at); if (!loader) { loader = ScriptableObject.CreateInstance<OpenXRLoader>(); AssetDatabase.CreateAsset(loader, at); }
@@ -29,7 +29,7 @@ public class QuestBuilder : IProcessSceneWithReport, IPreprocessBuildWithReport,
             var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(), locationPathName = file, target = BuildTarget.Android }).summary;
             Debug.Log($"MISFORGED quest: APK {r.result}, {r.totalSize / 1048576} MB, {r.totalErrors} errors"); if (r.result != BuildResult.Succeeded) throw new System.Exception("Quest build failed");
         }
-        finally { quest = false; all.TrySetLoaders(before); AssetDatabase.SaveAssets(); }
+        finally { quest = false; PlayerSettings.bundleVersion = old; all.TrySetLoaders(before); AssetDatabase.SaveAssets(); }
     }
 
     public void OnPreprocessBuild(BuildReport report) { foreach (var p in PluginImporter.GetAllImporters()) if (quest && p.isNativePlugin && p.assetPath.Contains("com.bytedance.pico")) p.SetIncludeInBuildDelegate(_ => false); else if (p.assetPath.EndsWith("LoaderForUnitySDK.aar")) p.SetIncludeInBuildDelegate(_ => !quest); }

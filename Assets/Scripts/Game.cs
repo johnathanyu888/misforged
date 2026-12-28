@@ -5,7 +5,8 @@ using UnityEngine;
 public class Game : MonoBehaviour
 {
     public Mesh sword, walls; public Material swordMat, gauntletMat, skin, hot, streak, propsRaw, bladeMat, slabMat, spellMat, timberMat, moonMat, ghostMat, pageMat, riftMat, tearMat, edgeMat, haloMat, auraMat, essenceMat, graceMat, shadeMat, smeltMat, lettersMat; public TMPro.TMP_FontAsset fontBig, fontSmall; public GameObject gauntlet; public GameObject[] foes; public Mesh[] props;
-    public static Game Now { get; private set; } public Player player; public Rounds rounds; public Bell bell; public Forge forge; public Cuttable dummy; public Magic magic; public Tutor tutor; public Menu menu; public Smithy smithy; public Dragon Boss { get; private set; } public bool Dragon => Boss; public World world { get; private set; }
+    public const string Version = "0.2.0";
+    public static Game Now { get; private set; } public Player player; public Rounds rounds; public Forge forge; public Cuttable dummy; public Magic magic; public Tutor tutor; public Menu menu; public Smithy smithy; public Guide guide; public Board board; public Dragon Boss { get; private set; } public bool Dragon => Boss; public World world { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin() { if (FindFirstObjectByType<World>()) Instantiate(Resources.Load<Game>("Game")).name = "Game"; }
@@ -21,17 +22,17 @@ public class Game : MonoBehaviour
         var solid = new GameObject("Walls") { layer = Sword.Stops }.AddComponent<MeshCollider>(); solid.transform.SetParent(transform); solid.sharedMesh = walls;
         var p = player = FindFirstObjectByType<PlayerBody>().gameObject.AddComponent<Player>(); p.sword = Sword.Make(sword, swordMat); p.right = new Hand(false, Gauntlet.Make(gauntlet, gauntletMat, skin, false)); p.left = new Hand(true, Gauntlet.Make(gauntlet, gauntletMat, skin, true)); Effects.Make(transform, streak, p.sword, p);
         var scene = FindObjectsByType<MeshFilter>(FindObjectsSortMode.None); GameObject Find(string n) => scene.First(m => m.name == n).gameObject; dummy = Dummy(Find("TrainingDummy"), hot);
-        rounds = Rounds.Make(this, p); rounds.transform.SetParent(transform); bell = Find("Bell").AddComponent<Bell>(); rounds.Dropped += (what, at) => Drop(what, at);
+        rounds = Rounds.Make(this, p); rounds.transform.SetParent(transform); if (GameObject.Find("Bell") is { } bell) Destroy(bell); rounds.Dropped += (what, at) => Drop(what, at);
         forge = p.forge = Forge.Make(this, p, new[] { "ForgingSlab", "ForgingBox", "MoltenPool", "SwordRack" }.ToDictionary(n => n, Find)); forge.transform.SetParent(transform); magic = p.magic = Magic.Make(p, rounds); magic.transform.SetParent(transform); rounds.Won += n => forge.Gather(n); world.Woken(rounds.round - 1); rounds.Lost += forge.Shatter; p.sword.Broke += () => { Effects.Now?.Burst(p.sword.transform.TransformPoint(p.sword.tip * .5f), new(2.6f, 2.2f, 1.6f), 60, 3, .008f, .4f); Hint.Say("Your sword broke. Its metal is back at the forge."); forge.Shatter(); };
         p.sword.Snapped += at => { Sounds.Now?.Play("break", at); Hint.Say("Your blade snapped! Fight on with the stump, or reforge it.", 4, Style.Crit); forge.Kept(); };
         rounds.Swung += e => { var to = Vector3.ProjectOnPlane(e.transform.position - p.Head, Vector3.up); if (Save.Now.settings.subtitles && Vector3.Angle(to, Vector3.ProjectOnPlane(p.Aiming, Vector3.up)) > 80) Hint.Say("Behind you!", 1.2f, Style.Crit); };
-        rounds.Began += n => Hint.Say(n == Rounds.Last ? "The Dragon" : n > Rounds.Last ? "Endless" : "Round " + n, 2.6f, Style.Banner); rounds.Lost += () => magic.Cancel(); rounds.Lost += () => Hint.Say("You fell", 2.8f, Style.Banner); rounds.Won += n => { world.Woken(n, true); Hint.Say(n == Rounds.Last ? "Dragonslayer" : "Round won", 3, Style.Banner); if (n < World.Wakes.Length) Hint.Say(World.Wakes[n] + ".", 4); };
-        Sounds.Make(this); Shadows.Make(transform, shadeMat, this); Comfort.Make(this); tutor = Tutor.Make(this); menu = Menu.Make(this); smithy = Smithy.Make(this); Bar.Make(this); p.rune = Rune.Make(p);
+        rounds.Began += n => Hint.Say(n == Rounds.Last ? "The Dragon" : n > Rounds.Last ? "Endless" : "Round " + Words.Count(n), 2.6f, Style.Banner); rounds.Lost += () => magic.Cancel(); rounds.Lost += () => Hint.Say("You fell", 2.8f, Style.Banner); rounds.Won += n => { world.Woken(n, true); Hint.Say(n == Rounds.Last ? "Dragonslayer" : "Round won", 3, Style.Banner); if (n < World.Wakes.Length) Hint.Say(World.Wakes[n] + ".", 4); };
+        Sounds.Make(this); Shadows.Make(transform, shadeMat, this); Comfort.Make(this); guide = Guide.Make(this); tutor = Tutor.Make(this); menu = Menu.Make(this); smithy = Smithy.Make(this); board = Board.Make(this); Finder.Make(this); Bar.Make(this); p.rune = Rune.Make(p);
     }
     void Start()
     {
-        var s = Save.Now; rounds.round = s.round; world.Woken(s.round - 1); foreach (int k in s.known) magic.known.Add(k); foreach (var d in s.swords) if (d.Build()) forge.rack.Add(d); if (s.held >= 0 && s.held < s.swords.Count && forge.rack.Contains(s.swords[s.held])) player.Wield(s.swords[s.held]); forge.Hang(); Apply();
-        rounds.Won += _ => Keep(); forge.Changed += Keep; magic.Found += _ => Keep(); if (Save.On && tutor.Fresh) tutor.Begin(); else if (!player.Hands) Hint.Say($"W A S D walk, hold the left button and drag to slash, {Binds.Name(Act.Stab)} stab, {Binds.Name(Act.Grab)} grab\n1 2 3 4 make magic, {Binds.Name(Act.Throw)} throw it, {Binds.Name(Act.Wave)} wave, {Binds.Name(Act.Smear)} onto the sword, M menu", 9);
+        player.Ready_(); var s = Save.Now; rounds.round = s.round; world.Woken(s.round - 1); foreach (int k in s.known) magic.known.Add(k); foreach (var d in s.swords) if (d.Build()) forge.rack.Add(d); if (s.held >= 0 && s.held < s.swords.Count && forge.rack.Contains(s.swords[s.held])) player.Wield(s.swords[s.held]); forge.Hang(); Apply();
+        rounds.Won += _ => Keep(); forge.Changed += Keep; magic.Found += _ => Keep(); if (Save.On && tutor.Fresh) tutor.Begin(); else if (!player.Hands && (!Application.isMobilePlatform || Pad.Emulator) && UnityEngine.InputSystem.InputSystem.GetDevice<UnityEngine.InputSystem.XR.XRHMD>() == null) Hint.Say($"W A S D walk, hold the left button and drag to slash, {Binds.Name(Act.Stab)} stab, {Binds.Name(Act.Grab)} grab\n1 2 3 4 make magic, {Binds.Name(Act.Throw)} throw it, {Binds.Name(Act.Wave)} wave, {Binds.Name(Act.Smear)} onto the sword, M menu", 9);
     }
     void Keep() { var s = Save.Now; s.round = rounds.round; s.known = magic.known.ToList(); s.swords = forge.rack.ToList(); s.held = forge.rack.IndexOf(player.sword.Data); Save.Write(); }
     void OnApplicationPause(bool away) { if (away && magic) Keep(); }
@@ -50,7 +51,7 @@ public class Game : MonoBehaviour
     }
 
     public void Plain() { var d = SwordData.Plain(0); d.name = "Old sword"; player.sword.Wear(d, this); }
-    public void SendDragon() { Boss = global::Dragon.Make(Foe("Dragon"), hot, player, rounds, new(0, 0, Tuning.DragonHome)); var d = Boss; d.Fell += () => Drop("Bright", d.Heart); }
+    public void SendDragon() { Boss = global::Dragon.Make(Foe("Dragon"), hot, player, rounds, new(0, 0, Tuning.DragonHome)); var d = Boss; d.Fell += () => Drop("Bright", d.Heart); Sounds.Now?.Beast(d); }
     public void EndDragon() { if (Boss) Destroy(Boss.gameObject); Boss = null; }
 
     public static Cuttable Dummy(GameObject g, Material hot)

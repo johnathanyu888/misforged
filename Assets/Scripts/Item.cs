@@ -5,7 +5,7 @@ public class Item : MonoBehaviour
 {
     public static readonly List<Item> All = new();
     public string kind; public Hand by; public Vector3 grip; public Quaternion rest = Quaternion.identity; public Vector3 home; public Quaternion homeTurn; public bool tool;
-    public bool shaft, keep; public float thick = .015f, slant = Gauntlet.Sword; public System.Func<Item, bool> Put;
+    public bool shaft, keep, guided, jaws; public float rich = 1; public float thick = .015f, slant = Gauntlet.Sword; public System.Func<Item, bool> Put;
     public Rigidbody body; float flying;
     public Hand called; public float free = -9;
 
@@ -32,8 +32,8 @@ public class Item : MonoBehaviour
         var flat = Vector3.ClampMagnitude(new(home.x, 0, home.z), 8); transform.position = home = new(flat.x, Mathf.Max(home.y, .3f), flat.z); Loosen(Vector3.zero, Vector3.zero);
     }
 
-    public void Take(Hand h) { if (called != null) { called.call = null; called = null; } by = h; h.held = this; set = null; Near(h); flying = .16f; vel = spin = Vector3.zero; if (keep) rest = Quaternion.Inverse(h.turn) * transform.rotation; if (own) Firm(false); }
-    public void Light(Material halo) { foreach (var r in GetComponentsInChildren<MeshRenderer>()) { var m = new List<Material>(r.sharedMaterials); m.RemoveAll(x => x == Game.Now.haloMat); if (halo) m.Add(halo); r.sharedMaterials = m.ToArray(); } }
+    public void Take(Hand h) { if (called != null) { called.call = null; called = null; } by = h; h.held = this; set = null; Sounds.Now?.Play("grab", h.palm, .7f); Near(h); flying = .16f; vel = spin = Vector3.zero; if (keep) rest = Quaternion.Inverse(h.turn) * transform.rotation; if (own) Firm(false); }
+    public void Light(Material halo) { foreach (var r in GetComponentsInChildren<MeshRenderer>()) { var m = new List<Material>(r.sharedMaterials); m.RemoveAll(x => x == Game.Now.haloMat); if (guided) halo = Game.Now.haloMat; if (halo) m.Add(halo); r.sharedMaterials = m.ToArray(); } }
     public void Call(Hand h) { called = h; h.call = this; snag = 0; since = Time.time; Loosen(Vector3.zero, Vector3.zero); own.useGravity = false; }
     float since; public void Uncall() { if (called != null) called.call = null; called = null; free = Time.time; if (!own) return; own.useGravity = true; own.linearVelocity = Vector3.ClampMagnitude(own.linearVelocity, 3); }
     void FixedUpdate()
@@ -51,7 +51,7 @@ public class Item : MonoBehaviour
         var eye = Game.Now.player.Head; var mid = Middle; if (Physics.Linecast(eye, mid, out var hit, 1 << Sword.Stops)) transform.position += hit.point + hit.normal * .08f - mid;
         Loosen(Vector3.ClampMagnitude(vel, 12), Vector3.ClampMagnitude(spin, 25));
     }
-    Vector3 Middle => own ? transform.position + transform.rotation * own.centerOfMass : transform.position;
+    public Vector3 Middle => own ? transform.position + transform.rotation * own.centerOfMass : transform.position;
     void Feel(float dt)
     {
         if (!own || by == null || dt <= 0) return; var c = Middle; var turn = transform.rotation;
@@ -64,6 +64,11 @@ public class Item : MonoBehaviour
         if (Time.time < knocked || c.contactCount == 0) return; var p = c.GetContact(0); float v = Mathf.Abs(Vector3.Dot(c.relativeVelocity, p.normal)); if (v < .5f) return; knocked = Time.time + .12f; Sounds.Now?.Play(voice, p.point, Mathf.Clamp(Mathf.Sqrt(.5f * own.mass * v * v) * .22f, .05f, 1));
     }
 
+    public float Gap(Vector3 at)
+    {
+        float d = (transform.TransformPoint(grip) - at).magnitude; if (pair > 0) d = Mathf.Min(d, (transform.TransformPoint(new(-grip.x, grip.y, grip.z)) - at).magnitude); if (shell != null) foreach (var c in shell) if (c && c.enabled) d = Mathf.Min(d, ((c is MeshCollider { convex: false } ? c.bounds.ClosestPoint(at) : c.ClosestPoint(at)) - at).magnitude); return d;
+    }
+    public static Item Touch(Hand h, float room = .10f) { Item best = null; var at = h.palm + h.Facing * .03f; foreach (var i in All) { if (i.by != null || i.on || i.called != null || (i.transform.position - at).sqrMagnitude > 1) continue; float d = i.Gap(at); if (d < room) { room = d; best = i; } } return best; }
     public static Item Reach(Vector3 from, Vector3 way, float far, float wide = 24)
     {
         Item best = null; float score = 1e9f; foreach (var i in All) { if (i.by != null) continue; var to = i.transform.position - from; float d = to.magnitude; if (d > far) continue; float off = d < .18f ? 0 : Vector3.Angle(way, to); if (off > wide) continue; float s = off + d * 6; if (s < score) { score = s; best = i; } } return best;

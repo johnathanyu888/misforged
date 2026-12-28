@@ -1,6 +1,6 @@
 Shader "Misforged/Blade"
 {
-    Properties { _Heat ("Heat", Range(0,1)) = 0 _Flat ("Lies on the slab", Range(0,1)) = 0 _Magic ("Element light", Color) = (0,0,0,0) _Glow ("Rune light", Color) = (0,0,0,0) _Burn ("Burned away", Range(0,1)) = 0 _Worn ("Cracked", Range(0,1)) = 0 _Folds ("Times dipped", Float) = 1 _CoatA ("Painted 1", Vector) = (1,1,1,1) _CoatB ("Painted 2", Vector) = (1,1,1,1) _CoatC ("Painted 3", Vector) = (1,1,1,1) _CoatD ("Painted 4", Vector) = (1,1,1,1) _CoatY ("Where the blade starts, one over its length", Vector) = (0,1,0,0) _Quench ("Water line, way, soaked", Vector) = (9,1,0,0) }
+    Properties { _Heat ("Heat", Range(0,1)) = 0 _Flat ("Lies on the slab", Range(0,1)) = 0 _Magic ("Element light", Color) = (0,0,0,0) _Glow ("Rune light", Color) = (0,0,0,0) _Burn ("Burned away", Range(0,1)) = 0 _Worn ("Cracked", Range(0,1)) = 0 _Folds ("Times dipped", Float) = 1 _Stone ("Knapped stone", Range(0,1)) = 0 _CoatA ("Painted 1", Vector) = (1,1,1,1) _CoatB ("Painted 2", Vector) = (1,1,1,1) _CoatC ("Painted 3", Vector) = (1,1,1,1) _CoatD ("Painted 4", Vector) = (1,1,1,1) _CoatY ("Where the blade starts, one over its length", Vector) = (0,1,0,0) _Quench ("Water line, way, soaked", Vector) = (9,1,0,0) }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" } Cull Off
@@ -12,7 +12,7 @@ Shader "Misforged/Blade"
             #pragma multi_compile_instancing
             #include "Misforged.hlsl"
             static const float3 FORGE = float3(10, 1.7, 0); static const half3 FIRELIT = half3(1.70, 1.42, 1.22);
-            CBUFFER_START(UnityPerMaterial) float4 _Quench, _CoatY; half4 _CoatA, _CoatB, _CoatC, _CoatD, _Magic, _Glow; half _Heat, _Flat, _Burn, _Worn, _Folds; CBUFFER_END
+            CBUFFER_START(UnityPerMaterial) float4 _Quench, _CoatY; half4 _CoatA, _CoatB, _CoatC, _CoatD, _Magic, _Glow; half _Heat, _Flat, _Burn, _Worn, _Folds, _Stone; CBUFFER_END
             struct A { float4 p : POSITION; half3 n : NORMAL; half4 c : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 p : SV_POSITION; half4 c : COLOR; half3 n : TEXCOORD0; float3 ws : TEXCOORD1; float3 os : TEXCOORD2; UNITY_VERTEX_OUTPUT_STEREO };
             V vert(A i) { V o; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o); o.ws = TransformObjectToWorld(i.p.xyz); o.p = TransformWorldToHClip(o.ws); o.n = TransformObjectToWorldNormal(i.n); o.os = i.p.xyz; o.c = i.c; return o; }
@@ -39,6 +39,11 @@ Shader "Misforged/Blade"
                 cold += f0 * brush * (shine * 2.6 * moonC + Streak(along, n, v, SUN) * 1.8 * sunC + warmth * 2.2 * FIRELIT); cold += f0 * (pow(saturate(dot(r, MOON)), 140) * 3.0 * moonC + pow(saturate(dot(r, SUN)), 90) * 2.6 * sunC + pow(saturate(dot(r, f)), 70) * fire * C_FIRE * 1.5); [unroll] for (int k = 0; k < 2; k++) { float3 e = float3(k ? 4.14 : -4.14, 1.75, 6.13) - i.ws; half ed = dot(e, e); cold += f0 * pow(saturate(dot(r, e / sqrt(ed))), 40) * FIRELIT * _MfWake.w * 1.4 / (1 + ed * 0.3); }
                 half bevel = smoothstep(0.46, 0.54, thin), lip = bevel * (1 - smoothstep(0.56, 0.72, thin)); cold += solid * ((thin * thin * 0.55 + lip * 0.75) * half3(0.26, 0.29, 0.35) * (0.4 + 0.6 * open) + bevel * (shine * 0.8 * moonC + warmth * 0.6 * FIRELIT));
                 half chip = smoothstep(0.06, 0.0, abs(Lumps(q * float3(48, 30, 48)) - 0.5)) * smoothstep(0.35, 1, _Worn + 0.35 * Lumps(q * 14)) ; cold *= 1 - 0.85 * chip;
+                if (_Stone > 0.5)
+                {
+                    float3 fx = ddx(i.ws), fy = ddy(i.ws), flat_ = normalize(cross(fy, fx)); flat_ *= dot(flat_, v) < 0 ? -1 : 1; float cell = Lumps(q * 34), facet = Lumps(q * float3(95, 60, 95)); float3 m = normalize(lerp(n, flat_, 0.55) + 0.55 * float3(cell - 0.5, 0, facet - 0.5)); half grain = Lumps(q * 420), band2 = Lumps(q * float3(22, 6, 22)); half3 rock = lerp(half3(0.105, 0.110, 0.125), half3(0.30, 0.295, 0.28), band2 * 0.55 + thin * 0.55) * (0.72 + 0.5 * grain); float3 h2 = normalize(f + v);
+                    cold = rock * (saturate(dot(m, MOON)) * moonC * 1.1 + saturate(dot(m, SUN)) * sunC + C_AMB * 1.6 + saturate(dot(m, f)) * fire * C_FIRE * 0.9) + pow(saturate(dot(m, h2)), 22) * fire * 0.20 * FIRELIT + pow(saturate(dot(m, normalize(MOON + v))), 26) * 0.14 * moonC;
+                }
                 float t = _Time.y; half crust = Lumps(q * 34) * 0.6 + Lumps(q * 95) * 0.4, crack = smoothstep(0.11, 0.015, abs(crust - 0.5)), core = saturate(i.c.a * 3.2), chill = 1 - smoothstep(0.80, 1.0, heat);
                 half scale = smoothstep(0, 0.14, heat), temper = smoothstep(0, 0.06, heat) * (1 - smoothstep(0.14, 0.36, heat)); cold = cold * lerp(half3(1, 1, 1), half3(0.20, 0.20, 0.22), scale) + temper * thin * half3(0.012, 0.035, 0.070);
                 half warm = heat + 0.06 * core - (1 - core) * lerp(0.03, 0.24, chill) - (1 - crack) * (0.25 + crust) * lerp(0.03, 0.27, chill) + crack * core * chill * 0.05;

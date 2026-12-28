@@ -100,7 +100,7 @@ public static class GameTest
     {
         var feet = me.GetComponent<CharacterController>(); void Put(Vector3 at) { feet.enabled = false; me.transform.position = at; feet.enabled = true; }
         bool Clear() => !Physics.CheckCapsule(me.transform.position + Vector3.up * .4f, me.transform.position + Vector3.up * 1.4f, .27f, 1 << Sword.Stops); int stopped = 0;
-        foreach (var name in new[] { "ForgingSlab", "WaterBarrel", "SwordRack", "Bell", "TrainingDummy" })
+        foreach (var name in new[] { "ForgingSlab", "WaterBarrel", "SwordRack", "TrainingDummy" })
         {
             var thing = GameObject.Find(name); var at = name == "TrainingDummy" ? thing.transform.position : thing.GetComponent<Renderer>().bounds.center; at.y = 0; var way = at.normalized; Put(at - way * 2.2f); if (!Clear()) Debug.Log($"MISFORGED walls: the test starts inside something near {name}");
             float near = 9; for (int i = 0; i < 200; i++) { me.Step(way * .03f); near = Mathf.Min(near, (me.transform.position - at).magnitude); } Debug.Log($"MISFORGED walls: got within {near:F2} m of the middle of {name}"); Check(near > .4f && Clear(), $"you can't walk through the {name}");

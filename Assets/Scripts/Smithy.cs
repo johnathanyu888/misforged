@@ -38,6 +38,7 @@ public class Smithy : MonoBehaviour
     public void Return(bool ready) { Close(); left = won = -1; player.Travel(Stand, game.forge.top.position); Ready = true; Inside = true; if (!ready) Hint.Say("Your sword shattered. Its metal is back at the forge.", 5); }
     public void Arm() { Ready = true; Inside = From(player.Head) < In; if (!Inside) Count(); }
     void Count() { if (left < 0 && !rounds.Fighting && Ready) { left = Delay; told = 0; Close(); } }
+    public void Go() { Ready = true; Close(); Leave(); }
     void Leave() { tear = null; player.Travel(Yard, Yard + Vector3.forward); Inside = false; Count(); }
 
     void Update()
@@ -47,7 +48,7 @@ public class Smithy : MonoBehaviour
         if (won >= 0 && idle) { won += dt; if (won > 3.2f && !tear && !Inside) { Hint.Say("Cut this rift to return to the smithy, or follow the lights.", 6); var to = Vector3.ProjectOnPlane(player.Aiming, Vector3.up).normalized; tear = Tear.Make(player.Head + to * 1.35f, player.Head, true, () => Return(true)); won = -1; } }
         Lights(idle && !Ready && !Inside); if (!idle || held) { left = -1; return; }
         if (Inside && !was || Inside && !Ready) { if (left > 0) Hint.Say("Safe in the smithy. Leave when you are ready.", 3); if (!Ready && tear) Close(); left = won = -1; Ready = true; }
-        if (!Inside && Ready) Count(); if (left > 0) { left -= dt; int n = Mathf.CeilToInt(left); if (n != told && n > 0) { told = n; Hint.Say("Raid in " + n, 1.4f, Style.Banner); game.bell.Ring(7); } if (left <= 0) { left = -1; rounds.Begin(); } return; }
+        if (!Inside && Ready) Count(); if (left > 0) { left -= dt; int n = Mathf.CeilToInt(left); if (n != told && n > 0) { told = n; Hint.Say("Raid in " + Words.Count(n), 1.4f, Style.Banner); Sounds.Now?.Play("thump", game.player.Head, 1, .7f); } if (left <= 0) { left = -1; rounds.Begin(); } return; }
         if (!Inside || !Ready) return; bool free = player.Armed && !player.Off.held; still = free && Vector3.ProjectOnPlane(player.Head - stood, Vector3.up).magnitude < .35f ? still + dt : 0; if (still == 0) stood = player.Head; if (player.jogs) { if (tear) Close(); return; }
         if (free && still > 3 && !tear) { var to = Vector3.ProjectOnPlane(Yard - player.Head, Vector3.up).normalized; tear = Tear.Make(player.Head + to * 1.25f, player.Head, false, Leave); Hint.Say("Cut the rift when you are ready to fight.", 5); } else if (tear && (!free || (tear.transform.position - player.Head).magnitude > 2.4f)) Close();
     }

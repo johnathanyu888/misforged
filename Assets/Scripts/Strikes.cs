@@ -100,7 +100,7 @@ public partial class Effects
         var (pos, rot) = sword.Drawn; heat = Mathf.Max(0, heat - dt * 1.6f); if (dt <= 0) return;
         if (started && (sword.live || sword.Flying))
         {
-            Vector3 now = pos + rot * sword.tip, past = lastPos + lastRot * sword.tip; float speed = (now - past).magnitude / dt, bright = Mathf.InverseLerp(3, 8, speed), force = Mathf.InverseLerp(5, 15, speed * Mathf.Sqrt(sword.Heft)); if (speed > 7 && !loud) { loud = true; Sounds.Now?.Play("swing", pos, Mathf.InverseLerp(4, 14, speed)); } else if (speed < 3.5f) loud = false;
+            Vector3 now = pos + rot * sword.tip, past = lastPos + lastRot * sword.tip; float speed = (now - past).magnitude / dt, bright = Mathf.InverseLerp(3, 8, speed), force = Mathf.InverseLerp(5, 15, (speed + Mathf.Clamp01(Game.Now.player.Pace) * 2.2f) * Mathf.Sqrt(sword.Heft)); if (speed > 7 && !loud) { loud = true; Sounds.Now?.Play("swing", pos, Mathf.InverseLerp(4, 14, speed)); } else if (speed < 3.5f) loud = false;
             Dye(force); for (int i = 1; i <= 5; i++) { float k = i / 5f; var p = Vector3.Lerp(lastPos, pos, k); var q = Quaternion.Slerp(lastRot, rot, k); Lay(mine, p + q * Vector3.Lerp(sword.hilt, sword.tip, Mathf.Lerp(.42f, .12f, Mathf.Lerp(forced, force, k))), p + q * sword.tip, Time.time - dt * (1 - k), bright * (Game.Now && Game.Now.magic && Game.Now.magic.OnBlade > 0 ? .30f : 1) * Mathf.Lerp(.5f, 1.05f, Mathf.Lerp(forced, force, k))); } forced = force;
             for (float n = dt * bright * (force * 60 + heat * 90) + Random.value; n > 1; n--) Add(Vector3.Lerp(pos + rot * sword.hilt, now, Random.Range(.45f, 1)) + Random.insideUnitSphere * .01f, (now - past) / dt * Random.Range(.12f, .40f) + Random.insideUnitSphere * .6f, heat > .25f ? C(3.1f, 1.1f, .2f) : Dim(mine.body, 1.4f), Random.Range(.25f, .6f), Random.Range(.002f, .004f), Glow, true);
         }
@@ -114,7 +114,7 @@ public partial class Effects
 
     Feel Touched(Vector3 at, out Hittable what)
     {
-        what = null; foreach (var h in Hittable.All) if (h && h.Where == at) { what = h; break; } if (what is Enemy e) return e.frozen > 0 ? Ice : e.Bleeds ? Meat : e.kind.name switch { "Skeleton" => Bone, "Goblin" => Oak, "Bandit" => Cloth, "Wizard" => Ice, _ => Plate }; return what switch { Dragon => Scale, Cuttable => Straw, Bell => Bronze, Spell => Air, _ => Rock };
+        what = null; foreach (var h in Hittable.All) if (h && h.Where == at) { what = h; break; } if (what is Enemy e) return e.frozen > 0 ? Ice : e.Bleeds ? Meat : e.kind.name switch { "Skeleton" => Bone, "Goblin" => Oak, "Bandit" => Cloth, "Wizard" => Ice, _ => Plate }; return what switch { Dragon => Scale, Cuttable => Straw, Spell => Air, _ => Rock };
     }
     void Swung(Hit hit, Vector3 at, Vector3 way) { fromSword = true; Land(hit, at, way); fromSword = false; }
     bool Perfect(Vector3 way) { if (!fromSword || way.magnitude < 7.5f || !sword.Body) return false; var q = sword.Body.rotation; float off = Vector3.Angle(Vector3.ProjectOnPlane(way, q * Vector3.up), q * Vector3.right); return Mathf.Min(off, 180 - off) < 14; }
@@ -198,7 +198,7 @@ public partial class Effects
         if (w.side < .5f && low < 1.0f) { if (tone.heavy > .8f) Slam(at, .75f + .35f * tone.heavy * scale, e.kind.name == "HauntedArmor"); else Ground(at, .22f, Dirt, 6); } else if (tone.heavy > .8f) Ground(e.transform.position + e.transform.forward * .9f, .45f, Dirt, 9);
     }
     static float Ripe(Watch w) => w.e.Nearing;
-    void Loosed(Enemy e, int side) => Launched(e.Brew > 0 ? e.Brew : Elements.Fire, e.CastHand, player.Head - e.CastHand, 1);
+    void Loosed(Enemy e, int side) => Launched(e.Brew > 0 ? e.Brew : Elements.Fire, e.CastHand, player.Head - e.CastHand, 1, true);
     void Warn(Watch w)
     {
         var e = w.e; if (!e || e.Now != Enemy.State.Winding || e.kind.name == "Wizard" && e.Brew > 0) return; var tone = Tones[e.kind.name]; float k = Ripe(w); Vector3 hand = e.rig.handR.position, tip = hand + e.rig.Weapon * e.Blades; Incoming(ref w.arc, tip, e.Chest, player.Head + Vector3.down * .30f + Flat(e.Chest - player.Head).normalized * .42f, tone.light, k, .030f + .022f * tone.heavy); Cue(tip, k, .20f + .08f * tone.heavy);
@@ -287,9 +287,9 @@ public partial class Effects
         if (way.y > -.05f) return; float far = mouth.y / -way.y; if (far > 11 || blowing < far / 11) return; var hit = mouth + way * far; hit.y = 0; for (float n = dt * 20 + Random.value; n > 1; n--) { var q = Random.insideUnitCircle; Add(hit + new Vector3(q.x * .5f, .1f, q.y * .5f), Flat(way) * Random.Range(.6f, 2.6f) + new Vector3(q.x, Random.Range(.4f, 1.4f), q.y), C(1.6f, .62f, .14f), Random.Range(.35f, .7f), Random.Range(.14f, .28f), Flame); } if ((charred -= dt) > 0) return; charred = .13f; Floor(Scorch, hit + Flat(Random.insideUnitSphere) * .15f, Random.Range(.55f, .85f), Ember, Soot, .9f, 6, 1.15f, 3);
     }
 
-    public void Launched(int mix, Vector3 at, Vector3 way, float power)
+    public void Launched(int mix, Vector3 at, Vector3 way, float power, bool foe = false)
     {
-        way = way.sqrMagnitude > .01f ? way.normalized : Vector3.forward; var e = Elements.All[mix]; var x = Vector3.Cross(Vector3.up, way); x = (x.sqrMagnitude > .01f ? x.normalized : Vector3.right) * .125f; var core = Dim(Color.Lerp(e.core, e.edge, .2f), 2.2f); int many = (mix & 1) + (mix >> 1 & 1) + (mix >> 2 & 1) + (mix >> 3 & 1); Put(true, Sigil, at + way * 1.0f, x, Vector3.Cross(way, x), Violet, core, 2 + many, .32f, 1.5f + .2f * power); Put(true, Sigil, at + way * 1.5f, x * .6f, Vector3.Cross(way, x) * .6f, Dim(Violet, .8f), core, 2 + many, .26f, 1.9f);
+        way = way.sqrMagnitude > .01f ? way.normalized : Vector3.forward; var e = Elements.All[mix]; var x = Vector3.Cross(Vector3.up, way); x = (x.sqrMagnitude > .01f ? x.normalized : Vector3.right) * .125f; var core = Dim(Color.Lerp(e.core, e.edge, .2f), 2.2f); int many = (mix & 1) + (mix >> 1 & 1) + (mix >> 2 & 1) + (mix >> 3 & 1); Put(true, Sigil, at + way * (foe ? .7f : 1.0f), x, Vector3.Cross(way, x), Violet, core, 2 + many, .32f, 1.5f + .2f * power); Put(true, Sigil, at + way * 1.5f, x * .6f, Vector3.Cross(way, x) * .6f, Dim(Violet, .8f), core, 2 + many, .26f, 1.9f);
         Hoop(at + way * .95f, way, .07f, Dim(core, .8f), .22f, 4.5f); if (Blink(.2f)) Add(at, way * .22f, Dim(core, .8f), .09f, .08f, Flash); for (int i = 0; i < 14; i++) Add(at + Random.insideUnitSphere * .05f, way * Random.Range(2f, 6) + Random.insideUnitSphere * 1.2f, Dim(core, 1.2f), Random.Range(.2f, .45f), .005f, Glow);
     }
     readonly List<(int mix, Vector3 at, Vector3 n, float k, float wide)> glyphs = new(); public void Glyph(int mix, Vector3 at, Vector3 n, float k, float wide) => glyphs.Add((mix, at, n, k, wide));

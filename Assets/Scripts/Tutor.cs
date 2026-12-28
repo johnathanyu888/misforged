@@ -3,37 +3,32 @@ using UnityEngine;
 
 public class Tutor : MonoBehaviour
 {
-    class Step { public string headset, mouse, done; public System.Func<bool> ready; public float need = 1; public string show; public System.Func<Vector3> where; public int round; }
-    Game game; Player player; Gauntlet left, right; Material ghost; GameObject dome; Material rift; readonly List<Step> steps = new(); int at = -1; bool faced, sought; System.Func<Vector3> aheads; float guide, got, stuck, showing, open = -1; Vector3 cutAt; public bool Running => at >= 0; public int At => at; public string Showing => Running ? steps[at].show : ""; public string Wants => Running ? steps[at].done : ""; public int Count => steps.Count;
-    static readonly Vector3 Room = new(7.3f, 1.2f, 1.9f), Stand = new(5.9f, 0, 1.7f);
+    class Step { public string headset, mouse, done; public System.Func<bool> ready; public float need = 1; public string show; public System.Func<Vector3> where; public System.Func<Item> what; public int round; public Goal goal; }
+    Game game; Player player; Gauntlet left, right; Material ghost; GameObject dome; Material rift; readonly List<Step> steps = new(); int at = -1; Step extra; System.Func<Vector3> aheads; float got, showing, open = -1, cue; Vector3 began; Enemy foe; Item ore; Guide guide; string line = ""; SwordData before; Runner runner; string verdict = ""; float praise, other, think, hop; Guide.Cue shown;
+    Step Now => extra ?? (at >= 0 ? steps[at] : null); public bool Teaching => at >= 0; public bool Running => Now != null; public int At => at; public string Showing => Now?.show ?? ""; public string Wants => Now?.done ?? ""; public Goal Aim => Now?.goal ?? Goal.None; public int Count => steps.Count; public string Line => line; public Enemy Foe => foe; public Item Prize => ore; public SwordData Before => before;
+    static readonly Vector3 Room = new(7.3f, 1.2f, 1.9f), Stand = new(5.9f, 0, 1.7f); public static readonly Vector3 Flat_ = new(6.0f, .12f, 3.0f);
 
     public static Tutor Make(Game g)
     {
-        var t = new GameObject("Tutor").AddComponent<Tutor>(); t.transform.SetParent(g.transform); t.game = g; t.player = g.player; t.Write(); g.forge.Did += (what, _, much) => t.Hear(what, 1); g.magic.Did += (what, _, _) => t.Hear("m-" + what, 1); g.player.sword.Struck += (hit, _, _) => { if (hit == Hit.Cut) t.Hear("cut", 1); }; g.rounds.Began += _ => t.Bell(); g.rounds.Won += n => t.After(n); return t;
+        var t = new GameObject("Tutor").AddComponent<Tutor>(); t.transform.SetParent(g.transform); t.game = g; t.player = g.player; t.guide = g.guide; t.Write(); g.forge.Did += (what, _, much) => t.Hear(what, 1); g.magic.Did += (what, _, _) => t.Hear("m-" + what, 1); g.rounds.Began += _ => t.Bell(); g.rounds.Won += n => t.After(n); g.rounds.Dropped += (what, at) => t.Fell(what); return t;
     }
-    void Do(int round, string headset, string mouse, string done, string show, System.Func<Vector3> where, float need = 1, System.Func<bool> ready = null) => steps.Add(new Step { round = round, headset = headset, mouse = mouse, done = done, show = show, where = where, need = need, ready = ready });
+    void Do(int round, string headset, string mouse, string done, string show, System.Func<Vector3> where, float need = 1, System.Func<bool> ready = null, Goal goal = Goal.None, System.Func<Item> what = null) => steps.Add(new Step { round = round, headset = headset, mouse = mouse, done = done, show = show, where = where, need = need, ready = ready, goal = goal, what = what });
     void Write()
     {
-        var f = game.forge; Vector3 Bench(float x, float z) => f.top.TransformPoint(x, .05f, z); bool Holds(string kind) => player.left.held && player.left.held.kind == kind || player.right.held && player.right.held.kind == kind; Vector3 Ahead() => player.Head + Flat * .5f + Vector3.down * .25f;
+        var f = game.forge; Vector3 Bench(float x, float z) => f.top.TransformPoint(x, .05f, z); Vector3 Ahead() => player.Head + Flat * .5f + Vector3.down * .25f; Vector3 Him() => foe ? foe.Chest : Ahead(); float Far() => foe ? Vector3.ProjectOnPlane(foe.transform.position - player.Head, Vector3.up).magnitude : 0;
         aheads = Ahead; string K(Act a) => Binds.Name(a); string grab = K(Act.Grab);
-        Do(0, "Open your hand toward the bronze. When it floats to you, close your hand", $"Point at the bronze and press {grab}", "", "grab", () => new(5, .4f, 3.5f), 1, () => Holds("Bronze"));
-        Do(0, "Drop it in the box", $"Point at the box and press {grab}", "melt", "drop", () => f.box.transform.position + Vector3.up * .15f);
-        Do(0, "Take the box and tip it over the slab", $"Press {grab} on the box, look at the middle of the slab, then hold the left button to pour", "pour", "tip", () => Bench(0, 0) + Vector3.up * .25f);
-        Do(0, "Hold the metal still with the tongs. Hammer the middle to stretch it, and the edges to narrow it", $"Press {grab} on the hammer, then click on the metal to strike. Hit the edges to narrow it", "hammer", "strike", () => Bench(0, 0) + Vector3.up * .1f, 8);
-        Do(0, "It's hot. Put the hammer down and lift it with the tongs", $"Press {grab} to put the hammer down, {grab} on the tongs, then hold them on the blade", "lift", "grab", () => Bench(-.3f, 0));
-        Do(0, "Push the whole blade under the water", "Point at the barrel and hold there until the blade is cold", "cool", "dip", () => new(8.4f, 1.15f, 2.9f));
-        Do(0, "Put a piece of pine on the slab", $"Bring a piece of pine to the slab with {grab}", "clamp", "drop", () => Bench(.1f, 0));
-        Do(0, "Take the handle", $"Press {grab} on the handle", "handle", "grab", () => Bench(.1f, 0));
-        Do(0, "Hold the blade in one hand and the handle in the other. Push them together each time the ring closes", $"Press {grab} on the blade too, then click each time the ring closes", "sword", "join", Ahead);
-        Do(0, "The dark seals the smithy. Slash it open to step outside", "The dark seals the smithy. Hold the left button and drag to slash it open", "slice", "slash", Ahead);
-        Do(0, "Jog on the spot to run to the dummy", "Walk to the dummy with W A S D", "", "jog", Ahead, 1, () => (Vector3.ProjectOnPlane(game.dummy.transform.position - player.Head, Vector3.up)).magnitude < 1.9f);
-        Do(0, "Cut off an arm", "Hold the left button and drag across its arm", "cut", "slash", Ahead);
-        Do(1, "Put new wood on the slab and carve it", "Bring new wood to the slab, then use the hammer or knife on it", "carve", "strike", () => Bench(0, 0) + Vector3.up * .1f);
-        Do(1, "Step away from the slab. Turn your palm to you and hold up one finger. The fire stays where you made it", $"Step away from the slab and press {K(Act.Fire)} to make fire", "m-sign", "sign", Ahead);
-        Do(1, "Turn your open palm up. The fire comes down to it", $"Press {K(Act.Combine)} to turn your palm up. The fire comes down to it", "m-palm", "open", Ahead);
-        Do(1, "Throw it: face your palm forward and push your hand out, fast", $"Press {K(Act.Throw)} to throw it", "m-launch", "push", Ahead);
-        Do(2, "Make one element on the left and another beside it. Then swipe your open hand from left to right to push them together", $"Press {K(Act.Fire)}, then {K(Act.Wind)}, then {K(Act.Combine)}. What happens?", "m-mixed", "sweep", Ahead);
-        Do(2, "Hold your open palm out and sweep it slowly sideways", $"Press {K(Act.Wave)} to sweep it into a wave", "m-wave", "sweep", Ahead);
+        Do(0, "", "", "sword", "", Ahead, 1, null, Goal.Stone);
+        Do(0, "The dark seals the smithy. Slash it open", "The dark seals the smithy. Hold the left button and drag to slash it open", "slice", "slash", Ahead);
+        Do(0, "A goblin is coming. Jog on the spot to run at it", "A goblin is coming. Run at it with W A S D", "", "jog", Him, 1, () => !foe || !foe.Alive || Far() < 2.6f || Vector3.ProjectOnPlane(player.transform.position - began, Vector3.up).magnitude > 3.5f);
+        Do(0, "Swing fast to cut it down", "Hold the left button and drag across it to cut it down", "", "slash", Him, 1, () => !foe || !foe.Alive);
+        Do(0, "The goblin dropped ore. Enemies carry the metal you forge with. Pick it up", $"The goblin dropped ore. Point at it and press {grab}", "", "grab", () => ore ? ore.transform.position : Ahead(), 1, () => !ore || ore.by != null, Goal.None, () => ore);
+        Do(0, "", "", "sword", "", Ahead, 1, null, Goal.New);
+        Do(1, "Put new wood on the table and carve it", "Bring new wood to the table, then use the hammer or knife on it", "carve", "strike", () => Bench(0, 0) + Vector3.up * .1f);
+        Do(1, "Hold up one finger, like counting to one. One is fire", $"Step away from the table and press {K(Act.Fire)} to make fire", "m-sign", "sign", Ahead);
+        Do(1, "Now open your hand. The fire comes to your palm and stays with it", $"Press {K(Act.Combine)} to turn your palm up. The fire comes down to it", "m-palm", "open", Ahead);
+        Do(1, "Throw it: push your open palm forward, like shoving a door", $"Press {K(Act.Throw)} to throw it", "m-launch", "push", Ahead);
+        Do(2, "One finger is fire, two is wind, three is water, four is stone. Make two different ones, then swipe your open hand from left to right to merge them", $"Press {K(Act.Fire)}, then {K(Act.Wind)}, then {K(Act.Combine)}. What happens?", "m-mixed", "sweep", Ahead);
+        Do(2, "With an element in your hand, hold your palm out, still, until it flashes. Then sweep sideways", $"Press {K(Act.Wave)} to sweep it into a wave", "m-wave", "sweep", Ahead);
         Do(2, "Draw your sword arm back, snap it forward and open your hand", $"Hold {K(Act.Hurl)} to draw back, let go to throw your sword", "throw", "push", Ahead);
         Do(3, "Make an element and wipe it along your sword", $"Make an element, then press {K(Act.Smear)}", "m-smear", "up", Ahead);
         Do(3, "Push a crystal into glowing metal to keep it for good", $"Bring a crystal to glowing metal with {grab}", "m-lock", "drop", () => Bench(0, 0));
@@ -41,42 +36,65 @@ public class Tutor : MonoBehaviour
     Vector3 Flat { get { var f = Vector3.ProjectOnPlane(player.Aiming, Vector3.up).normalized; return f == Vector3.zero ? Vector3.forward : f; } }
 
     float held;
-    public bool Fresh => Save.Now.step < steps.FindIndex(s => s.done == "slice");
-    public void Begin() { Save.Now.step = 0; game.rounds.Jump(1); foreach (var i in Item.All) if (i.tool && i.by == null && !i.on) i.Home(); game.forge.Stock(); player.transform.position = Stand; Physics.SyncTransforms(); player.Unhand(); Dark(); faced = false; Goto(0); }
-    public void Skip() { if (Running) Hint.Clear(); at = -1; Hands(false); Lift(); Save.Now.step = 99; Save.Write(); if (!player.Armed) player.Wield(player.sword.Data); }
+    public bool Fresh => Save.Now.step < steps.FindIndex(s => s.round == 1);
+    public void Begin()
+    {
+        Save.Now.step = 0; extra = null; game.rounds.Jump(1); game.forge.Clean(); foreach (var i in Item.All.ToArray()) if (i.kind == "Stone") { i.gameObject.SetActive(false); Destroy(i.gameObject); } else if (i.tool && i.by == null && !i.on) i.Home();
+        game.forge.Stock(); game.forge.Flint(Flat_); game.forge.Spare(); player.transform.position = Stand; Physics.SyncTransforms(); player.Unhand(); Dark(); before = null; Goto(0); if (!player.Vr || player.Desk) player.Travel(Stand, Flat_ + Vector3.up);
+    }
+    public void Skip() { if (Running) Hint.Clear(); at = -1; extra = null; Rest(); Lift(); Save.Now.step = 99; Save.Write(); if (!player.Armed) player.Wield(player.sword.Data); }
+    public void Face() { if (at == 0) player.Travel(Stand, Flat_ + Vector3.up); }
     void After(int round) { if (Save.Now.step >= 99 || round > 3) return; int i = steps.FindIndex(s => s.round == round); if (i >= 0) Goto(i); }
-    void Bell() { if (Running) { Hint.Clear(); at = -1; Hands(false); } }
-    public bool Holding => Running && steps[at].round == 0;
-    void Goto(int i) { at = i; got = 0; stuck = 0; showing = 4; Tell(); }
-    void Tell() { told = player.Desk; Hint.Say(player.Hands ? steps[at].headset : told ? (steps[at].mouse + "|").Replace($"ress {Binds.Name(Act.Grab)} on ", $"ress {Binds.Name(Act.Grab)} or click on ").Replace($"ress {Binds.Name(Act.Grab)}|", $"ress {Binds.Name(Act.Grab)} or click|").Replace("with W A S D", "with W A S D or the Walk button").Replace("to the slab with Space", "to the slab: click it, then hold on the slab").TrimEnd('|') : steps[at].mouse, 9999); } bool told;
-    public void Hear(string what, float much) { if (!Running || steps[at].done != what || (got += much) < steps[at].need) return; Next(); }
+    void Bell() { if (Running) { Hint.Clear(); at = -1; extra = null; Rest(); } }
+    public bool Holding => at >= 0 && steps[at].round == 0;
+    void Rest() { Hands(false); guide.Mark(null); line = ""; if (runner) Destroy(runner.gameObject); runner = null; }
+    public void Help(Goal goal) { if (Holding || goal == Goal.None) return; before = player.sword.Data; extra = new Step { goal = goal, done = "sword", show = "", where = aheads, need = 1 }; got = 0; showing = 4; line = ""; Tell(); }
+    public void Stop() { if (extra == null) return; extra = null; Rest(); Hint.Clear(); if (at >= 0) Goto(at); }
+    Words title; float titled;
+    void Title(string what) { if (title) Destroy(title.gameObject); title = Words.Make(transform, default, .085f, Style.Banner, 3); title.Said = what; titled = 3.6f; gaze = player.Aiming; Lead(1); }
+    Vector3 gaze; public string Lesson => title ? title.Said : ""; void Lead(float k) { gaze = Vector3.Slerp(gaze, player.Aiming, k).normalized; var side = Vector3.Cross(Vector3.up, gaze).normalized; var way = Quaternion.AngleAxis(-13, side) * gaze; title.transform.SetPositionAndRotation(player.Head + way * 1.7f, Quaternion.LookRotation(way)); }
+    static readonly string[] Titles = { "Lesson one\nYour first sword", "Lesson two\nYour first fight", "Lesson three\nForge real metal" };
+    void Goto(int i) { if (steps[i].goal == Goal.Stone) Title(Titles[0]); else if (steps[i].done == "slice") Title(Titles[1]); else if (steps[i].goal == Goal.New) Title(Titles[2]); at = i; got = 0; showing = 4; line = ""; began = player.transform.position; Tell(); }
+    void Tell()
+    {
+        var s = Now; if (s == null || verdict != "") return; think = .1f; var c = shown = Cue(); string text = player.Hands || c.mouse == null ? c.line : c.mouse; if (text == line && (Hint.Showing == text || Hint.Showing != "" && (other += Time.deltaTime) < 2.5f)) return; other = 0; bool fresh = text != line; line = text; Hint.Say(text, 9999); if (fresh) { showing = 4; if (cue > .5f) Sounds.Now?.Play("press", player.Head, .5f, 1.3f); cue = 0; }
+    }
+    Guide.Cue Cue() { var s = Now; return s.goal != Goal.None ? guide.Next(s.goal) : new() { line = s.headset, mouse = s.mouse, show = s.show, at = s.where(), item = s.what?.Invoke() }; }
+    public void Hear(string what, float much) { if (what == "sword" && Aim == Goal.New && player.sword.Data is { stone: true }) return; if (Now == null || Now.done != what || (got += much) < Now.need) return; Next(); }
+
+    void Come() { foe = game.rounds.Send("Goblin", .92f, new Vector3[] { new(1, 0, 13), new(.5f, 0, 6.5f) }); foe.health = 1; foe.slowed = 0; game.rounds.gift = "Iron"; Sounds.Now?.Music("fight"); }
+    void Hop() { hop = 1.3f; var side = Vector3.Cross(Vector3.up, Flat) * (player.Off.left ? -1 : 1); ore.Loosen(side * 1.5f - Flat * .5f + Vector3.up * 2.4f, Random.insideUnitSphere * 4); }
+    public bool Hidden => ore && Physics.Linecast(player.Head, ore.Middle, out var hit) && hit.collider.GetComponentInParent<Enemy>();
+    void Fell(string what)
+    {
+        if (!Holding || what != "Iron") return; Item best = null; foreach (var i in Item.All) if (i.kind == "Iron" && i.by == null) best = i; ore = best; if (!ore) return; ore.rich = 3; ore.transform.localScale *= 1.5f; Hop(); Sounds.Now?.Music("forge"); Sounds.Now?.Play("find", ore.transform.position); Words.Pop("Iron ore", ore.transform.position + Vector3.up * .4f, Style.Heat, 0, 2.2f); Effects.Now?.Burst(ore.transform.position, new(3, 1.8f, .6f), 40, 1.8f, .006f, .2f);
+    }
     void Next()
     {
-        int was = steps[at].round, i = at + 1; Effects.Now?.Burst(player.Head + Flat * .9f + Vector3.down * .3f, new(2.6f, 1.8f, .6f), 24, 1.2f, .004f, 0); Sounds.Now?.Play("step", player.Head); Save.Now.step = i; Save.Write(); if (i >= steps.Count) { Hint.Say("That's everything. The rest is yours to find.", 6); at = -1; Hands(false); Save.Now.step = 99; Save.Write(); return; }
-        if (steps[i].round != was) { at = -1; Hands(false); if (was == 0) { Hint.Say("Your sword is ready. Leaving the smithy starts a raid.", 5); game.smithy.Arm(); } else Hint.Say("Leave the smithy when you're ready.", 5); return; } Goto(i);
+        Sounds.Now?.Play("step", player.Head, .8f); Effects.Now?.Burst(player.Head + Flat * .9f + Vector3.down * .3f, new(2.6f, 1.8f, .6f), 24, 1.2f, .004f, 0); if (extra != null) { extra = null; Rest(); verdict = Board.Verdict(before, player.sword.Data); if (at >= 0) Goto(at); return; }
+        int was = steps[at].round, i = at + 1; if (steps[at].goal == Goal.New) verdict = Board.Verdict(before, player.sword.Data); if (steps[at].goal == Goal.Stone) before = player.sword.Data; Rest(); Save.Now.step = i; Save.Write(); if (i >= steps.Count) { Hint.Say("That's everything. The rest is yours to find.", 6); at = -1; Save.Now.step = 99; Save.Write(); return; }
+        if (steps[i].round != was) { at = -1; if (was == 0) game.smithy.Arm(); else Hint.Say("Leave the smithy when you're ready.", 5); return; } if (steps[i].show == "jog") { Come(); if (!player.jogs && player.Hands) i++; } Goto(i);
     }
 
     void Update()
     {
-        float dt = Time.deltaTime; if (dt <= 0) return; if (open >= 0) { open += dt; rift.SetFloat("_Open", open); if (open > 2.6f) Lift(); } if (!Running) return; var s = steps[at]; if (s.ready != null && s.ready()) { Next(); return; }
-        if (Hint.Showing == "" || s.mouse != s.headset && Hint.Showing == (player.Hands ? s.mouse : s.headset)) Tell(); held = s.done == "slice" && player.sword.Held ? held + Time.deltaTime : 0; if (held > 1.2f && dome && (!player.Desk || Pad.Left) && player.sword.Tip > 3.2f) { Slice(); Hear("slice", 1); return; }
-        if (player.Desk != told) Tell(); if (!faced && player.Desk && at == 0) { faced = true; player.Travel(Stand, s.where()); } bool far = s.show == "jog", leads = far || s.where != aheads; var spot = far ? game.dummy.transform.position + Vector3.up : s.where(); if (!far) sought = false; else if (player.Desk && !sought) { var to = Vector3.ProjectOnPlane(spot - player.Head, Vector3.up); float turn = Vector3.SignedAngle(Vector3.ProjectOnPlane(player.Aiming, Vector3.up), to, Vector3.up); sought = Mathf.Abs(turn) < 3; float up = -Mathf.Asin(player.Aiming.y) * Mathf.Rad2Deg; sought &= Mathf.Abs(up) < 4; player.Turn(Mathf.Clamp(turn, -110 * dt, 110 * dt), Mathf.Clamp(up, -60 * dt, 60 * dt)); }
-        if (!player.Hands && Vector3.Angle(player.Point, spot - player.Head) is var off && (guide += dt) > .05f) { guide = 0; var from = player.Head + player.Point * .7f; if (off > 16 && leads) Effects.Now?.Spark(from + Random.insideUnitSphere * .02f, Vector3.ProjectOnPlane(spot - from, player.Point).normalized * 1.1f, new(2.4f, 1.4f, .5f), .45f, .006f); else if (leads) Effects.Now?.Spark(spot + Vector3.up * .3f + Random.insideUnitSphere * .02f, Vector3.down * .55f, new(2.4f, 1.4f, .5f), .45f, .007f); }
-        stuck += dt; showing -= dt; if (showing < -8) showing = 4; bool on = showing > 0 && got == 0 && !player.Off.held; Hands(on);
-        if (on) Demo(s.show, s.where(), (4 - showing) % 2 / 2, Mathf.Clamp01(Mathf.Min(showing, 4 - showing) * 3));
+        float dt = Time.deltaTime; if (dt <= 0) return; if (title) { if ((titled -= dt) < 0) title.Leave(); if (title.Done) { Destroy(title.gameObject); title = null; } else Lead(1 - Mathf.Exp(-dt * 4)); } if (open >= 0) { open += dt; rift.SetFloat("_Open", open); if (open > 2.6f) Lift(); } if (verdict != "") { if (praise == 0) Hint.Say(verdict, 5); praise += dt; if (praise < 4) return; verdict = ""; praise = 0; line = ""; } var s = Now; if (s == null) return; if (s.ready != null && s.ready()) { Next(); return; } cue += dt; if (ore && ore.by == null && s.show == "grab" && s.what?.Invoke() == ore && (hop -= dt) < 0) { hop = .5f; if (Hidden) Hop(); }
+        held = s.done == "slice" && player.sword.Held ? held + Time.deltaTime : 0; if (held > 1.2f && dome && (!player.Desk || Pad.Left) && player.sword.Tip > 3.2f) { Slice(); Hear("slice", 1); return; }
+        if (cue > .4f || Hint.Showing == "") Tell(); if ((think -= dt) < 0) { think = .1f; shown = Cue(); } var c = shown; guide.Mark(c); bool jog = c.show == "jog" && player.Hands; if (jog && !runner) runner = Runner.Make(game, transform); if (runner) { if (jog) runner.Stand(player.Head, Flat); else { Destroy(runner.gameObject); runner = null; } }
+        showing -= dt; if (showing < -8) showing = 4; bool busy = player.Off.held && c.show is "grab" or "strike" && player.Arm.held, on = showing > 0 && got == 0 && c.show is not (null or "" or "jog") && !busy && player.Hands && (c.at - player.Head).magnitude < 3; Hands(on); if (on) Demo(c.show, c.at, (4 - showing) % 2 / 2, Mathf.Clamp01(Mathf.Min(showing, 4 - showing) * 3));
     }
-
 
     void Hands(bool on) { if (on && !right) { ghost = new Material(game.ghostMat); right = Gauntlet.Make(game.gauntlet, ghost, ghost, false); left = Gauntlet.Make(game.gauntlet, ghost, ghost, true); right.transform.SetParent(transform); left.transform.SetParent(transform); right.Bare(); left.Bare(); } if (right) { right.gameObject.SetActive(on); left.gameObject.SetActive(on); } }
     void Demo(string what, Vector3 where, float k, float seen)
     {
-        ghost.SetFloat("_Seen", seen); var f = Flat; var r = Vector3.Cross(Vector3.up, f) * (player.lefty ? -1 : 1); var (free, arm) = player.lefty ? (right, left) : (left, right); bool lone = what is not ("jog" or "join" or "tip"); arm.gameObject.SetActive(!lone || what is "slash" or "strike"); free.gameObject.SetActive(!lone || what is not ("slash" or "strike")); float e = Mathf.SmoothStep(0, 1, k * 1.4f), wave = Mathf.Sin(k * Mathf.PI); var palmDown = Quaternion.LookRotation(f); var toMe = Quaternion.LookRotation(Vector3.up, f); float[] C(float t, float i, float m, float o) => new[] { t, i, m, o, o };
+        ghost.SetFloat("_Seen", seen); var f = Flat; var r = Vector3.Cross(Vector3.up, f) * (player.lefty ? -1 : 1); var (free, arm) = player.lefty ? (right, left) : (left, right); bool lone = what is not ("jog" or "join" or "tip"); arm.gameObject.SetActive(!lone || what is "slash" or "strike"); free.gameObject.SetActive(!lone || what is not ("slash" or "strike")); float e = Mathf.SmoothStep(0, 1, k * 1.4f), wave = Mathf.Sin(k * Mathf.PI); var palmDown = Quaternion.LookRotation(f); var toMe = Quaternion.LookRotation(Vector3.up, -f); float[] C(float t, float i, float m, float o) => new[] { t, i, m, o, o };
         switch (what)
         {
             case "grab": free.Place(where + Vector3.up * (.22f * (1 - e)) - f * .06f, palmDown * Quaternion.Euler(35, 0, 0), C(e, e, e, e)); break;
             case "drop": free.Place(where + Vector3.up * .15f, palmDown * Quaternion.Euler(20, 0, 0), C(1 - e, 1 - e, 1 - e, 1 - e)); break;
             case "tip": case "join": { float gap = what == "join" ? .22f * (1 - e) + .06f : .2f; free.Place(where - r * gap, palmDown * Quaternion.Euler(0, 0, what == "tip" ? 80 * e : 90), C(1, 1, 1, 1)); arm.Place(where + r * gap, palmDown * Quaternion.Euler(0, 0, what == "tip" ? -80 * e : -90), C(1, 1, 1, 1)); break; }
             case "push": free.Place(where + f * (-.12f + .24f * e) + Vector3.up * .03f, palmDown * Quaternion.Euler(20, 0, 0), C(.1f, .1f, .1f, .1f)); break;
+            case "carve": arm.gameObject.SetActive(true); free.gameObject.SetActive(false); arm.Place(where + r * (.16f - .32f * e) + Vector3.up * .05f, palmDown * Quaternion.Euler(10, 0, 0), C(1, 1, 1, 1)); break;
             case "dip": free.Place(where + Vector3.up * (.35f - .35f * wave), palmDown * Quaternion.Euler(70, 0, 0), C(1, 1, 1, 1)); break;
             case "strike": arm.Place(where - f * .22f + Vector3.up * (.05f + .28f * Mathf.Abs(Mathf.Cos(k * Mathf.PI * 2))), palmDown * Quaternion.Euler(20 - 50 * Mathf.Abs(Mathf.Cos(k * Mathf.PI * 2)), 0, 90 * (player.lefty ? -1 : 1)), C(1, 1, 1, 1)); break;
             case "slash": arm.Place(where + r * (.32f - .64f * e) + Vector3.up * (.2f - .3f * e), palmDown * Quaternion.Euler(-20, -40 * (e - .5f), 60), C(1, 1, 1, 1)); break;

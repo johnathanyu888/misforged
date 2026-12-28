@@ -37,7 +37,7 @@ We changed color, size and channel layout. The scripts show exactly how.
 
 ## Sound
 
-All from [150 Combat Sound Effects](https://opengameart.org/node/195932), a CC0 collection. `ArtSource/sounds.py` trims them, evens out the level and turns two of them backwards.
+All CC0. The first six rows are from [150 Combat Sound Effects](https://opengameart.org/node/195932). `ArtSource/sounds.py` lists which recording each sound uses. It trims them, evens out the level, changes the speed of some and layers others.
 
 | Thing | Source | License |
 |---|---|---|
@@ -47,12 +47,26 @@ All from [150 Combat Sound Effects](https://opengameart.org/node/195932), a CC0 
 | Boom | [Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds), Kenney | CC0 |
 | Thump, bash | [Impact Sounds](https://kenney.nl/assets/impact-sounds), Kenney | CC0 |
 | Cut, stab | [RPG Audio](https://kenney.nl/assets/rpg-audio), Kenney | CC0 |
+| Forge tools, wood, metal, footsteps, armor, skeleton rattle | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) and [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | CC0 |
+| Sword on sword, drawing and sheathing | [20 Sword Sound Effects](https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes), StarNinjas | CC0 |
+| Pouring, quenching | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | CC0 |
+| Stone, pages, gems, fire, dragon and spirit voices | [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) | CC0 |
+| Bandit, knight, wizard and haunted armor voices, part of the dragon voice | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | CC0 |
+| Goblin voices | [Goblins Sound Pack](https://opengameart.org/content/goblins-sound-pack) | CC0 |
+| Skeleton voice | [SkeletonSFXShortPack](https://opengameart.org/content/skeletonsfxshortpack) | CC0 |
+| Swings | [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) | CC0 |
+| Forge fire | [Fire Crackling](https://opengameart.org/content/fire-crackling) | CC0 |
+| Music at the forge | [Medieval: Exploration](https://opengameart.org/content/medieval-exploration) | CC0 |
+| Music in a fight | [Medieval: Battle](https://opengameart.org/content/medieval-battle) | CC0 |
+| Music for the dragon | [War Theme](https://opengameart.org/content/war-theme) | CC0 |
+| Music when you fall | [Medieval: Defeat Theme](https://opengameart.org/content/medieval-defeat-theme) | CC0 |
 
 ## Text
 
 | Thing | Source | License |
 |---|---|---|
-| Letters in the game | Liberation Sans, which comes with Unity's TextMeshPro. License text: `Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt` | SIL Open Font License |
+| Headings | [Cinzel](https://fonts.google.com/specimen/Cinzel), The Cinzel Project Authors. License text: `Assets/Art/Fonts/Display-OFL.txt` | SIL Open Font License |
+| Everything else | [Alegreya Sans Medium](https://fonts.google.com/specimen/Alegreya+Sans), The Alegreya Sans Project Authors. License text: `Assets/Art/Fonts/Body-OFL.txt` | SIL Open Font License |
 
 ## Webcam play
 

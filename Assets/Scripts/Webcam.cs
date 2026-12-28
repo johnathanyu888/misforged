@@ -91,13 +91,30 @@ public class Steer
     }
 }
 
+public class Gait
+{
+    float mark, peak, troughAt = -9, left, wasDrop, tiltLow, tiltHigh, over; Vector2 low, high; bool begun, falling; int beats; public bool On => left > 0; public float Quick { get; private set; } = 1;
+    void Fresh(Vector3 p, float tilt) { low = high = new(p.x, p.z); tiltLow = tiltHigh = tilt; }
+    public bool Step(Vector3 p, float tilt, float need, float dt)
+    {
+        if (!begun) { begun = true; mark = peak = p.y; Fresh(p, tilt); } var flat = new Vector2(p.x, p.z); low = Vector2.Min(low, flat); high = Vector2.Max(high, flat); tiltLow = Mathf.Min(tiltLow, tilt); tiltHigh = Mathf.Max(tiltHigh, tilt); over += dt; left -= dt;
+        if (falling) { if (p.y < mark) { mark = p.y; over = 0; } else if (p.y - mark > need) { Beat(peak - mark, Time.time - over); falling = false; mark = p.y; Fresh(p, tilt); } } else if (p.y > mark) mark = p.y; else if (mark - p.y > need) { peak = mark; falling = true; mark = p.y; over = 0; }
+        if (Time.time - troughAt > 1.3f) beats = 0; return left > 0;
+    }
+    void Beat(float drop, float at)
+    {
+        float gap = at - troughAt; if (gap < .19f) return; troughAt = at; bool like = drop < .17f && gap < 1.2f && (high - low).magnitude < .10f && tiltHigh - tiltLow < 11 && Mathf.Min(drop, wasDrop) > .3f * Mathf.Max(drop, wasDrop); wasDrop = drop; if (!like) { beats = 0; if (drop > .17f) left = 0; return; }
+        beats++; Quick = Mathf.Lerp(beats == 1 && left <= 0 ? 1 : Quick, Mathf.Lerp(1.4f, .72f, Mathf.InverseLerp(.24f, .52f, gap)), .4f); left = Mathf.Clamp(gap * 1.32f, .5f, 1.35f);
+    }
+}
+
 public class Stride
 {
-    float tall, low, beatAt = -9, left; bool under, begun; int beats; public bool On => left > 0;
+    float tall, low, beatAt = -9, left; bool under, begun; int beats; public bool On => left > 0; public float Quick { get; private set; } = 1;
     public bool Step(float y, float need, float deep, float dt, float slow = .62f, int least = 2)
     {
         tall = begun ? Mathf.Lerp(tall, y, 1 - Mathf.Exp(-dt * 1.2f)) : y; begun = true; float off = y - tall; if (!under && off < -need) { under = true; low = off; } if (under) low = Mathf.Min(low, off);
-        if (under && off > need * .4f) { under = false; float gap = Time.time - beatAt; beatAt = Time.time; bool even = gap > .2f && gap < slow && low > -deep; beats = even ? beats + 1 : 0; if (beats >= least) left = slow; } left -= dt; if (left <= 0 && Time.time > beatAt + slow) beats = 0; return left > 0;
+        if (under && off > need * .4f) { under = false; float gap = Time.time - beatAt; beatAt = Time.time; bool even = gap > .2f && gap < slow && low > -deep; beats = even ? beats + 1 : 0; if (even) Quick = Mathf.Lerp(Quick, Mathf.Lerp(1.4f, .72f, Mathf.InverseLerp(.24f, .52f, gap)), .4f); else Quick = 1; if (beats >= least) left = slow; } left -= dt; if (left <= 0 && Time.time > beatAt + slow) beats = 0; return left > 0;
     }
     public void Reset() { begun = under = false; beats = 0; left = 0; }
 }

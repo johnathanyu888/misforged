@@ -99,6 +99,7 @@ public class Sword : MonoBehaviour
     public void Back() { if (stage is Stage.Hand or Stage.Back) return; bool rests = stage == Stage.Stuck; stage = Stage.Back; Quiet(); aloft = spun = 0; skip = 1; lay = Body.rotation; flight = rests ? Vector3.up * .5f : flight; }
 
     public void Light(Material halo) { foreach (var r in GetComponentsInChildren<MeshRenderer>()) { var m = new List<Material>(r.sharedMaterials); m.RemoveAll(x => x == Game.Now.haloMat); if (halo) m.Add(halo); r.sharedMaterials = m.ToArray(); } }
+    public float Near(Vector3 at) { Vector3 a = Body.position + Body.rotation * Grip, b = Body.position + Body.rotation * tip; return Mathf.Min((a - at).magnitude, PlayerBody.Closest(a, b, at, at + Vector3.up * .001f, out _)); }
     public void Home(Vector3 at) => home = at;
     public void Land() { if (!Thrown) return; Quiet(); stage = Stage.Hand; placed = false; Away = false; }
     void Lie(Vector3 at, Quaternion angle) { Body.position = transform.position = at; Body.rotation = transform.rotation = angle; }
@@ -213,7 +214,7 @@ public class Sword : MonoBehaviour
         Hit Try(Vector3 h0, Vector3 t0, Vector3 h1, Vector3 t1) { for (int i = Hittable.All.Count - 1; i >= 0; i--) { what = Hittable.All[i]; var got = what.Strike(h0, t0, h1, t1, edge, Time.fixedDeltaTime, this); if (got != Hit.None) return got; } return Hit.None; }
         if (Thrown && hit == Hit.Bash && what.Way.magnitude < Hittable.MinSpeed) return; if (hit == Hit.Clang && !Thrown && Time.time < rang + .15f) { if (Vector3.Dot(what.Way, away) < 0) Meet(hit, what, true); return; }
         bool stuck = hit is Hit.Bash or Hit.Gash or Hit.Stab, pierces = hit == Hit.Stab, fresh = hit != Hit.None && (!(inside && stuck) || pierces && !pierced); inside = stuck; pierced = pierces; if (fresh && stuck && !pierces) { fresh = Time.time > stopped + .3f; stopped = Time.time; }
-        if (!fresh) return; if (hit == Hit.Clang) { rang = Time.time; away = what.Way.normalized * -1; } Meet(hit, what, false); Struck?.Invoke(hit, what.Where, what.Way); if (what is not Bell) Wear(what.Hard * hit switch { Hit.Clang => Tuning.WearClang, Hit.Gash or Hit.Stab => Tuning.WearGash, Hit.Bash => Tuning.WearBash, _ => Tuning.WearCut }); if (what is not (Bell or Spell) && (hit == Hit.Clang || hit == Hit.Bash && what.Hard >= Tuning.Bone || hit == Hit.Gash && what.Hard >= Tuning.Plate)) Strain();
+        if (!fresh) return; if (hit == Hit.Clang) { rang = Time.time; away = what.Way.normalized * -1; } Meet(hit, what, false); Struck?.Invoke(hit, what.Where, what.Way); Wear(what.Hard * hit switch { Hit.Clang => Tuning.WearClang, Hit.Gash or Hit.Stab => Tuning.WearGash, Hit.Bash => Tuning.WearBash, _ => Tuning.WearCut }); if (what is not Spell && (hit == Hit.Clang || hit == Hit.Bash && what.Hard >= Tuning.Bone || hit == Hit.Gash && what.Hard >= Tuning.Plate)) Strain();
     }
 
     void LateUpdate()

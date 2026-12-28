@@ -8,7 +8,7 @@ public static class MagicTest
     static void Check(bool ok, string what) { Debug.Log($"MISFORGED magic test: {(ok ? "pass" : "FAIL")} - {what}"); if (!ok) throw new System.Exception("Magic test failed: " + what); }
     static void Signs()
     {
-        Check(Elements.Sign(new[] { .6f, .05f, .9f, .9f, .9f }) == Elements.Fire && Elements.Sign(new[] { .6f, .1f, .1f, .9f, .9f }) == Elements.Wind && Elements.Sign(new[] { .3f, .4f, .4f, .4f, .4f }) == Elements.Water && Elements.Sign(new[] { .8f, .9f, .9f, .9f, .9f }) == Elements.Stone, "the four signs are told apart"); Check(Elements.Sign(new[] { 0f, 0, 0, 0, 0 }) == 0, "an open hand is no sign"); Check(Elements.All.Skip(1).Select(e => e.name).Distinct().Count() == 15, "fifteen elements");
+        Check(Elements.Singles.All(e => Elements.Sign(Elements.Hands[e], Elements.Hands[e][0] > .55f) == e), "one to four fingers are told apart"); Check(Elements.Sign(new[] { 0f, 0, 0, 0, 0 }, false) == 0 && Elements.Sign(new[] { .1f, .26f, .32f, .36f, .38f }, false) == 0 && Elements.Sign(new[] { .3f, .4f, .4f, .4f, .4f }, true) == 0 && Elements.Sign(Elements.Fist, true) == 0, "open, relaxed and closed hands are no sign"); Check(Elements.All.Skip(1).Select(e => e.name).Distinct().Count() == 15, "fifteen elements");
     }
     const string Flag = "MisforgedMagic";
     public static void Film() { Signs(); GameBuilder.Build(); EditorSceneManager.OpenScene("Assets/Scenes/Courtyard.unity"); var a = System.Environment.GetCommandLineArgs(); SessionState.SetString(Flag, a[System.Array.IndexOf(a, "-shots") + 1]); EditorApplication.EnterPlaymode(); }

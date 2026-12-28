@@ -20,7 +20,7 @@ public class Magic : MonoBehaviour
     }
 
     void Foe(Enemy e, int side) { int[] mixes = { 1, 2, 4, 8, 3, 6 }; int mix = e.Brew > 0 ? e.Brew : mixes[Random.Range(0, Game.Now.rounds.round > 5 ? 6 : 4)]; var to = player.Head + Vector3.down * .25f; var s = Spell.Send(mix, e.CastHand + e.transform.forward * .2f, to - e.CastHand, 1, true, .55f); s.side = side; s.Stolen += Steal; Say("cast", e.CastHand, 1, mix); }
-    public void Steal(Spell s) { Words.Pop(Elements.All[s.mix].name + " taken", s.transform.position, Style.Element, s.mix); Put(s.mix, Bits(s.mix), s.transform.position); Hint.Say(player.Off.tracked ? "Turn your palm up to take it." : $"Press {Binds.Name(Act.Combine)} to take it.", 3); Say("steal", s.transform.position, 1, s.mix); }
+    public void Steal(Spell s) { Words.Pop(Elements.All[s.mix].name + " taken", s.transform.position, Style.Element, s.mix); Put(s.mix, Bits(s.mix), s.transform.position); Hint.Say(player.Off.tracked ? "Open your hand to take it." : $"Press {Binds.Name(Act.Combine)} to take it.", 3); Say("steal", s.transform.position, 1, s.mix); }
 
 
     public void Add(int element, Vector3 from)
@@ -32,13 +32,13 @@ public class Magic : MonoBehaviour
         var arm = player.Arm; if (sword.Held) { Vector3 a = sword.Body.position + sword.Body.rotation * sword.hilt, b = sword.Body.position + sword.Body.rotation * sword.tip; PlayerBody.Closest(a, b, p, p + Vector3.up * .001f, out var on); p = Off(p, on, .17f); } return Off(p, arm.palm, .20f);
         Vector3 Off(Vector3 q, Vector3 from, float room) { var way = Vector3.ProjectOnPlane(q - from, cam.forward); float d = (q - from).magnitude; if (d >= room) return q; var out_ = (way.normalized - cam.right * (player.lefty ? -.8f : .8f)).normalized; return q + out_ * (room - d); }
     }
-    static Vector3 Spot(Hand h) => h.palm + Vector3.up * .27f; public float nearest = 9;
+    static Vector3 Spot(Hand h) => h.palm + Vector3.up * .27f; public float nearest = 9, ringAt;
     static Vector3 Along(Hand h, int i) => h.palm + h.turn * Vector3.forward * Mathf.Lerp(-.08f, .18f * (1 - .45f * h.Curl4), i / 5f);
     float Gap(Vector3 at) { float least = 9; for (int i = 0; i < 6; i++) least = Mathf.Min(least, Mathf.Min((Along(player.Off, i) - at).magnitude, (Along(player.Arm, i) - at).magnitude)); return least - .060f; }
     void Sigil(int mix, Vector3 at, Vector3 n, float k, float wide)
     {
         float least = 9; for (int i = 0; i < 12; i++) { var to = Along(i < 6 ? player.Off : player.Arm, i % 6) - at; float off = Vector3.Dot(to, n), past = Mathf.Max(0, (to - n * off).magnitude - wide); least = Mathf.Min(least, Mathf.Sqrt(off * off + past * past)); }
-        k *= Smooth((least - .060f) / .025f); if (k < .02f) return; nearest = Mathf.Min(nearest, least); Effects.Now?.Glyph(mix, at, n, k, wide);
+        k *= Smooth((least - .060f) / .025f); if (k < .02f) return; nearest = Mathf.Min(nearest, least); ringAt = Time.time; Effects.Now?.Glyph(mix, at, n, k, wide);
     }
     float boom; public void Strike(int mix, Vector3 at, float much, Vector3 flat = default) { grace.Hit(mix, at, much, flat); boom = Mathf.Max(boom, much); }
     void Learn(int mix, int count) { if (known.Add(mix) && count > 1) { Hint.Say("New: " + Elements.All[mix].name + "!", 3, Style.Element, mix); Found?.Invoke(mix); } }
@@ -85,42 +85,42 @@ public class Magic : MonoBehaviour
 
     void Update()
     {
-        float dt = Time.deltaTime; if (dt <= 0) return; var h = player.Off; flare = Mathf.MoveTowards(flare, 0, dt * 3); boom *= Mathf.Exp(-dt * 7); Volley(dt); if (links.Count == 0) spreading = (!Full || home) && Spread(h, dt); charge = Mathf.Min(1, charge + dt * .012f); smearLeft -= dt; swell = Mathf.Lerp(swell, 0, 1 - Mathf.Exp(-dt * 6)); Row(dt); if (Busy && rite <= 0 && carry == null && (left -= dt) < 0) { Hint.Say("The spell faded."); Cancel(); }
+        float dt = Time.deltaTime; if (dt <= 0) return; var h = player.Off; Rested = Busy ? 0 : Rested + dt; flare = Mathf.MoveTowards(flare, 0, dt * 3); boom *= Mathf.Exp(-dt * 7); Volley(dt); if (links.Count == 0) spreading = (!Full || home) && Spread(h, dt); charge = Mathf.Min(1, charge + dt * .012f); smearLeft -= dt; swell = Mathf.Lerp(swell, 0, 1 - Mathf.Exp(-dt * 6)); Row(dt); if (Busy && rite <= 0 && carry == null && (left -= dt) < 0) { Hint.Say("The spell faded."); Cancel(); }
         if (!Closes(h, dt) && !spreading) Flow(h, dt); Float(h, dt); Hold(h, dt); Bless(h, dt); potLife.held = home && !spreading; Slash(dt); if (Busy || Stage != Step.None) Circle(h); Coating(dt); Shine(); if (OnBlade > 0 && sword.Held && Random.value < dt * 22) Effects.Now?.Wisp(OnBlade, sword.transform.TransformPoint(Vector3.Lerp(sword.hilt, sword.tip, Random.value)), Vector3.up * .3f + Random.insideUnitSphere * .2f, .06f);
     }
 
-    const float Apart = .128f, Rite = .50f, Reach = .30f, Lead = .15f; Vector3 rowAt, palmWas; float rowYaw, rite, dwell, carryFor, slowFor, cupped, broke; int puts, spent; float openFor, shutFor; bool pushes, meant; Vector3 lastSeat; Vector3 spentAt; Mote carry; readonly List<Drawn> drawn = new(); public bool Rapt => rite > 0 || dwell > 0; public bool Swiping => carry != null; public System.Func<(Vector3 at, Vector3 fingers, Vector3 facing, float[] curl)> Puppet;
+    const float Apart = .128f, Rite = .50f, Reach = .30f, Lead = .15f; Vector3 rowAt, palmWas; float rowYaw, rite, dwell, carryFor, slowFor, cupped, broke; int puts, spent; float openFor, shutFor, swept; bool pushes; public float Rested { get; private set; } = 9; Vector3 lastSeat; Vector3 spentAt; Mote carry; readonly List<Drawn> drawn = new(); public bool Rapt => rite > 0 || dwell > 0; public bool Swiping => carry != null; public System.Func<(Vector3 at, Vector3 fingers, Vector3 facing, float[] curl)> Puppet;
     Quaternion Facing => Quaternion.Euler(0, rowYaw, 0); Vector3 Seat(Vector3 p) => Quaternion.Inverse(Facing) * (p - rowAt); Vector3 Place(Vector3 seat) => rowAt + Facing * seat;
     void Row(float dt) { float yaw = cam.eulerAngles.y; if (air.Count == 0) { rowYaw = yaw; rowAt = cam.position; return; } rowYaw = yaw + Mathf.Clamp(Mathf.DeltaAngle(yaw, rowYaw), -22, 22); rowAt = Vector3.Lerp(rowAt, cam.position, 1 - Mathf.Exp(-dt * 12)); }
     Mote Next(Mote m) { Mote best = null; foreach (var o in air) if (o != m && o.seat.x > m.seat.x && (best == null || best.seat.x > o.seat.x)) best = o; return best; }
 
     bool Closes(Hand h, float dt)
     {
-        bool closed = h.Curl4 > .72f && Mathf.Min(Mathf.Min(h.curl[1], h.curl[2]), Mathf.Min(h.curl[3], h.curl[4])) > .6f; openFor = closed ? openFor - dt : .6f; bool signs = Vector3.Dot(h.Facing, (player.Head - h.palm).normalized) > .55f && Vector3.Dot(h.Facing, Vector3.up) < .75f, waits = !Full && Formed == 0 && carry == null && !Rapt; meant = closed && (meant || !(waits && signs));
-        bool now = Busy && !loosing && closed && openFor > 0 && !h.held && !h.call && !h.Hurting && (h.tracked || Puppet != null || act == Acts.Close) && Formed != Elements.Stone && meant; shutFor = now ? shutFor + dt : 0; if (shutFor < .10f) return false; shutFor = openFor = 0; Cancel(); quiet = .4f; spent = Elements.Stone; spentAt = h.palm; broke = 0; return true;
+        bool closed = h.Curl4 > .62f && h.Least > .5f; openFor = closed ? openFor - dt : .6f; bool now = Busy && !loosing && closed && openFor > 0 && !h.held && !h.call && !h.Hurting && (h.tracked || Puppet != null || act == Acts.Close); shutFor = now ? shutFor + dt : 0; if (shutFor < (h.tracked ? .16f : .10f)) return false; shutFor = openFor = 0; Cancel(); quiet = .4f; spent = 0; spentAt = h.palm; broke = 0; return true;
     }
     void Flow(Hand h, float dt)
     {
-        var toEye = (player.Head - h.palm).normalized; bool bench = h.tracked && player.forge && (player.forge.top.position - h.palm).sqrMagnitude < 1, live = h.tracked || Puppet != null, able = !h.held && !h.call && !h.Hurting && !bench && (live || act != Acts.None || Busy); float curl = h.Curl4, lift = Vector3.Dot(h.Facing, Vector3.up); bool open = curl < .34f, eye = Vector3.Dot(h.Facing, toEye) > .55f && lift < .75f; quiet -= dt; since += dt;
+        var toEye = (player.Head - h.palm).normalized; bool bench = h.tracked && player.forge && player.forge.Over(h.palm), live = h.tracked || Puppet != null, able = !h.held && !h.call && !h.Hurting && !bench && (live || act != Acts.None || Busy); float curl = h.Curl4, lift = Vector3.Dot(h.Facing, Vector3.up); bool open = curl < .34f, eye = h.tracked ? Vector3.Dot(h.Fingers, Vector3.up) > .5f && Mathf.Abs(Vector3.Dot(h.Facing, toEye)) > .35f && Vector3.Dot(-toEye, player.Aiming) > .6f : Vector3.Dot(h.Facing, toEye) > .55f && lift < .75f; var drift = h.speed - player.Drift; quiet -= dt; since += dt;
         var before = palmWas; var palm = palmWas = Seat(h.palm); if (rite > 0 || loosing || Full && !home) return; if (!able) { sign = cupped = 0; signing = 0; carry = null; return; }
-        float ahead = Vector3.Dot(h.speed, player.Aiming); pushes = (live || act == Acts.Throw) && carry == null && curl < .5f && Vector3.Dot(h.Facing, player.Aiming) > .5f && ahead > Tuning.PushFast && ahead > 1.2f * (h.speed - player.Aiming * ahead).magnitude; if (pushes && Formed == 0 && !Full && air.Count > 0 && drawn.Count == 0) { quiet = .5f; Hurl(Toward(h)); return; }
+        float ahead = Vector3.Dot(drift, player.Aiming); bool real = h.tracked; pushes = (live || act == Acts.Throw) && carry == null && curl < (real ? .6f : .5f) && Vector3.Dot(h.Facing, player.Aiming) > (real ? .15f : .5f) && ahead > (real ? .8f : Tuning.PushFast) && ahead > (real ? .9f : 1.2f) * (drift - player.Aiming * ahead).magnitude; if (pushes && Formed == 0 && !Full && air.Count > 0 && drawn.Count == 0) { quiet = .5f; Hurl(Toward(h)); return; }
         if (Stage == Step.Circle) { if (since < .26f) return; int e = Formed; Unform(); Put(e, 1, Spot(h)); spent = e; spentAt = h.palm; broke = 0; return; }
         if (!Full && air.Count > 0 && (live || carry != null || act == Acts.Swipe && acted > ready) && Swipe(before, palm, curl, dt)) return;
         if (Full && links.Count == 0 && (pushes || Vector3.Dot(h.Swipe, player.Aiming) > 1.9f && h.speed.magnitude > 1.1f && curl < .6f)) { Launch(Aim(h), Mathf.Clamp(h.Swipe.magnitude / 4, .85f, 1.5f)); quiet = .5f; return; } if (Full && Chain(h, dt, open)) return;
-        if (!Full && air.Count > 0) { cupped = (live || act == Acts.Open) && open && lift > .6f && h.speed.magnitude < .5f ? cupped + dt : 0; if (cupped > .14f && air.Count == 1) { Take(air[0]); return; } if (cupped > .9f) { cupped = 0; Hint.Say("Swipe from left to right to push them together first.", 3, Style.Element, air[^1].mix); } if (live && (waits += dt) > 4.5f) { waits = -8; Hint.Say(air.Count == 1 ? "Turn your palm up to take it, or make another sign beside it." : "Swipe from left to right to push them together.", 3.5f, Style.Element, air[^1].mix); } }
-        int s = eye ? Elements.Sign(h.curl) : 0; if (spent != 0) { broke = s != spent ? broke + dt : 0; if (broke > .12f || (h.palm - spentAt).magnitude > Apart * .85f) spent = 0; } if (!eye || quiet > 0) { sign = 0; signing = 0; return; }
-        if (Full && s == Elements.Stone) s = 0; if (s != signing) { signing = s; sign = 0; } if (s == 0 || s == spent || h.speed.magnitude > .55f || (sign += dt) < (Full ? .4f : .2f)) return; if (Full) { var at = PotAt; int mix = Mix, count = Count; Clear(); Put(mix, count, at); } Form(s);
+        if (!Full && air.Count > 0) { cupped = (live || act == Acts.Open) && open && lift > .6f && h.speed.magnitude < .5f ? cupped + dt : 0; if (cupped > .14f && air.Count == 1) { Take(air[0]); return; } if (cupped > .9f) { cupped = 0; Hint.Say("Swipe from left to right to push them together first.", 3, Style.Element, air[^1].mix); } if (live && (waits += dt) > 4.5f) { waits = -8; Hint.Say(air.Count == 1 ? "Open your hand to take it, or make another sign beside it." : "Swipe from left to right to push them together.", 3.5f, Style.Element, air[^1].mix); } }
+        int s = eye ? h.Fingers_ : 0; if (real && !Full && air.Count == 1 && s == 0 && curl < .42f && air[0].age > .5f) { Take(air[0]); return; }
+        if (spent != 0) { broke = s != spent ? broke + dt : 0; if (broke > .12f || (h.palm - spentAt).magnitude > Apart * .85f) spent = 0; } if (!eye || quiet > 0) { sign = 0; signing = 0; return; }
+        if (s != signing) { signing = s; sign = 0; } if (s == 0 || s == spent || drift.magnitude > .55f || (sign += dt) < (Full ? .34f : real ? .26f : .2f)) return; if (Full) { var at = PotAt; int mix = Mix, count = Count; Clear(); Put(mix, count, at); if (real) { var m = air[^1]; var spot = Seat(Spot(h)); m.seat.x = Mathf.Max(-.36f, Mathf.Min(m.seat.x, spot.x - Apart)); m.seat.y = Mathf.Clamp(spot.y, -.16f, .13f); } } Form(s);
     }
-    public void Form(int e) { Formed = e; Stage = Step.Circle; if (e == Elements.Stone) openFor = 0; since = sign = 0; left = 14; Ring(e, Spot(player.Off), .8f); Say("sign", player.Off.palm, e); }
+    public void Form(int e) { Formed = e; Stage = Step.Circle; since = sign = 0; left = 14; Ring(e, Spot(player.Off), .8f); Say("sign", player.Off.palm, e); }
     bool Swipe(Vector3 was, Vector3 now, float curl, float dt)
     {
-        float vx = (now.x - was.x) / dt; if (Mathf.Abs(now.x - was.x) > .3f) return carry != null;
+        float vx = (now.x - was.x) / dt; if (Mathf.Abs(now.x - was.x) > .3f) return carry != null; bool real = player.Off.tracked; swept = vx > .2f ? swept + now.x - was.x : Mathf.MoveTowards(swept, 0, dt * .5f);
         if (carry == null)
         {
-            if (vx < Tuning.SwipeFast || curl > .62f || air.Count < 2) return false; Mote hit = null; foreach (var m in air) if (m.seat.x > was.x + .02f && m.seat.x < now.x + Lead + .02f && Mathf.Abs(m.seat.y - .10f - now.y) < Reach && (hit == null || m.seat.x < hit.seat.x)) hit = m;
+            if (vx < Tuning.SwipeFast || curl > .62f || air.Count < 2) return false; Mote hit = null; if (real && swept < .05f) return false; foreach (var m in air) if ((real || m.seat.x > was.x + .02f) && m.seat.x < now.x + Lead + .02f && Mathf.Abs(m.seat.y - .10f - now.y) < (real ? .42f : Reach) && (hit == null || m.seat.x < hit.seat.x)) hit = m;
             if (hit == null || Next(hit) == null) return false; carry = hit; lastSeat = hit.seat; carryFor = slowFor = 0; Say("push", hit.at, hit.count);
         }
-        carryFor += dt; left = 14; waits = 0; slowFor = vx < .2f ? slowFor + dt : 0; float goal = Mathf.Max(carry.seat.x, now.x + Lead); foreach (var m in air) if (m != carry && Next(m) == null) goal = Mathf.Min(goal, m.seat.x); carry.seat.x = Mathf.Lerp(carry.seat.x, goal, 1 - Mathf.Exp(-dt * 34));
+        carryFor += dt; left = 14; waits = 0; slowFor = vx < .2f ? slowFor + dt : 0; float goal = Mathf.Max(carry.seat.x, real && swept > .17f ? 9 : now.x + Lead); foreach (var m in air) if (m != carry && Next(m) == null) goal = Mathf.Min(goal, m.seat.x); carry.seat.x = Mathf.Lerp(carry.seat.x, goal, 1 - Mathf.Exp(-dt * 34));
         for (Mote n; (n = Next(carry)) != null && n.seat.x - carry.seat.x < .055f;) Join(carry, n);
         if (Next(carry) != null && slowFor < .16f && vx > -.3f) return true; carry.seat = lastSeat; if (air.Count == 1 && carry.count > 1) { rite = Rite; Say("hush", carry.at, carry.count); } carry = null; quiet = .3f; cupped = 0; return true;
     }
@@ -187,15 +187,15 @@ public class Magic : MonoBehaviour
     }
     void Circle(Hand h)
     {
-        if (h.held ) return; int e = Formed != 0 ? Formed : Full && home ? Mix : 0; if (Full && !home && fall < .4f) Sigil(Mix, hub + cam.forward * .05f, -cam.forward, 1 - Smooth(fall / .4f), .10f * (1 + .6f * Smooth(fall / .4f))); if (e == 0) return; float k = Formed != 0 ? Mathf.Clamp01(since / .18f) : 1, pop = Formed != 0 ? .35f + .65f * k + .35f * Mathf.Sin(k * Mathf.PI) : 1 + .06f * swell; if (Formed != 0) { var at = Spot(h); Sigil(e, at, (cam.position - at).normalized, k, .068f * pop); } else Sigil(e, PotAt + h.Facing * .035f, h.Facing, 1, .105f * pop);
+        if (h.held ) return; int e = Formed != 0 ? Formed : Full && home ? Mix : 0; if (Full && !home && fall < .4f) Sigil(Mix, hub + cam.forward * .05f, -cam.forward, 1 - Smooth(fall / .4f), .10f * (1 + .6f * Smooth(fall / .4f))); if (e == 0) return; float k = Formed != 0 ? Mathf.Clamp01(since / .18f) : 1, pop = Formed != 0 ? .35f + .65f * k + .35f * Mathf.Sin(k * Mathf.PI) : 1 + .06f * swell; if (Formed != 0) { var at = Spot(h); Sigil(e, at, (cam.position - at).normalized, k, .068f * pop); } else Sigil(e, PotAt + h.Facing * Mathf.Max(.035f, .125f - Vector3.Dot(PotAt - h.palm, h.Facing)), h.Facing, 1, .105f * pop);
     }
 
     readonly List<Vector3> links = new(); const float Span = .62f, Least = .26f;
     bool Chain(Hand h, float dt, bool open)
     {
-        bool ahead = Vector3.Dot(h.Facing, player.Aiming) > .50f && open; if (links.Count == 0) { front = ahead && h.speed.magnitude < 1.6f ? front + dt : 0; if (front < .14f) return false; front = slow = 0; links.Add(PotAt); Ring(Mix, PotAt, .7f); return true; }
+        bool ahead = Vector3.Dot(h.Facing, player.Aiming) > .50f && open; if (links.Count == 0) { front = ahead && h.speed.magnitude < (h.tracked ? .35f : 1.6f) ? front + dt : 0; if (front < (h.tracked ? .5f : .14f)) return false; front = slow = 0; links.Add(PotAt); Ring(Mix, PotAt, .7f); return true; }
         left = Mathf.Max(left, 3); var side = Vector3.Cross(Vector3.up, Vector3.ProjectOnPlane(player.Aiming, Vector3.up).normalized); if ((PotAt - links[^1]).magnitude > .024f && links.Count < 60) { links.Add(PotAt); Effects.Now?.Wisp(Mix, PotAt, Vector3.up * .3f, .10f); if (links.Count % 3 == 0) Say("link", PotAt, links.Count / 3f); }
-        float a = 9e9f, b = -9e9f; foreach (var p in links) { float x = Vector3.Dot(p, side); a = Mathf.Min(a, x); b = Mathf.Max(b, x); } slow = h.speed.magnitude < .12f ? slow + dt : 0; bool shoves = Vector3.Dot(h.speed, player.Aiming) > 1.1f; Scarf(); if (pushes && b - a < Least) { Unlink(); Launch(Aim(h)); quiet = .5f; return true; }
+        float a = 9e9f, b = -9e9f; foreach (var p in links) { float x = Vector3.Dot(p, side); a = Mathf.Min(a, x); b = Mathf.Max(b, x); } slow = h.speed.magnitude < .12f ? slow + dt : 0; bool shoves = Vector3.Dot(h.speed, player.Aiming) > 1.1f; Scarf(); if (pushes && (h.tracked || b - a < Least)) { Unlink(); Launch(Aim(h)); quiet = .5f; return true; }
         if (b - a >= Span || b - a >= Least && (slow > .22f || shoves || !ahead)) { Surge(h.tracked ? player.Aiming : player.Point); quiet = .5f; return true; } if (!ahead && (front += dt) > .35f || slow > 2.5f) { Unlink(); return false; } if (ahead) front = 0; return true;
     }
     void Scarf()
@@ -233,7 +233,7 @@ public class Magic : MonoBehaviour
             case Acts.Sign: at = new(Mathf.Clamp((s < 0 ? -.31f : -.10f) + Apart * slot, -.31f, .29f), -.15f, .46f); fingers = new(.10f * s, 1, 0); facing = Vector3.back; curl = Elements.Hands[asked]; if (acted < .16f) { at += new Vector3(-.04f, -.07f, -.03f); curl = Loose5; } if (puts > had && Formed == 0) { if (since > .36f) Do(Acts.None); } else if (acted > 2.5f) Do(Acts.None); break;
             case Acts.Swipe: { float turn = Smooth(acted / (ready * .8f)), last = Mathf.Clamp(Mathf.Abs(swipeB - swipeA) / 1.1f, .26f, .52f), k = Smooth((acted - ready) / last); at = Vector3.Lerp(at, new(Mathf.Lerp(swipeA, swipeB, k), -.05f + .03f * Mathf.Sin(k * Mathf.PI), .46f), turn); fingers = Vector3.Slerp(fingers, new(0, 1, .25f), turn); facing = Vector3.Slerp(facing, new(1, 0, .15f), turn); curl = Flat5; if (acted > ready + last + .16f) Do(Acts.None); break; }
             case Acts.Open: curl = Flat5; if (Ready || acted > 5 || air.Count == 0 && !Full) Do(Acts.None); break;
-            case Acts.Close: curl = acted < .22f ? Flat5 : Elements.Hands[Elements.Stone]; if (!Busy && acted > .55f) Do(Acts.None); else if (acted > .9f) Cancel(); break;
+            case Acts.Close: curl = acted < .22f ? Flat5 : Elements.Fist; if (!Busy && acted > .55f) Do(Acts.None); else if (acted > .9f) Cancel(); break;
             case Acts.Throw: { float back = Mathf.SmoothStep(0, 1, acted / .36f), go = Mathf.Clamp01((acted - .40f) / .14f); at = Vector3.Lerp(Vector3.Lerp(at, new(.31f * s, .02f, .14f), back), new(.06f * s, -.06f, .70f), go * go); fingers = Vector3.Lerp(fingers, new(0, 1, -.15f + .3f * go), back); facing = Vector3.Slerp(facing, Vector3.forward, back); curl = Flat5; if (acted > .85f || !Busy && acted > .70f) Do(Acts.None); break; }
             case Acts.Wave: { float turn = Mathf.SmoothStep(0, 1, acted / .35f), k = Mathf.SmoothStep(0, 1, (acted - .60f) / 1.15f); at = Vector3.Lerp(at, new(Mathf.Lerp(.43f, -.21f, k) * s, -.10f + .07f * Mathf.Sin(k * Mathf.PI), .50f), turn); fingers = Vector3.Slerp(fingers, new(.12f * s, 1, .1f), turn); facing = Vector3.Slerp(facing, Vector3.forward, turn); curl = Flat5; if (acted > 2.2f || !Full && acted > .5f) Do(Acts.None); break; }
         }

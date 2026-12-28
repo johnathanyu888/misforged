@@ -27,10 +27,10 @@ public static class Elements
         a[15] = R("Star", new(.5f, 0, 0, .5f), C(1, .97f, .85f), C(1, .75f, .35f), 4.5f, 7); a[15].burn = 3; a[15].jumps = 2; return a;
     }
     public static readonly string[] Ails = { "", "Burning", "Unbalanced", "Shocked", "Soaked", "Blinded", "Frozen", "Storm-struck", "Weighed down", "Burning", "Sandblind", "Burning", "Rooted", "Bleeding", "Frozen", "Starstruck" };
-    public static readonly int[] Singles = { Fire, Wind, Water, Stone }; public static readonly float[][] Hands = { new[] { .5f, .5f, .5f, .5f, .5f }, new[] { .6f, .05f, .9f, .9f, .9f }, new[] { .6f, .1f, .1f, .9f, .9f }, null, new[] { .3f, .4f, .4f, .4f, .4f }, null, null, null, new[] { .8f, .95f, .95f, .95f, .95f } };
-    public static int Sign(float[] c)
+    public static readonly int[] Singles = { Fire, Wind, Water, Stone }; public static readonly float[][] Hands = { new[] { .5f, .5f, .5f, .5f, .5f }, new[] { .6f, .05f, .9f, .9f, .9f }, new[] { .6f, .1f, .1f, .9f, .9f }, null, new[] { .7f, .05f, .05f, .08f, .9f }, null, null, null, new[] { .95f, .04f, .04f, .05f, .06f } }; public static readonly float[] Fist = { .8f, .95f, .95f, .95f, .95f };
+    public static int Sign(float[] c, bool tucked)
     {
-        bool Up(int i) => c[i] < .32f; bool Shut(int i) => c[i] > .58f; if (Shut(1) && Shut(2) && Shut(3) && Shut(4)) return Stone; if (Up(1) && Shut(2) && Shut(3) && Shut(4)) return Fire; if (Up(1) && Up(2) && Shut(3) && Shut(4)) return Wind;
-        bool cup = true; for (int i = 1; i < 5; i++) cup &= c[i] is > .20f and < .56f; return cup ? Water : 0;
+        float up = 0, shut = 1; int n = 0; for (int i = 1; i < 5; i++) if (c[i] < .33f) { if (n != i - 1) return 0; n = i; up = Mathf.Max(up, c[i]); } else shut = Mathf.Min(shut, c[i]);
+        if (n == 0 || n < 4 && (shut < .44f || shut - up < .22f) || n == 4 && !tucked) return 0; return Singles[n - 1];
     }
 }

@@ -114,7 +114,7 @@ public static class WorldBuilder
         Put(root, "Low Mist", Save(Make(low, lt, lu), "LowMist"), Mat("LowMist", "Veil", ("_Noise", noise), ("_Tint", new Color(1, 1, 1, .15f)), ("_Move", new Vector4(.055f, 0, .022f, 0)), ("_Sky", 1f), ("_Shape", 3f)));
 
         Prop(root, "ForgingSlab", new(6.6f, 0, 1.6f), -70); Prop(root, "ForgingBox", new(6.7f, .86f, 1.3f), 110); Prop(root, "MoltenPool", new(6.7f, 1.13f, 1.3f), 110); Prop(root, "WaterBarrel", new(8.4f, 0, 2.9f)); Prop(root, "SwordRack", new(7.9f, 0, -3.6f), 125);
-        Prop(root, "TrainingDummy", new(-6.6f, 0, -3.4f), 60); Prop(root, "Bell", new(3.9f, 0, 8.3f), 200);
+        Prop(root, "TrainingDummy", new(-6.6f, 0, -3.4f), 60);
 
         var sample = EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity", OpenSceneMode.Additive);
         foreach (var g in sample.GetRootGameObjects()) if (g.name.StartsWith("XR ")) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(g, scene);
@@ -218,7 +218,7 @@ public static class WorldBuilder
         var gl = new[] { Spawn("Gauntlet", new(.13f, 1.40f, .25f), 0), Spawn("Gauntlet", new(-.13f, 1.40f, .25f), 0) }; gl[1].transform.localScale = new(-1, 1, 1); Look("m7_gauntlets", new(0, 1.78f, .02f), new(0, 1.40f, .32f), 50);
         gl[1].SetActive(false); gl[0].transform.SetPositionAndRotation(new(0, 1.40f, .3f), Quaternion.Euler(-62, 35, 0)); Look("m8_gauntlet", new(0, 1.45f, .92f), new(0, 1.42f, .3f), 34); gl[0].SetActive(false);
         var props = AssetDatabase.LoadAllAssetsAtPath(Art + "Models/Props.fbx").OfType<Mesh>().OrderBy(m => m.name).ToArray(); var big = new[] { "ForgingBox", "ForgingSlab", "WaterBarrel", "SwordRack", "Bell", "TrainingDummy", "MoltenPool" };
-        Look("p1_forge", new(4.2f, 1.65f, 0), new(8.4f, .9f, .9f), 70); Look("p2_bell", new(2.6f, 1.6f, 5.2f), new(3.9f, 1.1f, 8.3f), 56); Look("p3_dummy", new(-4.6f, 1.5f, -2.2f), new(-6.6f, 1, -3.4f), 56);
+        Look("p1_forge", new(4.2f, 1.65f, 0), new(8.4f, .9f, .9f), 70); Look("p3_dummy", new(-4.6f, 1.5f, -2.2f), new(-6.6f, 1, -3.4f), 56);
         foreach (var (shot, names) in new[] { ("m1_ores", "OreBronze OreIron OreSteel OreSkysteel"), ("m2_bars", "IngotBronze IngotIron IngotSteel IngotSkysteel"), ("m3_woods", "WoodPine WoodOak WoodYew WoodMoonwood"), ("m4_crystals", "CrystalCloudy CrystalClear CrystalBright"), ("m5_tools", "Pickaxe Hammer CarvingKnife SwordStarter"), ("m6_guards", "GuardBar GuardWings GuardRound") })
         {
             var root = new GameObject("tray").transform; var list = names.Split(' '); float step = 1.5f / list.Length;

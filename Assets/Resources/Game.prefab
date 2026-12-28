@@ -112,10 +112,11 @@ MonoBehaviour:
   - {fileID: 8973728762712910594, guid: 9f3a208005cb1a249b1652cde5ec06b6, type: 3}
   player: {fileID: 0}
   rounds: {fileID: 0}
-  bell: {fileID: 0}
   forge: {fileID: 0}
   dummy: {fileID: 0}
   magic: {fileID: 0}
   tutor: {fileID: 0}
   menu: {fileID: 0}
   smithy: {fileID: 0}
+  guide: {fileID: 0}
+  board: {fileID: 0}

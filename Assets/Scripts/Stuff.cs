@@ -10,6 +10,7 @@ public static class Stuff
         new() { density = 8800, hard = .95f, tint = new(.68f, .62f, .57f) }, new() { density = 7870, hard = 1.1f, tint = new(.50f, .50f, .53f) }, new() { density = 7850, hard = 1.4f, tint = new(.72f, .75f, .80f) }, new() { density = 5000, hard = 1.9f, tint = new(.56f, .74f, 1f) } };
     public static readonly Wood[] Woods = {
         new() { density = 500, control = .9f, magic = 1, light = new(.56f, .40f, .26f), dark = new(.34f, .21f, .12f) }, new() { density = 750, control = 1.1f, magic = 1.15f, light = new(.58f, .41f, .24f), dark = new(.33f, .20f, .10f) }, new() { density = 670, control = 1.3f, magic = 1.3f, light = new(.72f, .38f, .20f), dark = new(.42f, .16f, .08f) }, new() { density = 450, control = 1.5f, magic = 1.8f, light = new(.62f, .68f, .82f), dark = new(.32f, .36f, .56f) } };
+    public static readonly Metal Flint = new() { density = 2600, hard = .55f, tint = new(.40f, .41f, .43f) };
     public static readonly float[] Crystals = { 1, 1.5f, 2.2f };
     public const float Lump = 48e-6f;
     const float Iron = 7870, Rock = 2700, Quartz = 2650;
@@ -38,13 +39,13 @@ public static class Stuff
             var m = g.transform.Find("Blade").GetComponent<MeshFilter>().sharedMesh; var f = Game.Now.forge; var d = f.made != null && f.made.blade == m ? f.made : f.rack.Find(r => r.blade == m); Box(m.bounds.center, Vector3.Max(m.bounds.size, Vector3.one * .006f));
             if (d == null) kg = Hull(m).volume * Iron; else { lumps.AddRange(d.lumps); if (d.rings is { Length: > 0 }) { Rod(-.03f - d.length, -.005f, d.Thick); Box(new(0, -.008f, 0), d.guard == 1 ? new(.10f, .012f, .10f) : new(.23f, .022f, .028f)); } }
         }
-        else if (kind == "Handle") { var a = look.sharedMesh.bounds; float r = a.extents.x * .92f; Rod(a.min.y, a.max.y, r); Box(new(0, -.008f, 0), new(.20f, .02f, .03f)); lumps.Add((a.center, new(r * 2, a.size.y, r * 2), Mathf.PI * r * r * a.size.y * Woods[Game.Now.forge.wood].density)); lumps.Add((new(0, -.008f, 0), new(.20f, .02f, .03f), .14f)); }
+        else if (kind == "Handle") { var a = look.sharedMesh.bounds; float r = a.extents.x * .92f; Rod(a.min.y, a.max.y, r); lumps.Add((a.center, new(r * 2, a.size.y, r * 2), Mathf.PI * r * r * a.size.y * Woods[Game.Now.forge.wood].density)); if (Game.Now.forge.Guarded) { Box(new(0, -.008f, 0), new(.20f, .02f, .03f)); lumps.Add((new(0, -.008f, 0), new(.20f, .02f, .03f), .14f)); } }
         else if (kind == "ForgingBox") { Box(new(0, .16f, 0), new(.62f, .32f, .48f)); kg = 16; }
         else if (kind == "Tongs") { Box(look.sharedMesh.bounds.center, look.sharedMesh.bounds.size); kg = .83f; }
-        else { float all = Shell(look.sharedMesh, -9).volume; kg = metal >= 0 ? Lump * Metals[metal].density + Mathf.Max(0, all - Lump) * Rock : all * (wood >= 0 ? Woods[wood].density : crystal >= 0 ? Quartz : Iron); }
+        else { float all = Shell(look.sharedMesh, -9).volume; kg = kind == "Stone" ? all * Rock : metal >= 0 ? Lump * Metals[metal].density + Mathf.Max(0, all - Lump) * Rock : all * (wood >= 0 ? Woods[wood].density : crystal >= 0 ? Quartz : Iron); }
 
         if (lumps.Count == 0) b.mass = Mathf.Clamp(kg, .03f, 30); else { Sword.Weigh(b, lumps.ConvertAll(l => (l.at, l.size, l.kg * 100))); var spin = b.inertiaTensor / 100; b.mass /= 100; b.inertiaTensor = spin; }
-        return timber ? "chop" : metal >= 0 || crystal >= 0 ? "chip" : "clang";
+        return timber ? "chop" : metal >= 0 || crystal >= 0 || kind == "Stone" ? "chip" : "clang";
     }
 }
 
@@ -52,17 +53,17 @@ public static class Stuff
 public class SwordData
 {
     public const int U = 110, V = 62; public const float Cell = .01f, Thinnest = .0011f, Blunt = .014f; public const int Rings = 16, Sides = 10;
-    public float[] metal = new float[U * V]; public float[] mix = new float[4]; public int wood, guard, element = -1, crystal = -1; public float[] rings; public float length = .22f, join = .7f; public Vector2[] rune; public Color glow = new(1, .6f, .25f); public string name = "Sword"; public bool starter;
+    public float[] metal = new float[U * V]; public float[] mix = new float[4]; public int wood, guard, element = -1, crystal = -1; public float[] rings; public float length = .22f, join = .7f; public Vector2[] rune; public Color glow = new(1, .6f, .25f); public string name = "Sword"; public bool starter, stone;
     public float blows, worn; public int dips = 1; [System.NonSerialized] public float thisHeat;
     public float Tough => (50 + blows * 1.5f + (dips - 1) * 30) * Average(m => m.hard) * Bond;
     public float Bond => Mathf.Lerp(.7f, 1.4f, Mathf.InverseLerp(.5f, 1, join));
     public float Left => Mathf.Clamp01(1 - worn / Tough);
-    public void Blow(float force) { thisHeat++; blows += force * Mathf.Min(1, 40 / Mathf.Max(thisHeat, 1) * .5f + .5f) * (thisHeat > 40 ? .3f : 1); worn = Mathf.Max(0, worn - force * 4); }
+    public void Blow(float force) { thisHeat++; if (stone) return; blows += force * Mathf.Min(1, 40 / Mathf.Max(thisHeat, 1) * .5f + .5f) * (thisHeat > 40 ? .3f : 1); worn = Mathf.Max(0, worn - force * 4); }
 
     [System.NonSerialized] public Mesh blade; [System.NonSerialized] public List<(Vector3 at, Vector3 size, float kg)> lumps; [System.NonSerialized] public List<(Vector3 a, Vector3 b, bool sharp)> lines; [System.NonSerialized] public float reach, thinness;
     public float Volume { get { float s = 0; foreach (float t in metal) s += t; return s * Cell * Cell; } }
-    public float Average(System.Func<Stuff.Metal, float> f) { float s = 0, w = 0; for (int i = 0; i < 4; i++) { s += f(Stuff.Metals[i]) * mix[i]; w += mix[i]; } return w > 0 ? s / w : f(Stuff.Metals[0]); }
-    public Color Tint { get { Vector4 s = default; float w = 0; for (int i = 0; i < 4; i++) { s += (Vector4)Stuff.Metals[i].tint * mix[i]; w += mix[i]; } return w > 0 ? s / w : Stuff.Metals[0].tint; } }
+    public float Average(System.Func<Stuff.Metal, float> f) { if (stone) return f(Stuff.Flint); float s = 0, w = 0; for (int i = 0; i < 4; i++) { s += f(Stuff.Metals[i]) * mix[i]; w += mix[i]; } return w > 0 ? s / w : f(Stuff.Metals[0]); }
+    public Color Tint { get { if (stone) return Stuff.Flint.tint; Vector4 s = default; float w = 0; for (int i = 0; i < 4; i++) { s += (Vector4)Stuff.Metals[i].tint * mix[i]; w += mix[i]; } return w > 0 ? s / w : Stuff.Metals[0].tint; } }
     public static float[] Whole() { var r = new float[Rings * Sides]; for (int i = 0; i < r.Length; i++) r[i] = .026f; return r; }
 
     public bool Build()
@@ -88,7 +89,7 @@ public class SwordData
     public GameObject Model(Game game, out Material metal, bool handle = true)
     {
         var g = new GameObject("Forged"); GameObject Add(string n, Mesh m, Material mat, Vector3 at = default) { var o = new GameObject(n); o.transform.SetParent(g.transform, false); o.transform.localPosition = at; o.AddComponent<MeshFilter>().sharedMesh = m; var r = o.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return o; }
-        metal = new Material(game.bladeMat); metal.SetFloat("_Worn", 1 - Left); metal.SetFloat("_Folds", dips); if (blade == null) Build(); Add("Blade", blade, metal); if (!handle) return g; Add("Handle", Grip(), wood == 3 ? game.moonMat : game.timberMat); Add("Guard", game.Prop(guard switch { 1 => "GuardRound", 2 => "GuardWings", _ => "GuardBar" }), game.swordMat, new(0, -.008f, 0)); return g;
+        metal = new Material(game.bladeMat); metal.SetFloat("_Worn", 1 - Left); metal.SetFloat("_Folds", dips); metal.SetFloat("_Stone", stone ? 1 : 0); if (blade == null) Build(); Add("Blade", blade, metal); if (!handle) return g; Add("Handle", Grip(), wood == 3 ? game.moonMat : game.timberMat); Add("Guard", game.Prop(guard switch { 1 => "GuardRound", 2 => "GuardWings", _ => "GuardBar" }), game.swordMat, new(0, -.008f, 0)); return g;
     }
 
     void Handle(float density)
@@ -110,9 +111,9 @@ public class SwordData
         var t = Smooth(); int u0 = U, u1 = 0; for (int u = 0; u < U; u++) for (int v = 0; v < V; v++) if (t[u * V + v] > Thinnest) { u0 = Mathf.Min(u0, u); u1 = Mathf.Max(u1, u); } var worst = (row: -1, area: 9f, thick: 9f); int last = u1 - Mathf.Max(5, (u1 - u0) / 5);
         for (int u = u0 + 4; u <= last; u++) { float sum = 0; int n = 0; for (int k = u - 1; k <= u + 1; k++) for (int v = 0; v < V; v++) if (t[k * V + v] > Thinnest) { sum += t[k * V + v]; n++; } if (n > 0 && sum * Cell / 3 < worst.area) worst = (u, sum * Cell / 3, sum / n); } return worst;
     }
-    public bool Frail { get { var w = Weakest(); return !starter && w.row >= 0 && (w.area < Tuning.FrailArea || w.thick < Tuning.FrailThick); } }
+    public bool Frail { get { if (stone) return false; var w = Weakest(); return !starter && w.row >= 0 && (w.area < Tuning.FrailArea || w.thick < Tuning.FrailThick); } }
     public float Low { get { for (int i = 0; i < metal.Length; i++) if (metal[i] > Thinnest) return i / V; return 0; } }
-    public SwordData Split(int row) { var top = new SwordData { mix = (float[])mix.Clone(), blows = blows, dips = dips, worn = worn }; for (int i = row * V; i < metal.Length; i++) { top.metal[i] = metal[i]; metal[i] = 0; } blade = null; return top; }
+    public SwordData Split(int row) { var top = new SwordData { stone = stone, mix = (float[])mix.Clone(), blows = blows, dips = dips, worn = worn }; for (int i = row * V; i < metal.Length; i++) { top.metal[i] = metal[i]; metal[i] = 0; } blade = null; return top; }
     float[] Smooth()
     {
         var a = (float[])metal.Clone(); var b = new float[a.Length]; for (int pass = 0; pass < 2; pass++) { for (int u = 0; u < U; u++) for (int v = 0; v < V; v++) { float s = 0, w = 0; for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) { int p = u + x, q = v + y; float k = x == 0 && y == 0 ? 4 : x == 0 || y == 0 ? 2 : 1; w += k; if (p >= 0 && q >= 0 && p < U && q < V) s += a[p * V + q] * k; } b[u * V + v] = s / w; } (a, b) = (b, a); } return a;
@@ -144,6 +145,14 @@ public class SwordData
         for (int r = -1; r <= Rings; r++) for (int s = 0; s <= Sides; s++) { int k = Mathf.Clamp(r, 0, Rings - 1); float a = s * Mathf.PI * 2 / Sides, rad = r != k ? 0 : rings[k * Sides + s % Sides]; v.Add(new(Mathf.Cos(a) * rad, -.016f - step * k, Mathf.Sin(a) * rad)); c.Add(new(w.light.r, w.light.g, w.light.b, rings[k * Sides + s % Sides] < .0255f ? 1 : 0)); uv.Add(new(a * .02f, step * k)); }
         for (int r = 0; r <= Rings; r++) for (int s = 0; s < Sides; s++) { int a = r * (Sides + 1) + s, b = a + Sides + 1; t.AddRange(new[] { a, a + 1, b, a + 1, b + 1, b }); }
         var m = new Mesh { name = "Handle" }; m.SetVertices(v); m.SetColors(c); m.SetUVs(0, uv); m.SetTriangles(t, 0); m.RecalculateNormals(); return m;
+    }
+
+    public float Keen { get { int keen = 0, all = 0; for (int u = 0; u < U; u++) { int lo = -1, hi = -1; for (int v = 0; v < V; v++) if (metal[u * V + v] > Thinnest) { if (lo < 0) lo = v; hi = v; } if (lo < 0) continue; all++; if (Mathf.Min(metal[u * V + lo] + metal[u * V + Mathf.Min(lo + 1, hi)], metal[u * V + hi] + metal[u * V + Mathf.Max(hi - 1, lo)]) / 2 < Blunt * .75f) keen++; } return all == 0 ? 0 : (float)keen / all; } }
+    public float Span { get { int all = 0; for (int u = 0; u < U; u++) for (int v = 0; v < V; v++) if (metal[u * V + v] > Thinnest) { all++; break; } return all * Cell; } }
+    public (float keen, float kg, float tough, float span) Worth => (Keen, Volume * Average(m => m.density), Tough, Span);
+    public static SwordData Flint()
+    {
+        var d = new SwordData { stone = true }; for (int u = 22; u < 88; u++) { float k = (u - 22f) / 66, half = 4.6f * (k > .72f ? Mathf.Lerp(1, .22f, (k - .72f) / .28f) : 1); for (int v = 0; v < V; v++) { float off = v - V / 2, side = half + 1.3f * (Mathf.PerlinNoise(u * .21f, off < 0 ? 3 : 9) - .5f); if (Mathf.Abs(off) <= side) d.metal[u * V + v] = .017f + .005f * Mathf.PerlinNoise(u * .3f, v * .3f); } } return d;
     }
 
     public static SwordData Plain(int metal, float length = .74f, float width = .05f, float thick = .0045f)

@@ -18,10 +18,14 @@ Every feature in [PLAN.md](../PLAN.md), and whether it works. "Tested" means an 
 | Rounds 1 to 8, death and retry, endless | Tested |
 | Leaving the smithy starts the raid after 5 seconds; a rift or the lights lead back | Tested |
 | World wakes up: a wave of light at every win, then one more thing lit, more veins, ribbons and northern lights | Built, seen in pictures. Speed needs a headset |
-| Gather: pull to hand, pickaxe, drop pile | Tested, except the pickaxe |
-| Open palm floats things to you, outlined first (E with a mouse) | Tested with a pretend hand |
+| Gather: pull to hand, drop pile, labels on ore and wood | Tested |
+| Outstretched open palm, held for a second, floats things to you, outlined first (E with a mouse) | Tested with pretend headset hands: never by accident, 6 of 6 on purpose |
+| Running: jog on the spot, slow or fast, arms still, pumping or out of sight | Tested with a pretend headset. Not yet on a real one |
+| Short losses of hand tracking are ridden out: nothing drops, no magic ends | Tested with a pretend headset |
+| A sword on the ground is marked by a beam of light and a label | Tested |
+| Tongs open and close with your grip | Tested with pretend headset hands |
 | Throw the sword, call it back (T with a mouse) | Tested by mouse. The hand throw needs a headset |
-| Forge: melt ore, pour with two hands, hammer (bare hands no longer shape metal), dip, reheat, add metal | Tested, except adding metal later |
+| Forge: melt ore, pour with two hands, hammer (bare hands no longer shape metal), dip, reheat, add metal to a finished sword | Tested |
 | Hold the work down with one hand, strike with the other; the hammer bounces and kicks back | Tested by mouse. Two real hands need a headset |
 | Bodies fall by their center of balance, then go limp as a real ragdoll | Tested |
 | Items, tools and cut pieces have real weight, balance and grip | Tested |
@@ -29,34 +33,40 @@ Every feature in [PLAN.md](../PLAN.md), and whether it works. "Tested" means an 
 | Soft shadows under everything that moves | Built, seen in pictures. Speed needs a headset |
 | Metal cools, stiffens and flakes; the barrel boils and ripples | Tested |
 | Hands reach for things, sword drawn from the hip | Tested by mouse |
-| Handle: clamp, hammer, knife, turn, guard | Tested |
-| Join: push together each time the ring closes | Tested |
+| Handle: clamp, hammer, knife, turn, then bond a crossguard on | Tested |
+| Join: hold blade and handle together until the bar is full, either way round | Tested with pretend headset hands |
 | Stab as well as slash, with clear wounds | Tested |
 | Wrists and elbows stay inside what a real arm can do | Tested |
 | Materials change weight, control and cutting | Tested |
 | Rack and saved swords | Built |
-| Two hands on a long handle | Built, not tested |
+| Two hands on a long handle steer it harder | Tested. Two real hands need a headset |
 | A blade that is too thin snaps on the third blocked hit | Tested |
-| Magic: signs place elements across your view, a swipe pushes them together, an upturned palm takes the result, a push throws it, a closed hand disperses it | Tested by keyboard and with a pretend hand. Real hands need a headset |
+| Magic: signs place elements across your view, a swipe pushes them together, the result comes to the open hand, a push throws it, a closed hand disperses it | Tested by keyboard and with pretend headset hands. Not yet on a real headset |
 | Elements made of moving 3D parts. A held one follows your hand and leaves a trail | Checked in pictures, nine of fifteen in a moving hand |
 | Divine summoning: dimmed world, light from above, halo, slow descent into a lotus of light | Checked in pictures |
+| No slowdown with four elements up | Measured in the PICO emulator: 54 to 60 frames a second, the same as without magic. Needs a headset |
 | An imbued sword trails its element, and hits leave its effect for about 4.5 seconds | Eight elements tested |
 | Throw with a short burning circle, wipe on the sword, sweep into a wave | Tested by keyboard |
 | Force: a spinning circle in front of your palm | Built |
 | 15 elements, spellbook, smear, crystal lock, pull from blade | Tested by keyboard |
 | Steal and slice wizard spells | Built |
 | Jog on the spot, edge darkening, floor ring, low-energy mode | Built, needs a headset |
-| Tutorial with ghost hands, skip, jump to a round | Tested |
+| Tutorial: stone sword, one goblin, its ore, a real sword. Marker and one line follow what you do | Tested from start to end with pretend hands. Real hands need a headset |
+| Sign at the forge: what you brought back, choices, new blade against old | Tested |
+| Warning when you leave your spot: text, orange edges, gong | Tested with pretend steps. Needs a headset |
+| See-through person jogs beside you | Seen in pictures |
+| Jog faster to run faster; heavy swords slow you; a swing at a run hits harder | Speeds tested with a pretend jog. Needs a headset |
+| Knights in iron, steel, then skysteel; round 7 goblins with glowing clubs | Seen in pictures |
 | Cut your room open (passthrough) | The cut is tested. The real room behind it is off by default and needs a headset |
 | Settings, key binds, saving, subtitles | Tested |
-| Sound and music, CC0 only | Hooks built, no sounds yet. Waiting for the user to approve downloads |
+| Sound for every action, enemy voices and footsteps, music, CC0 only | Every sound the game asks for exists. Nobody has listened to the mix yet |
 | Dragon 1.7 times bigger, neck bends joint by joint, steps round to face you | Tested, seen in pictures |
 | Knights' plate turns weak hits; skeletons splinter; the living bleed | Tested, seen in pictures |
 | Swing warnings on the weapon, not the floor; parry cue | Seen in pictures. Timing needs a person |
 | Paint an element along a flat blade, full at 60% | Tested by keyboard. Two real hands need a headset |
 | Hand signs show a circle and finger ribbons; spells have a core, flames and light on nearby things | Tested by keyboard, seen in pictures |
-| Animated text, round banners, callouts | Tested. Plain font until the fantasy fonts are approved |
-| Red edge and muffled sound when hurt, tense colors in a fight | Tested. The muffling can't be heard until there are sounds |
+| Animated text, round banners, callouts | Tested. Cinzel and Alegreya Sans |
+| Red edge and muffled sound when hurt, tense colors in a fight | Tested |
 | Rune drawn on the blade, glow color | Built |
 | Emulator controls: pointer, buttons on a bar in view, keys | Built |
 | Meta Quest 3 build | Opens and shows both hands in the PICO emulator. Not yet run on a Quest |
