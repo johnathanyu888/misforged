@@ -3,11 +3,11 @@ using UnityEngine;
 
 public class Duo : MonoBehaviour
 {
-    public enum Shape { Ball, Squeezed, Drawn } Magic magic; Player player; GameObject ball; MeshRenderer look; Sheet flow, veil, core; int mix; int signL, signR, sumOf = 1; Sheet strandA, strandB, seam; float touch, puff, same, broke, start, gap, squeeze, draw, age, left, fly, hum, pulse; Vector3 mid, side, was, a0, b0, va, vb; readonly Vector3[] line = new Vector3[Long], drift = new Vector3[Long]; const int Long = 33; Transform cam;
-    public bool On => mix != 0; public int Mix => mix; public float Squeeze => squeeze; public float Draw => draw; public Shape Now => mix == 0 ? Shape.Ball : squeeze > .12f ? Shape.Squeezed : draw > .12f ? Shape.Drawn : Shape.Ball; public Vector3 Middle => mid;
+    public enum Shape { Ball, Squeezed, Drawn } Magic magic; Player player; GameObject ball; MeshRenderer look; MeshRenderer[] bits; int mix; int signL, signR, sumOf = 1; Sheet strandA, strandB, seam; float touch, puff, same, broke, start, gap, squeeze, draw, age, left, fly, hum, pulse, spent, circle, around; Vector3 mid, side, was, a0, b0, va, vb; Transform cam;
+    public bool On => mix != 0; public int Mix => mix; public float Squeeze => squeeze; public float Draw => draw; public Shape Now => mix == 0 ? Shape.Ball : squeeze > .12f ? Shape.Squeezed : draw > .12f ? Shape.Drawn : Shape.Ball; public Vector3 Middle => mid; public float Span => gap - .11f; float Thick => .125f * (1 - .22f * draw);
     public static Duo Make(Magic magic, Player player)
     {
-        var d = new GameObject("Two-handed magic").AddComponent<Duo>(); d.transform.SetParent(magic.transform); d.magic = magic; d.player = player; d.cam = Camera.main.transform; d.ball = Spell.Ball("Shared", 1, .1f); d.ball.transform.SetParent(d.transform); d.look = d.ball.GetComponent<MeshRenderer>(); d.ball.SetActive(false); d.flow = new Sheet("Flow", d.transform); d.veil = new Sheet("Flow veil", d.transform); d.core = new Sheet("Flow core", d.transform); d.strandA = new Sheet("Reach", d.transform); d.strandB = new Sheet("Reach back", d.transform); d.seam = new Sheet("Seam", d.transform); return d;
+        var d = new GameObject("Two-handed magic").AddComponent<Duo>(); d.transform.SetParent(magic.transform); d.magic = magic; d.player = player; d.cam = Camera.main.transform; d.ball = Spell.Ball("Shared", 1, .1f); d.ball.transform.SetParent(d.transform); d.look = d.ball.GetComponent<MeshRenderer>(); d.ball.SetActive(false); d.bits = Spell.Bits(d.transform); d.strandA = new Sheet("Reach", d.transform); d.strandB = new Sheet("Reach back", d.transform); d.seam = new Sheet("Seam", d.transform); return d;
     }
     bool Can(Hand h) => h.tracked && !h.held && !h.call && !h.Hurting && !(h == player.Arm && player.Armed);
     int Sign(Hand h) { var to = (player.Head - h.palm).normalized; return Can(h) && Vector3.Dot(h.Fingers, Vector3.up) > .1f && Vector3.Dot(-to, player.Aiming) > .55f ? h.Fingers_ : 0; }
@@ -15,16 +15,16 @@ public class Duo : MonoBehaviour
 
     void LateUpdate()
     {
-        float dt = Time.deltaTime; if (dt <= 0) return; var l = player.left; var r = player.right; if (!On) { Wait(l, r, dt); if (!On) Meet(l, r, dt); return; } if (Lap > 0) Part();
+        float dt = Time.deltaTime; if (dt <= 0) return; var l = player.left; var r = player.right; if (spent > 0) { spent = Sign(l) == 0 && Sign(r) == 0 ? spent - dt * 6 : spent - dt; magic.Pause(); magic.other.Pause(); return; } if (!On) { Wait(l, r, dt); if (!On) Meet(l, r, dt); return; } if (Lap > 0) Part();
         int sl = Sign(l), sr = Sign(r); bool lost = l.Unseen || r.Unseen, open = !lost && (sl == 0 && l.Curl4 < .3f || sr == 0 && r.Curl4 < .3f || !Can(l) || !Can(r)); age += dt; left -= dt; pulse = Mathf.MoveTowards(pulse, 0, dt * 2.5f); broke = !lost && (open || sl != signL && sr != signR) ? broke + dt : Mathf.Max(0, broke - dt * 2); if (broke > .28f || left < 0) { if (open && left > 0 && signL != signR && (Can(l) || Can(r))) { int e = mix, n = sumOf; var at = mid; var to = Can(player.Off) && player.Off.Curl4 < .3f ? magic : magic.other; End(false); to.Give(e, n, at); return; } if (left < 0) Hint.Say("The spell faded."); End(true); return; }
         Vector3 a = Tip(l), b = Tip(r); if (!lost) { va = Vector3.Lerp(va, (a - a0) / dt - player.Drift, 1 - Mathf.Exp(-dt * 26)); vb = Vector3.Lerp(vb, (b - b0) / dt - player.Drift, 1 - Mathf.Exp(-dt * 26)); } a0 = a; b0 = b;
         var way = player.Aiming; var go = (va + vb) / 2; float ahead = Vector3.Dot(go, way), least = Mathf.Min(Vector3.Dot(va, way), Vector3.Dot(vb, way)); fly = age > .35f && ahead > .55f && least > .35f && ahead > go.magnitude * .7f ? fly + ahead * dt : Mathf.MoveTowards(fly, 0, dt * .6f); if (age > .35f && magic.Flicked && magic.other.Flicked) { Throw(way); return; } if (fly > .07f && ahead > .85f) { Throw((way * .75f + go.normalized * .25f).normalized); return; }
-        float now = (a - b).magnitude; if (!lost && ahead < .7f) gap = Mathf.Lerp(gap, now, 1 - Mathf.Exp(-dt * 18)); float wasS = squeeze, wasD = draw; squeeze = Mathf.Clamp01((start - gap - .02f) / Mathf.Max(.08f, start - .09f)); draw = Mathf.Clamp01((gap - start - .04f) / .42f); if ((int)(squeeze * 4) > (int)(wasS * 4) || (int)(draw * 4) > (int)(wasD * 4)) { pulse = 1; if (squeeze > draw) Sounds.Now?.Play("squeeze", mid, .6f, .9f + .5f * squeeze); else Sounds.Now?.Play("stretch", mid, .6f, 1.1f - .3f * draw); Effects.Now?.Halo(mix, mid, (cam.position - mid).normalized, .5f + squeeze); }
-        mid = Vector3.Lerp(mid, (a + b) / 2, 1 - Mathf.Exp(-dt * 24)); side = (b - a).normalized; if (draw > .02f) Flow(a, b, dt); else { flow.Clear(); flow.Draw(1, default); veil.Clear(); veil.Draw(1, default); core.Clear(); core.Draw(1, default); for (int i = 0; i < Long; i++) { line[i] = Vector3.Lerp(a, b, i / (Long - 1f)); drift[i] = default; } }
-        float grown = Mathf.SmoothStep(0, 1, age / .35f), shake = squeeze * squeeze * .006f; ball.SetActive(true); ball.transform.position = mid + Random.insideUnitSphere * shake; ball.transform.localScale = Vector3.one * (grown * Mathf.Lerp(.125f, .05f, squeeze) * (1 - .55f * Mathf.Clamp01(draw * 3)) * (1 + .18f * pulse + .05f * Mathf.Sin(Time.time * (6 + 26 * squeeze)))); Spell.Paint(look, mix, .55f * Mathf.Clamp01(draw * 3), .5f + squeeze, Vector3.up * (1 - squeeze) + side * (draw * 2));
+        float now = (a - b).magnitude; if (!lost && ahead < .7f) { gap = Mathf.Lerp(gap, now, 1 - Mathf.Exp(-dt * 18)); } float wasS = squeeze, wasD = draw; draw = Mathf.Clamp01((gap - start - .04f) / .34f); squeeze = Mathf.Clamp01((start - gap - .02f) / Mathf.Max(.08f, start - .09f)); if ((int)(squeeze * 4) > (int)(wasS * 4) || (int)(draw * 4) > (int)(wasD * 4)) { pulse = 1; if (squeeze > draw) Sounds.Now?.Play("squeeze", mid, .6f, .9f + .5f * squeeze); else Sounds.Now?.Play("stretch", mid, .6f, 1.1f - .3f * draw); }
+        mid = Vector3.Lerp(mid, (a + b) / 2, 1 - Mathf.Exp(-dt * 24)); side = (b - a).normalized; for (float c = dt * 90 * draw + Random.value; c > 1; c--) { float o = Random.Range(-1f, 1); Effects.Now?.Wisp(mix, mid + side * (o * gap * .42f) + Random.insideUnitSphere * .02f, side * (Mathf.Sign(o) * Random.Range(.3f, 1.0f)) + Vector3.up * (mix == 4 ? -.1f : .25f), .06f); }
+        float pulled = Mathf.SmoothStep(0, 1, draw * 1.5f), grown = Mathf.SmoothStep(0, 1, age / .35f), shake = squeeze * squeeze * .006f; ball.SetActive(true); ball.transform.position = mid + Random.insideUnitSphere * shake; ball.transform.localScale = Vector3.one * (grown * Mathf.Lerp(.125f, .088f, squeeze) * (1 + .18f * pulse + .05f * Mathf.Sin(Time.time * (6 + 26 * squeeze)))); if (pulled > 0) Spell.Stretch(look, mix, side, gap - .11f, Thick, pulled, 0, .5f); else Spell.Paint(look, mix, 0, .5f + squeeze, Vector3.up * (1 - squeeze), Mathf.SmoothStep(0, 1, squeeze * 1.35f)); Spell.Strew(bits, mix, mid, side, gap, pulled, 1);
         for (hum += dt * (14 + 130 * squeeze); hum > 1; hum--) { if (squeeze > .05f) { var from = Random.onUnitSphere * Mathf.Lerp(.16f, .34f, squeeze); Effects.Now?.Wisp(mix, mid + from, -from * 5.5f + Vector3.Cross(from, Vector3.up) * 7, .05f + .04f * squeeze); } else Effects.Now?.Wisp(mix, mid + Random.insideUnitSphere * .05f, Vector3.up * .4f + Random.insideUnitSphere * .2f, .07f); }
         if (squeeze > .3f && Random.value < dt * 30 * squeeze) Effects.Now?.Spark(mid, Random.onUnitSphere * (1 + 2.5f * squeeze), Elements.All[mix].core * (2 + 3 * squeeze), .25f, .004f);
-        var face = -player.Aiming; float ring = Mathf.Lerp(.13f, .07f, squeeze); if ((mid - l.palm).magnitude > ring + .06f && (mid - r.palm).magnitude > ring + .06f) Effects.Now?.Glyph(mix, mid - face * .10f, face, grown * (.5f + .5f * Mathf.Max(squeeze, pulse)), ring);
+        var face = -player.Aiming; float room = Mathf.Min((mid - l.palm).magnitude, (mid - r.palm).magnitude) - .055f; around = Mathf.Lerp(around, Mathf.Clamp(room, .045f, .13f), 1 - Mathf.Exp(-dt * 12)); circle = Mathf.MoveTowards(circle, room > .035f ? 1 : 0, dt * 4); if (circle > .01f) Effects.Now?.Glyph(mix, mid - face * .10f, face, grown * circle, Mathf.Min(around, Mathf.Max(.03f, room)));
     }
     void Wait(Hand l, Hand r, float dt)
     {
@@ -32,7 +32,7 @@ public class Duo : MonoBehaviour
     }
     void Begin(int e, Hand l, Hand r)
     {
-        same = 0; mix = e; age = broke = fly = squeeze = draw = 0; left = 20; a0 = Tip(l); b0 = Tip(r); va = vb = default; start = gap = (a0 - b0).magnitude; mid = was = (a0 + b0) / 2; magic.Hush(); magic.other.Hush(); magic.Say("sign", mid, 1.4f, mix); magic.Strike(mix, mid, .9f); Effects.Now?.Break(mix, mid, Vector3.up * .5f, 30, 1.4f, .10f); Effects.Now?.Halo(mix, mid, (cam.position - mid).normalized, 1.2f); magic.Say("duo", mid, 1, mix);
+        same = 0; mix = e; age = broke = fly = squeeze = draw = 0; left = 20; a0 = Tip(l); b0 = Tip(r); va = vb = default; start = gap = (a0 - b0).magnitude; circle = 0; around = .13f; mid = was = (a0 + b0) / 2; magic.Hush(); magic.other.Hush(); magic.Say("sign", mid, 1.4f, mix); magic.Strike(mix, mid, .9f); Effects.Now?.Break(mix, mid, Vector3.up * .5f, 30, 1.4f, .10f); Effects.Now?.Halo(mix, mid, (cam.position - mid).normalized, 1.2f); magic.Say("duo", mid, 1, mix);
     }
     public float Lap { get; private set; } public int Puffs { get; private set; }
     void Part() { Lap = touch = 0; foreach (var s in new[] { strandA, strandB, seam }) { s.Clear(); s.Draw(1, default); } }
@@ -70,36 +70,13 @@ public class Duo : MonoBehaviour
             }
         }
     }
-    void Flow(Vector3 a, Vector3 b, float dt)
-    {
-        float t = Time.time, len = (b - a).magnitude; bool thick = mix is 4 or 8; var up = Vector3.up; var fore = Vector3.Cross(side, up).normalized;
-        for (int i = 0; i < Long; i++)
-        {
-            float u = i / (Long - 1f), arch = Mathf.Sin(Mathf.PI * u), roll = Mathf.Sin(u * 9 - t * 6.5f) * .5f + Mathf.Sin(u * 17 + t * 4.1f) * .25f; var to = Vector3.Lerp(a, b, u) + up * (arch * ((mix == 4 ? -.05f : mix == 8 ? -.02f : .035f) + .030f * roll) * (.4f + len)) + fore * (arch * .035f * Mathf.Sin(u * 11 - t * 5.2f) * (.4f + len));
-            float stiff = Mathf.Lerp(420, 90, arch), soft = Mathf.Lerp(34, 9, arch); int n = Mathf.Clamp(Mathf.CeilToInt(dt / .008f), 1, 6); float h = dt / n; for (int k = 0; k < n; k++) { drift[i] += ((to - line[i]) * stiff - drift[i] * soft) * h; line[i] += drift[i] * h; } if ((line[i] - to).magnitude > .22f) line[i] = to + (line[i] - to).normalized * .22f;
-        }
-        flow.Clear(); veil.Clear(); core.Clear(); Band(flow, .013f + .006f * draw, 0, 2.4f, 1, .016f, 0); Band(flow, .010f + .005f * draw, .002f, 2.9f, .9f, .022f, 2.1f); Band(flow, .007f, .001f, 3.3f, .8f, .030f, 4.2f); Band(veil, .040f + .022f * draw, .012f, 1.5f, .42f, 0, 0); Band(core, .0045f + .002f * draw, -.006f, 3.4f, 1.6f, .004f, 1); flow.Draw(mix, new(2.6f + 1.5f * draw, 1.4f, 0, 1), true); veil.Draw(mix, new(1.5f, 1.8f, 0, 0)); core.Draw(mix, new(4.2f, 1, 0, 1), true);
-        for (float c = dt * (40 + 150 * draw) + Random.value; c > 1; c--) { int i = Random.Range(1, Long - 1); Effects.Now?.Wisp(mix, line[i] + Random.insideUnitSphere * .02f, drift[i] * .35f + side * Mathf.Sin(t * 3 + i) * .5f + up * (mix == 1 ? .7f : mix == 4 ? -.2f : .2f), thick ? .06f : .08f); }
-        float arch_(float u) => Mathf.Sin(Mathf.PI * u) * (.75f + .25f * Mathf.Sin(u * 7 + t * 3));
-        void Band(Sheet s, float wide, float off, float run, float much, float coil, float turn)
-        {
-            for (int half = -1; half <= 1; half += 2)
-            {
-                int from = s.Count; float far = 0; for (int i = 0; i < Long; i++)
-                {
-                    if (i > 0) far += (line[i] - line[i - 1]).magnitude; float u = i / (Long - 1f), ends = Mathf.SmoothStep(0, 1, u * 6) * Mathf.SmoothStep(0, 1, (1 - u) * 6), swell = .62f + .38f * Mathf.Sin(u * 13 - t * 7.5f) * Mathf.Sin(u * 5 + t * 2.3f) + .25f * pulse; var along = (line[Mathf.Min(i + 1, Long - 1)] - line[Mathf.Max(i - 1, 0)]).normalized; var eye = (cam.position - line[i]).normalized; var over = Vector3.Cross(along, eye); over = over.sqrMagnitude > 1e-6f ? over.normalized : up;
-                    for (int j = 0; j < 4; j++) { float v = j / 3f; s.Add(line[i] + (up * Mathf.Cos(u * 15 - t * 7 + turn) + fore * Mathf.Sin(u * 15 - t * 7 + turn)) * (coil * arch_(u)) + over * (half * wide * v * (.25f + .75f * ends) * swell) + up * (mix == 1 ? wide * v * (1.1f + .7f * Mathf.Sin(u * 31 - t * 13)) : 0) + eye * off, new(far * 9 * run - t * run * 1.6f, v, 1.8f, 2.2f), new(.55f * (1 - v) * much, Mathf.Clamp01(ends * much) * (.35f + .65f * Mathf.Clamp01(draw * 4)), .72f, 1)); }
-                } s.Weave(from, Long, 4);
-            }
-        }
-    }
     void Throw(Vector3 way)
     {
         float s = squeeze, d = draw; int e = mix; if (!magic.Spend(2)) { End(true); return; } var at = mid; way = magic.Guide(way, at); player.left.Jolt(-way * 1.8f); player.right.Jolt(-way * 1.8f); magic.known.Add(e);
-        if (d > .12f) { var links = new List<Vector3>(line); Wave.Send(e, links, way, 1 + 1.6f * d); foreach (var p in links) Effects.Now?.Break(e, p, way, 5, 3, .16f); Effects.Now?.Launched(e, at, way, 1.6f); magic.Strike(e, at, 1.6f); magic.Say("wave", at, 1.6f + d, e); }
-        else { var ball_ = Spell.Send(e, at, way, 1.3f + 1.2f * s, false, 1.25f + .25f * s); ball_.blast = s; Effects.Now?.Break(e, at, way * 1.2f, 40, 3.2f, .24f); Effects.Now?.Launched(e, at, way, 1.5f + s); magic.Strike(e, at, 1.2f + s); magic.Say("launch", at, 1.5f + s, e); } magic.Say(d > .12f ? "duo-wave" : s > .12f ? "duo-blast" : "duo-throw", at, 1, e); End(false);
+        if (d > .12f) { Wave.Send(e, new() { mid - side * (Span / 2), mid + side * (Span / 2) }, way, 1 + 1.6f * d, Thick); magic.Say("wave", at, 1.6f + d, e); }
+        else { var ball_ = Spell.Send(e, at, way, 1.3f + 1.2f * s, false, 1.25f + .25f * s); ball_.blast = s; Effects.Now?.Launched(e, at, way, 1.5f + s); magic.Say("launch", at, 1.5f + s, e); } magic.Say(d > .12f ? "duo-wave" : s > .12f ? "duo-blast" : "duo-throw", at, 1, e); End(false); spent = 1.4f;
     }
-    void End(bool fades) { if (fades) { magic.Strike(mix, mid, .5f); Effects.Now?.Break(mix, mid, Vector3.up * .35f, 40, 1.5f, .14f); magic.Say("cancel", mid, 1, mix); } mix = 0; squeeze = draw = same = broke = 0; ball.SetActive(false); foreach (var s in new[] { flow, veil, core }) { s.Clear(); s.Draw(1, default); } magic.Hush(); magic.other.Hush(); }
+    void End(bool fades) { if (fades) { magic.Strike(mix, mid, .5f); Effects.Now?.Break(mix, mid, Vector3.up * .35f, 40, 1.5f, .14f); magic.Say("cancel", mid, 1, mix); } mix = 0; squeeze = draw = same = broke = 0; ball.SetActive(false); foreach (var r in bits) r.gameObject.SetActive(false); magic.Hush(); magic.other.Hush(); }
     public void Stop() { if (On) End(true); }
-    void OnDestroy() { flow?.Free(); veil?.Free(); core?.Free(); strandA?.Free(); strandB?.Free(); seam?.Free(); }
+    void OnDestroy() { strandA?.Free(); strandB?.Free(); seam?.Free(); }
 }

@@ -4,8 +4,8 @@ using UnityEngine;
 
 public class Game : MonoBehaviour
 {
-    public Mesh sword, walls; public Material swordMat, gauntletMat, skin, hot, streak, propsRaw, bladeMat, slabMat, spellMat, timberMat, moonMat, ghostMat, pageMat, riftMat, tearMat, edgeMat, haloMat, woundMat, vialMat, auraMat, essenceMat, graceMat, shadeMat, smeltMat, lettersMat; public TMPro.TMP_FontAsset fontBig, fontSmall; public GameObject gauntlet; public GameObject[] foes; public Mesh[] props;
-    public const string Version = "0.2.2";
+    public Mesh sword, walls; public Material swordMat, gauntletMat, skin, hot, streak, propsRaw, bladeMat, slabMat, spellMat, timberMat, moonMat, ghostMat, pageMat, riftMat, tearMat, edgeMat, haloMat, woundMat, vialMat, auraMat, surgeMat, essenceMat, graceMat, shadeMat, smeltMat, lettersMat; public TMPro.TMP_FontAsset fontBig, fontSmall; public GameObject gauntlet; public GameObject[] foes; public Mesh[] props;
+    public const string Version = "0.2.3";
     public static Game Now { get; private set; } public Player player; public Rounds rounds; public Forge forge; public Cuttable dummy; public Magic magic; public Tutor tutor; public Menu menu; public Smithy smithy; public Guide guide; public Board board; public Dragon Boss { get; private set; } public bool Dragon => Boss; public World world { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

@@ -89,7 +89,7 @@ Either hand can make magic, as long as it is empty, and each hand can hold its o
 | To do this | Do this |
 |---|---|
 | Explosion | Bring your hands closer together to squeeze it, then flick both signs forward. The tighter, the bigger |
-| Wave | Pull your hands apart to stretch it into a stream, then flick both signs forward |
+| Wave | Pull your hands apart. The element stretches between them. Then flick both signs forward. The stretched element itself flies the way you aim and hits what it covered in your view |
 | Cancel | Open your hands |
 
 **Element fists:** hold an element in one hand and touch it with your other fist. That fist burns, freezes or shocks for its next 8 hits, or 25 seconds.

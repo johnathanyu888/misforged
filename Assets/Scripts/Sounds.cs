@@ -39,7 +39,7 @@ public class Sounds : MonoBehaviour
             case "sign": El(.38f, 1.2f); Play("link", at, .45f, Step(much)); break;
             case "duo": El(.70f, .9f); Play("grace", at, .45f, .8f); Play("thump", at, .5f, .8f); break;
             case "fist": El(.90f, 1.05f); Play("rise", at, .5f); Play("thump", at, .7f, .8f); break;
-            case "duo-blast": Play("boom", at, .9f, .9f); break;
+            case "blast": El(1, .8f); Play("boom", at, 1, .85f); Play("thump", at, 1, .8f); break;
             case "duo-wave": Play("rush", at, .9f, .65f); break;
             case "ignite": El(.80f); Play("grace", at, .45f, Step(much)); Play("thump", at, .45f, .9f); break;
             case "push": Play("rush", at, .60f, 1.2f); break;
@@ -50,7 +50,7 @@ public class Sounds : MonoBehaviour
             case "palm": El(.35f); Play("grace", at, .35f); Play("thump", at, .80f, .7f); break;
             case "launch": El(1, 1.1f); Play("rush", at, .85f, 1.1f); Play("thump", at, .90f, .85f); break;
             case "burst": El(1, .9f); Play("boom", at, 1, 1.1f); Play("thump", at, 1); break;
-            case "wave": El(1, .85f); Play("rush", at, .90f, .75f); Play("boom", at, .80f); break;
+            case "wave": El(1, .85f); Play("rush", at, .90f, .75f); break;
             case "link": Play("grace", at, .18f, Step(much)); break;
             case "smear": El(.80f); Play("grace", at, .40f, 1.2f); break;
             case "cancel": Play("rise", at, .45f, .8f); Play("rush", at, .40f, .7f); break;

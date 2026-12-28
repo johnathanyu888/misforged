@@ -24,7 +24,8 @@ Every feature in [PLAN.md](../PLAN.md), and whether it works. "Tested" means an 
 | Real steps count once; turning, crouching, bending and swinging never move you | Tested with a pretend headset. Not yet on a real one |
 | Forgiving grabs: floor, odd angles, pinch, stone blade. The purple glow and the grab follow the same rule | Tested with pretend headset hands |
 | A spell in each hand, merging in both directions, throwing downward, throwing from the sign with a wrist flick | Tested with pretend headset hands |
-| Two-handed magic: squeeze into an explosion, stretch into a wave | Tested with pretend headset hands |
+| Two-handed magic: squeeze into an explosion, or stretch the element and throw it as a wave that hits what it covered in your view | Tested with pretend headset hands |
+| Enemies show the element on their body: flames, ice, water, vines, rocks, sparks | Built, seen in pictures. Speed with a burning crowd needs a headset |
 | Two elements side by side react, and merge at about two thirds overlap | Tested with pretend headset hands |
 | Punching and element fists | Tested with pretend headset hands |
 | Hit streaks, a stronger blow after a parry, elemental champions from round 2 | Tested |
