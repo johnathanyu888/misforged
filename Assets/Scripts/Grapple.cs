@@ -11,7 +11,7 @@ public class Grapple : MonoBehaviour
     bool Able(Hand h) => h.tracked && !h.Unseen && !h.Full && !h.call && !h.Hurting && !(h == player.Arm && player.Armed) && !player.paused && player.Rested(h) > .5f;
     Enemy Near(Hand h, float within, out Vector3 on)
     {
-        Enemy best = null; on = default; var at = h.palm + h.Facing * .035f + h.Fingers * .02f; foreach (var e in game.rounds.Alive) { if (!e || !e.Alive || (e.Chest - at).sqrMagnitude > 4) continue; float d = e.Gap(at, out var p); if (d < within) { within = d; best = e; on = p; } } return best;
+        Enemy best = null; on = default; var at = h.palm + h.Facing * .035f + h.Fingers * .02f; foreach (var e in game.rounds.Alive) { if (!e || !e.Alive || (e.Chest - at).sqrMagnitude > 4) continue; float d = e.Gap(at, out var p); if (d < within && Vector3.Dot(p - h.palm, h.Facing) > -.012f) { within = d; best = e; on = p; } } return best;
     }
     public bool Within(Hand h) => Able(h) && Near(h, Tuning.GrabNear + .02f, out _);
 
@@ -68,7 +68,7 @@ public class Grapple : MonoBehaviour
     {
         var a = On(h); a.shoved -= dt; var v = h.speed - player.Drift; float hard = Vector3.Dot(v, h.Facing);
         if (a.push > 0) { if (hard > a.hard) { a.hard = hard; a.v = v; } if ((a.push -= dt) > 0) return; a.shoved = .6f; if (a.hit && a.hit.Alive) Pushed(h, a.hit, a.on, a.v, a.hard); return; }
-        if (a.shoved > 0 || !Able(h) || h.Curl4 > .36f || hard < Tuning.ShoveFrom || hard < v.magnitude * .6f || Near(h, .06f, out var on) is not { } e) return; a.push = .05f; a.hard = hard; a.v = v; a.hit = e; a.on = on;
+        if (a.shoved > 0 || !Able(h) || h.Curl4 > .36f || hard < Tuning.ShoveFrom || hard < v.magnitude * .6f || Near(h, .06f + Mathf.Clamp(hard * .02f, 0, .07f), out var on) is not { } e) return; a.push = .05f; a.hard = hard; a.v = v; a.hit = e; a.on = on;
     }
     void Pushed(Hand h, Enemy e, Vector3 on, Vector3 v, float hard)
     {

@@ -69,7 +69,7 @@ public class Rounds : MonoBehaviour
 
     public void Hurt(float much, Vector3 at, Vector3 way)
     { if (Pad.Emulator) much *= .5f;
-        if (health <= 0 || Time.time < hurtAt + .4f) return; hurtAt = Time.time; HurtFrom = -way; if (!Fighting) much = Mathf.Min(much, Mathf.Max(0, health - Full * .5f)); health -= much; Wounded?.Invoke(much); Effects.Now?.Burst(at, new(2.2f, .35f, .2f), 10, 1.2f, .006f, 0);
+        if (health <= 0 || Time.time < hurtAt + .4f) return; if (Game.Now && Game.Now.ward && Game.Now.ward.Blocks(at, way)) { hurtAt = Time.time; return; } hurtAt = Time.time; HurtFrom = -way; if (!Fighting) much = Mathf.Min(much, Mathf.Max(0, health - Full * .5f)); health -= much; Wounded?.Invoke(much); Effects.Now?.Burst(at, new(2.2f, .35f, .2f), 10, 1.2f, .006f, 0);
         if (health <= 0 && Fighting) { Fighting = false; coming.Clear(); over = 3.2f; Lost?.Invoke(); }
     }
     public void Jump(int n) { Fighting = false; coming.Clear(); over = 0; Reset(); foreach (var s in Spell.Flying.ToArray()) Destroy(s.gameObject); round = n; }

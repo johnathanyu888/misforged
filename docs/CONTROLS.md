@@ -19,8 +19,11 @@ Clear about 2 by 2 meters. You swing your arms and lean.
 | Move | Jog on the spot. You run where you look. Jog faster to run faster. A heavy sword slows you. It works while you hold things |
 | Or lean | Menu, Settings, Move by: leaning. Lean the way you want to go, further to go faster |
 | Stop | Stand straight |
+| Jump | Really jump. The game carries you higher, and forward if you were running. Landing hard next to enemies staggers them |
 | Small steps, dodge, duck, bend | Just do it. A real step moves you exactly that far, and bending or crouching never moves you by itself |
 | Turn | Turn your body |
+
+You cannot walk through enemies. Go around them, shove them or knock them down.
 
 A faint ring on the floor marks the spot you started on. If you drift off it, the edges glow orange, a gong sounds and text tells you which way to step back. Start the game, or recenter the headset, while standing in the middle of your clear space.
 
@@ -32,7 +35,7 @@ Turn a palm toward your face, look at it, and pinch thumb and index finger for a
 
 | To do this | Do this |
 |---|---|
-| Pick something up | Reach for it until it glows purple, then close your hand or pinch. Within reach, the glow means exactly this: closing your hand now grabs this. Far things only glow while you hold an open hand out at them. It works on the floor too |
+| Pick something up | Reach for it until it glows purple, then close your hand or pinch. Your palm has to face it. Within reach, the glow means exactly this: closing your hand now grabs this. Far things only glow while you hold an open hand out at them. It works on the floor too |
 | Let go | Open your hand |
 | Pull something from far away | Stretch your arm out, look at the thing and hold your open palm at it for a full second. It lights up first, then floats over. Close your hand to catch it. A relaxed open hand does nothing, and during a fight only your own sword comes |
 
@@ -46,6 +49,9 @@ Both hands can pick things up, and you can pick up the stone blade itself. If yo
 | Put it away | Open your sword hand wide |
 | Cut, stab, block | Swing it, thrust it, or hold it in the way of the attack |
 | Two hands | Close your free hand on a long handle |
+| Toss and catch | Flick your hand up and open it, then close it to catch. It works with rocks, tools and the sword |
+| Send the cut flying | Swing fast and open your hand near the end of the swing. The cut flies on along the path you drew. The sword floats at your palm for about a second: close your hand to catch it |
+| Steer it in the air | Throw it, then close your fist. It follows where you point. Open your hand and it comes back. This uses mana |
 | Throw it | Draw your arm well back, snap it forward and open your hand |
 | Find it | When it lies on the ground, a beam of light and a label mark it |
 | Call it back | Stretch your arm out with your open palm at it, look at it, then close your hand to catch it. Or pick it up |
@@ -78,11 +84,11 @@ On a Quest, a small menu icon can show up when your left palm faces your face. T
 | Cancel | Close your hand, at any step |
 | Take a wizard's spell | Cut it: downward if their arm is raised, sideways if their arm is out to the side |
 
-**Mana:** between waves and in the lessons, magic is free. During a wave each spell takes mana. The blue bar at the top left of your view shows how much is left, and cutting enemies fills it again.
+**Mana:** between waves and in the lessons, magic is free. During a wave each spell takes mana. The blue bar at the bottom of your view shows how much is left, and cutting enemies fills it again.
 
 Either hand can make magic, as long as it is empty, and each hand can hold its own spell.
 
-**Two elements side by side:** hold one in each hand and bring them together. Where they touch they react: fire and water make steam, for example. They merge once they overlap by a bit less than half.
+**Two elements side by side:** hold one in each hand and bring them together. Where they touch they react: fire and water make steam, for example. Touch them together for a moment and they pull into one. It works with your hands held low too.
 
 **Two-handed magic:** make the same sign with both hands and keep both signs up. One big element forms between them.
 
@@ -102,6 +108,19 @@ Either hand can make magic, as long as it is empty, and each hand can hold its o
 | Lift from afar | Hold your open palm toward an enemy until they are marked, then close your hand. Move your hand to move them, and throw them the same way. In a wave this uses mana |
 
 **Charged swing:** cock your wrist so the blade points behind you and hold it for about a second, until the blade glows and rings. The next swing cuts past the end of your blade. The world turns to ink while the cut is open; turn Flashes off in the menu to skip the black and white flash.
+
+**Shield:** hold a closed fist up in front of you, fingers up. A clear shield opens in front of it and stops blows and bolts from that side. It uses mana in a round. Open your hand to drop it. Light the fist with an element first, or have one on your sword, and the shield does more:
+
+| Element | What the shield does |
+|---|---|
+| Wind | Keeps pushing enemies back, and throws bolts back |
+| Fire | Burns whoever comes close or hits it |
+| Water | Heals you a little with every blow it stops |
+| Stone | Blows cost no mana, and throw the attacker back |
+| Ice | Slows whoever comes close, and freezes the attacker |
+| Lightning | Shocks the attacker |
+
+Other mixes do what their elements do.
 
 **Element fists:** hold an element in one hand and touch it with your other fist. That fist burns, freezes or shocks for its next 8 hits, or 25 seconds. The element sits over your knuckles. Open the hand and it is gone.
 
@@ -142,7 +161,7 @@ All the steps:
 2. Take the box and tip it over the slab.
 3. Loosen your grip to open the tongs, put them around the metal and squeeze. Hold it still like that, and hammer with the other. The middle flattens it most but makes it a little brittle, the edges narrow it.
 4. If it goes stiff, lift it with the tongs and hold it in the fire. Never touch hot metal: your hand jerks away.
-5. Lift it with the tongs and push the whole blade under the water in the barrel.
+5. Lift it with the tongs and push the whole blade under the water in the barrel. If you drop it, it stays where it fell.
 6. A finished handle with a crossguard lies ready. To make your own, put wood on the slab and slide the knife along it.
 7. Your own handle comes off the table bare. Hold it in one hand and one of the three crossguards in the other, close together, until the bar is full.
 8. Do the same with the handle and the blade. Either hand can hold either part. Holding still makes a stronger bond.
@@ -154,7 +173,7 @@ All the steps:
 
 ## Fighting
 
-At the top left of your view: the red bar is your health, the blue bar your mana, and the number is the round. The ring around it shows how many enemies are left. Your view turns red from the side you were hit on. Every enemy has a health bar over its head.
+At the bottom of your view, near the middle: the red bar is your health, the blue bar your mana, and the number is the round. The ring around it shows how many enemies are left. Your view turns red from the side you were hit on. Every enemy has a health bar over its head.
 
 Most enemies take three to five cuts. A fast, clean cut to the neck can still end some at once. You can cut them while they are down, and slice their bodies afterwards.
 

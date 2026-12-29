@@ -5,7 +5,7 @@ public class Item : MonoBehaviour
 {
     public static readonly List<Item> All = new();
     public string kind; public Hand by; public Vector3 grip; public Quaternion rest = Quaternion.identity; public Vector3 home; public Quaternion homeTurn; public bool tool;
-    public bool shaft, keep, guided, jaws; public float rich = 1; public float thick = .015f, slant = Gauntlet.Sword; public System.Func<Item, bool> Put;
+    public bool shaft, keep, guided, jaws, roams; public float rich = 1; public float thick = .015f, slant = Gauntlet.Sword; public System.Func<Item, bool> Put;
     public Rigidbody body; float flying;
     public Hand called; public float free = -9;
 
@@ -47,10 +47,11 @@ public class Item : MonoBehaviour
     public void Drop(Vector3 push)
     {
         free = Time.time; bool let = push != default || by != null && by.Opened;
-        if (by != null && by.held == this) by.held = null; by = null; if (Put != null && Put(this)) return; if (tool && !let) { Home(); return; }
+        if (by != null && by.held == this) by.held = null; var hand = by; by = null; if (hand != null && hand.tracked && hand.Opened | push != default) { spin = Vector3.ClampMagnitude(hand.Twist, 14); vel = hand.Flick + Vector3.Cross(spin, Middle - hand.palm) * .5f; } if (Put != null && vel.y < 1 && Put(this)) return; if (tool && !let && !roams) { Home(); return; }
         var eye = Game.Now.player.Head; var mid = Middle; if (Physics.Linecast(eye, mid, out var hit, 1 << Sword.Stops)) transform.position += hit.point + hit.normal * .08f - mid;
         Loosen(Vector3.ClampMagnitude(vel, 12), Vector3.ClampMagnitude(spin, 25));
     }
+    public bool Aloft => own && !own.isKinematic && called == null && Time.time < free + 2.5f && own.linearVelocity.sqrMagnitude > .5f; public Vector3 Going => own ? own.linearVelocity : Vector3.zero;
     public Vector3 Middle => own ? transform.position + transform.rotation * own.centerOfMass : transform.position;
     void Feel(float dt)
     {
@@ -64,6 +65,10 @@ public class Item : MonoBehaviour
         if (Time.time < knocked || c.contactCount == 0) return; var p = c.GetContact(0); float v = Mathf.Abs(Vector3.Dot(c.relativeVelocity, p.normal)); if (v < .5f) return; knocked = Time.time + .12f; Sounds.Now?.Play("drop-" + Sounds.Of(this), p.point, Mathf.Clamp(Mathf.Sqrt(.5f * own.mass * v * v) * .22f, .05f, 1));
     }
 
+    public Vector3 Nearest(Vector3 at)
+    {
+        var best = transform.TransformPoint(grip); float d = (best - at).sqrMagnitude; if (pair > 0) { var o = transform.TransformPoint(new(-grip.x, grip.y, grip.z)); if ((o - at).sqrMagnitude < d) { best = o; d = (o - at).sqrMagnitude; } } if (shell != null) foreach (var c in shell) if (c && c.enabled) { var p = c is MeshCollider { convex: false } ? c.bounds.ClosestPoint(at) : c.ClosestPoint(at); if ((p - at).sqrMagnitude < d) { best = p; d = (p - at).sqrMagnitude; } } return best;
+    }
     public float Gap(Vector3 at)
     {
         float d = (transform.TransformPoint(grip) - at).magnitude; if (pair > 0) d = Mathf.Min(d, (transform.TransformPoint(new(-grip.x, grip.y, grip.z)) - at).magnitude); if (shell != null) foreach (var c in shell) if (c && c.enabled) d = Mathf.Min(d, ((c is MeshCollider { convex: false } ? c.bounds.ClosestPoint(at) : c.ClosestPoint(at)) - at).magnitude); return d;
@@ -109,6 +114,6 @@ public class Item : MonoBehaviour
     float astray;
     void Idle()
     {
-        if (!own) return; if (!firm) Firm(true); if (!spared) Spare(); if (own.isKinematic) return; var p = transform.position; astray = tool && p.y < .5f ? astray + Time.deltaTime : 0; if (astray > 2.5f) { astray = 0; Home(); return; } lost = p.x * p.x + p.z * p.z > 110 ? lost + Time.deltaTime : 0; if (p.y < -1 || lost > 2) Home();
+        if (!own) return; if (!firm) Firm(true); if (!spared) Spare(); if (own.isKinematic) return; var p = transform.position; astray = tool && !roams && p.y < .5f ? astray + Time.deltaTime : 0; if (astray > 2.5f) { astray = 0; Home(); return; } lost = p.x * p.x + p.z * p.z > 110 ? lost + Time.deltaTime : 0; if (p.y < -1 || lost > 2) Home();
     }
 }

@@ -128,16 +128,23 @@ public class Gait
 {
     float mark, peak, troughAt = -9, left, wasDrop, tiltLow, tiltHigh, over, ranAt = -9, pace = .5f; Vector2 low, high; bool begun, falling, plain; int beats; public bool On => left > 0; public float Quick { get; private set; } = 1;
     void Fresh(Vector3 p, float tilt) { low = high = new(p.x, p.z); tiltLow = tiltHigh = tilt; }
+    public float Streak { get; private set; } public bool Strict; float swing, swung = -9, side_; int swings;
+    public void Arms(float lower, bool seen)
+    {
+        if (!seen) { swings = 0; return; } if (side_ == 0) { side_ = Mathf.Abs(lower) > .05f ? Mathf.Sign(lower) : 0; swing = lower; return; } if (Mathf.Sign(lower) == side_) { if (Mathf.Abs(lower) > Mathf.Abs(swing)) swing = lower; if (Time.time > swung + .8f) swings = 0; return; } if (Mathf.Abs(lower) < .04f) return; float gap = Time.time - swung; swings = gap is > .16f and < .8f ? swings + 1 : 1; swung = Time.time; side_ = Mathf.Sign(lower); swing = lower;
+    }
+    public bool Pumps => swings >= 2 && Time.time < swung + .7f;
     public bool Step(Vector3 p, float tilt, float need, float dt)
     {
+        Streak = left > 0 ? Streak + dt : 0; if (Pumps) need *= .6f;
         if (!begun) { begun = true; mark = peak = p.y; Fresh(p, tilt); } var flat = new Vector2(p.x, p.z); low = Vector2.Min(low, flat); high = Vector2.Max(high, flat); tiltLow = Mathf.Min(tiltLow, tilt); tiltHigh = Mathf.Max(tiltHigh, tilt); over += dt; left -= dt;
-        if (falling) { if (p.y < mark) { mark = p.y; over = 0; } else if (p.y - mark > need) { Beat(peak - mark, Time.time - over); falling = false; mark = p.y; Fresh(p, tilt); } } else if (p.y > mark) mark = p.y; else if (mark - p.y > need) { float rose = mark - peak + wasDrop, ago = Time.time - troughAt; if (left <= 0 && plain && ago > .1f && ago < 1.1f && rose > .4f * wasDrop && rose < .17f && Even) left = .5f; peak = mark; falling = true; mark = p.y; over = 0; }
+        if (falling) { if (p.y < mark) { mark = p.y; over = 0; } else if (p.y - mark > need) { Beat(peak - mark, Time.time - over); falling = false; mark = p.y; Fresh(p, tilt); } } else if (p.y > mark) mark = p.y; else if (mark - p.y > need) { float rose = mark - peak + wasDrop, ago = Time.time - troughAt; if (left <= 0 && plain && ago > .1f && ago < 1.1f && rose > .4f * wasDrop && rose < .19f && Even(Mathf.Max(rose, wasDrop), ago)) left = .5f; peak = mark; falling = true; mark = p.y; over = 0; }
         if (Time.time - troughAt > 1.3f) beats = 0; if (!falling && beats > 0 && Time.time - troughAt > pace * .95f + .08f) left = Mathf.Min(left, .08f); if (left > 0) ranAt = Time.time; return left > 0;
     }
-    bool Even => (high - low).magnitude < .10f && tiltHigh - tiltLow < 11;
+    bool Even(float size, float gap) { bool brisk = !Strict && gap < .68f || Pumps; return (high - low).magnitude < (brisk ? .24f : .10f) && tiltHigh - tiltLow < (brisk ? Mathf.Clamp(size * 480, 18, 27) : 11); }
     void Beat(float drop, float at)
     {
-        float gap = at - troughAt; if (gap < .19f) return; troughAt = at; plain = drop > .012f && drop < .12f && Even; pace = Mathf.Clamp(gap, .25f, 1.1f); bool like = drop < .17f && gap < 1.2f && (high - low).magnitude < .10f && tiltHigh - tiltLow < 11 && Mathf.Min(drop, wasDrop) > .3f * Mathf.Max(drop, wasDrop); wasDrop = drop; if (!like) { beats = 0; if (drop > .17f) left = 0; else if (plain && drop > .016f && Time.time - ranAt < 4) left = Mathf.Max(left, .75f); return; }
+        float gap = at - troughAt; if (gap < .19f) return; troughAt = at; plain = drop > (Pumps ? .006f : .010f) && drop < .16f && Even(drop, gap); pace = Mathf.Clamp(gap, .25f, 1.1f); bool like = drop < .19f && gap < 1.2f && Even(drop, gap) && Mathf.Min(drop, wasDrop) > .22f * Mathf.Max(drop, wasDrop); wasDrop = drop; if (!like) { beats = 0; if (drop > .19f) left = 0; else if (plain && drop > .016f && Time.time - ranAt < 4) left = Mathf.Max(left, .75f); return; }
         beats++; Quick = Mathf.Lerp(beats == 1 && left <= 0 ? 1 : Quick, Mathf.Lerp(1.4f, .72f, Mathf.InverseLerp(.24f, .52f, gap)), .4f); left = Mathf.Clamp(gap * 1.32f, .5f, 1.35f);
     }
 }

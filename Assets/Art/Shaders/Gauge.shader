@@ -9,6 +9,7 @@ Shader "Misforged/Gauge"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
+            #define MF_VIVID
             #include "Misforged.hlsl"
             struct A { float4 p : POSITION; float2 uv : TEXCOORD0; half4 k : TEXCOORD1; half4 c : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; half4 k : TEXCOORD1; half4 c : COLOR; UNITY_VERTEX_OUTPUT_STEREO };

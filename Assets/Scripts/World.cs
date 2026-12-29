@@ -11,8 +11,8 @@ public class World : MonoBehaviour
     static readonly int Wake = Shader.PropertyToID("_MfWake"), Magic = Shader.PropertyToID("_MfMagic");
     Vector4 now; float magic, lit, wantMagic, wantLit, surge = -1; Mesh motes;
 
-    static readonly Vector4[] Steps = { new(0, 0, 0, 1), new(.05f, 0, 0, 1.1f), new(.08f, .05f, .02f, 1.15f), new(.11f, .10f, .04f, 1.15f), new(.14f, .14f, .06f, 1.2f), new(.18f, .20f, .08f, 1.2f), new(.22f, .25f, .10f, 1.25f), new(.28f, .40f, .16f, 1.25f), new(1, 1, 1, 1.3f) };
-    static readonly float[] Levels = { .10f, .20f, .34f, .48f, .62f, .76f, .90f, 1.05f, .85f };
+    static readonly Vector4[] Steps = { new(.06f, .05f, .02f, 1.12f), new(.08f, .06f, .03f, 1.15f), new(.10f, .08f, .04f, 1.15f), new(.12f, .11f, .05f, 1.18f), new(.14f, .14f, .06f, 1.2f), new(.18f, .20f, .08f, 1.2f), new(.22f, .25f, .10f, 1.25f), new(.28f, .40f, .16f, 1.25f), new(1, 1, 1, 1.3f) };
+    static readonly float[] Levels = { .52f, .58f, .65f, .72f, .79f, .86f, .95f, 1.05f, .85f };
     public static readonly string[] Wakes = { "", "The forge chimney glows again", "The lanterns on the walls are lit", "Windows light up in the village", "The bell tower wakes", "Watch fires burn along the hills", "The castle windows shine", "The river catches the light", "The sun rises" };
     public float Level => magic;
     public void Woken(int beaten, bool burst = false) { int n = Mathf.Clamp(beaten, 0, 8); var s = Steps[n]; (courtyard, valley, sky, fire) = (s.x, s.y, s.z, s.w); wantMagic = Levels[n]; wantLit = n; if (burst) surge = 0; else { magic = wantMagic; lit = wantLit; } }

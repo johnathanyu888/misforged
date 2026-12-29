@@ -35,7 +35,7 @@ public class Cleave : MonoBehaviour
     }
     void LateUpdate()
     {
-        float dt = Time.deltaTime; if (dt <= 0 || player.paused) return; Wash(dt); aura.Clear(); bool on = player.Armed && sword.Held && !player.Arm.Unseen; var (p, q) = sword.Drawn; Vector3 hilt = p + q * sword.hilt, tip = p + q * sword.tip, blade = (tip - hilt).normalized; if (!begun) { was = tip; begun = true; } var v = (tip - was) / dt - player.Drift; was = tip; float fast = v.magnitude; Aura(on, hilt, tip, blade, rift ? 0 : fast, dt); if (!on) { held = 0; Ready = false; Cocked = false; End(); aura.Draw(2, default); return; }
+        float dt = Time.deltaTime; if (dt <= 0 || player.paused) return; Wash(dt); aura.Clear(); bool on = player.Armed && sword.Held && !player.Arm.Unseen; var (p, q) = sword.Drawn; Vector3 hilt = p + q * sword.hilt, tip = p + q * sword.tip, blade = (tip - hilt).normalized; if (!begun) { was = tip; begun = true; } var v = (tip - was) / dt - player.Drift; was = tip; float fast = v.magnitude; Aura(on || sword.Bent, hilt, tip, blade, rift ? 0 : fast, dt); if (!on) { held = 0; Ready = false; Cocked = false; End(); aura.Draw(2, default); return; }
         if (rift) { ran += dt; rift.Lay(hilt, tip, dt); if (ran > .06f && fast < 2.6f || ran > .45f) End(); }
         else
         {

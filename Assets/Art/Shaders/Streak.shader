@@ -18,6 +18,7 @@ Shader "Misforged/Streak"
             struct V { float4 p : SV_POSITION; half4 c : COLOR; float4 q : TEXCOORD0; half4 k : TEXCOORD1; UNITY_VERTEX_OUTPUT_STEREO };
             V vert(A i) { V o; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o); o.p = TransformWorldToHClip(TransformObjectToWorld(i.p.xyz)); o.c = i.c; o.q = i.q; o.k = i.k; return o; }
             half Most(half3 c) { return max(c.r, max(c.g, c.b)); }
+            half Fine(half d, half w) { return smoothstep(w * 1.3, w * .35, abs(d)); }
             half2 Grain(float2 u) { return SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, u, 1).rg; }
             half Bump(half d, half w) { return saturate(1 - abs(d) / max(w, .001)); }
             float Turn(float2 q) { float2 p = abs(q); float t = min(p.x, p.y) / max(max(p.x, p.y), 1e-4); t *= .125 + .04345 * (1 - t); t = p.x > p.y ? .25 - t : t; t = q.y < 0 ? .5 - t : t; return q.x < 0 ? -t : t; }
@@ -90,9 +91,9 @@ Shader "Misforged/Streak"
                 }
                 else
                 {
-                    half sides = max(k.w, 3), flat = .68 * cos(3.1416 / sides), t = a * 24 + age * 3 + 48, f = frac(t) - .5, tick = step(.74, r) * step(r, .90) * max(Bump(f, .12), Bump(f - (frac(floor(t) * .618) - .5) * (r - .74) * 4, .12)), s = step(r, .70);
+                    half sides = max(k.w, 3), flat = .68 * cos(3.1416 / sides), t = a * 24 + age * 3 + 48, f = frac(t) - .5, s = step(r, .665); float cell = floor((float)t) * .618, h = cell - floor(cell); half tick = (r > .735 && r < .845 && h > .22) ? max(Fine(f, .055), Fine(f - (h - .5) * (r - .74) * 6, .055)) : 0;
                     half2 star = cos((frac(float2(a - age * .35, a + age * .35) * sides + float2(4, 4.5)) - .5) * 6.283 / sides) * r - flat;
-                    c = (v.rgb * (Bump(r - .94, .022) + Bump(r - .70, .016) + tick * .75 + exp(-abs(r - .82) * 10) * .12) + lerp(v.rgb, k.rgb, .8) * s * (Bump(star.x, .018) + Bump(star.y, .012) * .6) + k.rgb * exp(-r * 5) * .35) * smoothstep(0, .10, age) * smoothstep(0, .30, left);
+                    half3 crisp = lerp(v.rgb, most * half3(1, 1, 1), .62); c = (crisp * (Fine(r - .945, .011) * 1.25 + Fine(r - .895, .005) * .7 + Fine(r - .685, .007) + tick * .85) + v.rgb * (exp(-abs(r - .945) * 26) * .30 + exp(-abs(r - .685) * 30) * .12) + lerp(crisp, k.rgb, .35) * s * (Fine(star.x, .009) + Fine(star.y, .006) * .55) + k.rgb * exp(-r * 5) * .14) * smoothstep(0, .10, age) * smoothstep(0, .30, left);
                 }
                 return half4(Finish(c * v.a), saturate(cover));
             }

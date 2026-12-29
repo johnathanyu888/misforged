@@ -26,15 +26,20 @@ Every feature in [PLAN.md](../PLAN.md), and whether it works. "Tested" means an 
 | A spell in each hand, merging in both directions, throwing downward, throwing from the sign with a wrist flick | Tested with pretend headset hands |
 | Two-handed magic: squeeze into an explosion, or stretch the element and throw it as a wave that hits what it covered in your view | Tested with pretend headset hands |
 | Enemies show the element on their body: flames, ice, water, vines, rocks, sparks | Built, seen in pictures. Speed with a burning crowd needs a headset |
-| Two elements side by side react, and merge at a bit less than half overlap | Tested with pretend headset hands |
+| Two elements side by side react, then pull together and merge, also with low hands | Tested with pretend headset hands |
 | Punching and element fists | Tested with pretend headset hands |
-| Health, mana and round at the top left, red view from the side you were hit on, enemy health bars | Tested, seen in pictures. Needs a headset |
+| Health, mana and round at the bottom, near the middle, red view from the side you were hit on, enemy health bars | Tested, seen in pictures. Needs a headset |
 | Enemies take several cuts; fallen ones can be cut and bodies sliced | Tested |
 | A lost sword or tool comes back by itself | Tested |
 | Fire and water make a blade tougher; blows on its middle make it brittle | Tested |
 | A ready handle, so carving is a choice | Tested |
 | Ore, wood and crystals are labelled by kind | Tested |
 | Hit streaks, a stronger blow after a parry, elemental champions from round 2 | Tested |
+| Shields from a raised fist, each element with its own effect | Tested with pretend headset hands. Needs a headset |
+| Letting go at the end of a swing sends the cut flying; the sword floats at the palm | Tested with pretend headset hands. Needs a headset |
+| Toss and catch the sword, rocks and tools; steer a thrown sword with a closed fist | Tested with pretend headset hands. Needs a headset |
+| Enemies are solid; real jumps carry further and land hard | Tested with a pretend headset. Not yet on a real one |
+| Molten metal runs over the lip, falls and lands; a dropped blade stays where it fell | Tested, seen in pictures |
 | Jog on the spot, slow or fast, arms still, pumping or out of sight. You run where you look | Tested with a pretend headset. Not yet on a real one |
 | Short losses of hand tracking are ridden out: nothing drops, no magic ends | Tested with a pretend headset |
 | A sword on the ground is marked by a beam of light and a label | Tested |

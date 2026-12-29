@@ -85,21 +85,37 @@ public class Sword : MonoBehaviour
 
     public void Hold(Vector3 at, Quaternion angle)
     {
-        palm = at; turn = angle; if (Away || Thrown || Body.isKinematic) { if (Coming) Jarred?.Invoke(flight * Mathf.Min(Body.mass * .12f, .3f)); stage = Stage.Hand; Away = placed = false; Shell(false); Body.isKinematic = false; } if (!placed) Moved();
+        palm = at; turn = angle; if (Away || Thrown || Body.isKinematic) { if (Coming || Tossed) Jarred?.Invoke(flight * Mathf.Min(Body.mass * .12f, .3f)); if (Thrown) { var q = angle; seatP = look.position - (at - q * Grip); seatQ = look.rotation * Quaternion.Inverse(q); seat = 1; } tossed = twirls = false; stage = Stage.Hand; Away = placed = false; Shell(false); Body.isKinematic = false; } if (!placed) Moved();
     }
     public void Sheathe(Vector3 at, Quaternion angle) { sideAt = at; sideTurn = angle; if (Away || Thrown) return; Away = true; inside = false; Quiet(); }
 
-    enum Stage { Hand, Out, Loose, Stuck, Back } Stage stage; Vector3 flight, whirl; float spun, aloft, spin, still; Quaternion lay;
-    public bool Thrown => stage != Stage.Hand; public bool Flying => stage is Stage.Out or Stage.Back; public bool Stuck => stage == Stage.Stuck; public bool Coming => stage == Stage.Back;
+    enum Stage { Hand, Out, Loose, Stuck, Back, Bend } Stage stage; Vector3 flight, whirl; float spun, aloft, spin, still; Quaternion lay;
+    public bool Thrown => stage != Stage.Hand; public bool Flying => stage is Stage.Out or Stage.Back or Stage.Bend; public bool Bent => stage == Stage.Bend; public bool Tossed => stage == Stage.Loose && tossed; bool tossed, twirls; Vector3 leadAt, leadFrom, twirl, seatP; Quaternion seatQ = Quaternion.identity; float seat; public bool Stuck => stage == Stage.Stuck; public bool Coming => stage == Stage.Back;
     public Vector3 Speed => Thrown ? flight : TipWay; public bool Here => Coming && aloft > .15f && (Middle - home).magnitude < .4f; public Vector3 Middle => Body.position + Body.rotation * Body.centerOfMass; Vector3 home;
     public void Throw(Vector3 speed, float far = 8)
     {
         if (!Held) return; var mid = Middle; stage = Stage.Out; flight = speed; aloft = 0; inside = false; skip = 1; Quiet();
         var way = speed.normalized; var side = Vector3.Cross(Vector3.up, way); side = side.sqrMagnitude > .01f ? side.normalized : transform.right; var q = Quaternion.LookRotation(Vector3.Slerp(Vector3.Cross(way, side), side, .2f), way); float time = Mathf.Max(far - .35f, .2f) / speed.magnitude; spin = Mathf.Clamp(2 * Mathf.PI * Mathf.Max(1, Mathf.Round(time * 3)) / time, Mathf.Min(10, speed.magnitude * 1.1f), 34); Lie(mid - q * Body.centerOfMass, q);
     }
-    public void Back() { if (stage is Stage.Hand or Stage.Back) return; bool rests = stage == Stage.Stuck; stage = Stage.Back; Quiet(); aloft = spun = 0; skip = 1; lay = Body.rotation; flight = rests ? Vector3.up * .5f : flight; }
+    public void Toss(Vector3 speed, Vector3 turning, bool around)
+    {
+        if (!Held) return; var blade = Body.rotation * Vector3.up; turning = Vector3.ProjectOnPlane(turning, blade); float time = around ? .46f : 2 * speed.y / -Physics.gravity.y, turns = around ? 1 : Mathf.Min(3, Mathf.Round(turning.magnitude * time / (2 * Mathf.PI) + .15f));
+        stage = Stage.Loose; tossed = true; floats = false; twirls = around; aloft = still = 0; inside = false; Shell(true); Body.linearDamping = Body.angularDamping = 0; twirl = turning.normalized * (turns * 2 * Mathf.PI / time); Body.linearVelocity = hadSpeed = flight = speed; Body.angularVelocity = hadSpin = whirl = twirl; if (Game.Now && Game.Now.player.GetComponent<CharacterController>() is { } feet) foreach (var c in GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(c, feet);
+    }
+    void Juggle(float dt)
+    {
+        var grip = At(Grip); var to = home - grip; Body.angularVelocity = twirl;
+        if (twirls) { if (aloft > (floats ? Crescent.Floats : .92f) || to.magnitude > .7f) twirls = floats = false; else { float beat = Mathf.Repeat(aloft / .46f, 1); var go = to + Vector3.up * (floats ? .03f + .02f * Mathf.Sin(aloft * 7) : .09f * Mathf.Sin(Mathf.PI * beat)); Body.linearVelocity = Vector3.ClampMagnitude(go * 22, floats ? 9 : 5) + Vector3.Cross(twirl, Middle - grip); return; } }
+        var v = Body.linearVelocity; if (v.y < 0 && to.y < .1f && new Vector2(to.x, to.z).magnitude < .5f) { float left = Mathf.Max(.06f, (-v.y - Mathf.Sqrt(Mathf.Max(0, v.y * v.y + 2 * 9.81f * -to.y))) / -9.81f); var flat = Vector3.MoveTowards(new(v.x, 0, v.z), new Vector3(to.x, 0, to.z) / Mathf.Max(left, .06f), 14 * dt); Body.linearVelocity = new(flat.x, v.y, flat.z); }
+    }
+    public bool Caught(Vector3 at) => (At(Grip) - at).magnitude < .30f || Near(at) < .15f;
+    public void Float(Vector3 drift) { Toss(drift, Vector3.zero, true); if (!Tossed) return; floats = true; twirl = whirl = Vector3.zero; Body.angularVelocity *= 0; } bool floats;
+    public void Bend() { if (stage is Stage.Hand or Stage.Bend) return; stage = Stage.Bend; Quiet(); aloft = 0; skip = 1; lay = Body.rotation; leadAt = Middle; edgeWay = lay * Vector3.right; }
+    public void Lead(Vector3 at, Vector3 from) => (leadAt, leadFrom) = (at, from);
+    public void Back() { if (stage is Stage.Hand or Stage.Back) return; bool rests = stage == Stage.Stuck, warm = stage == Stage.Bend; stage = Stage.Back; Quiet(); aloft = warm ? .22f : 0; spun = 0; skip = 1; lay = Body.rotation; flight = rests ? Vector3.up * .5f : flight; }
 
     public void Light(Material halo) { foreach (var r in GetComponentsInChildren<MeshRenderer>()) { var m = new List<Material>(r.sharedMaterials); m.RemoveAll(x => x == Game.Now.haloMat); if (halo) m.Add(halo); r.sharedMaterials = m.ToArray(); } }
+    public bool Behind(Hand h) { Vector3 a = Body.position + Body.rotation * hilt, b = Body.position + Body.rotation * tip, to = a + Vector3.Project(h.palm - a, b - a) - h.palm; return to.magnitude > .03f && Vector3.Dot(to.normalized, h.Facing) < -.12f; }
     public float Near(Vector3 at) { Vector3 a = Body.position + Body.rotation * Grip, b = Body.position + Body.rotation * tip; return Mathf.Min((a - at).magnitude, PlayerBody.Closest(a, b, at, at + Vector3.up * .001f, out _)); }
     public void Home(Vector3 at) => home = at;
     public void Land() { if (!Thrown) return; Quiet(); stage = Stage.Hand; placed = false; Away = false; }
@@ -110,11 +126,12 @@ public class Sword : MonoBehaviour
         aloft += dt; if (stage == Stage.Stuck) return;
         if (stage == Stage.Loose)
         {
-            flight = hadSpeed = Body.linearVelocity; whirl = hadSpin = Body.angularVelocity; still = flight.sqrMagnitude < .03f && whirl.sqrMagnitude < .3f ? still + dt : 0;
+            if (tossed) Juggle(dt); flight = hadSpeed = Body.linearVelocity; whirl = hadSpin = Body.angularVelocity; still = !twirls && flight.sqrMagnitude < .03f && whirl.sqrMagnitude < .3f ? still + dt : 0;
             if (still > .2f || aloft > 3 && flight.sqrMagnitude < 1 || aloft > 6 || Middle.y < -1) Settle(); return;
         }
         var mid = Middle; Quaternion q;
-        if (stage == Stage.Out) { flight += (Physics.gravity - flight * (flight.magnitude * .0216f * tip.y / Body.mass)) * dt; q = Body.rotation * Quaternion.Euler(0, 0, -spin * Mathf.Rad2Deg * dt); whirl = q * Vector3.back * spin; }
+        if (stage == Stage.Bend) q = Steer(mid, dt);
+        else if (stage == Stage.Out) { flight += (Physics.gravity - flight * (flight.magnitude * .0216f * tip.y / Body.mass)) * dt; q = Body.rotation * Quaternion.Euler(0, 0, -spin * Mathf.Rad2Deg * dt); whirl = q * Vector3.back * spin; }
         else
         {
             var to = home - mid; float far = to.magnitude; flight = Vector3.MoveTowards(flight, to.normalized * Mathf.Min(17, Mathf.Sqrt(2 * 24 * far) + .8f), Mathf.Lerp(6, 48, aloft / .5f) * dt);
@@ -124,6 +141,11 @@ public class Sword : MonoBehaviour
         Body.MovePosition(p); Body.MoveRotation(q); lastHilt = h; lastTip = t; for (int i = 0; i < rims.Length; i++) { lastA[i] = p + q * Data.lines[rims[i]].a; lastB[i] = p + q * Data.lines[rims[i]].b; }
     }
     Vector3 edgeWay;
+    Quaternion Steer(Vector3 mid, float dt)
+    {
+        var want = Vector3.ClampMagnitude((leadAt - mid) * 11, 19); flight = Vector3.MoveTowards(flight, want, 130 * dt); float step = flight.magnitude * dt; if (step > .001f && Physics.SphereCast(mid, .06f, flight, out var wall, step + .25f, 1 << Stops, QueryTriggerInteraction.Ignore) && !wall.collider.GetComponentInParent<Hittable>()) flight = Vector3.ProjectOnPlane(flight, wall.normal); if (mid.y < .3f && flight.y < 0) flight.y = 0;
+        var outward = (mid - leadFrom).normalized; var across = Vector3.ProjectOnPlane(flight, outward); float fast = Mathf.InverseLerp(.8f, 3.5f, across.magnitude); var axis = Vector3.Slerp(outward + Vector3.up * .55f, outward - across.normalized * .35f, fast).normalized; var was = Body.rotation * Vector3.right; var edge = Vector3.ProjectOnPlane(fast > .05f ? across * Mathf.Sign(Vector3.Dot(across, was) + .001f) : was, axis); if (edge.sqrMagnitude < 1e-4f) edge = Vector3.Cross(axis, Vector3.up); edge.Normalize(); return Quaternion.Slerp(Body.rotation, Quaternion.LookRotation(Vector3.Cross(edge, axis), axis), 1 - Mathf.Exp(-dt * Mathf.Lerp(9, 26, fast)));
+    }
 
     bool Meets(Vector3 mid, Vector3 p, Quaternion q)
     {
@@ -143,7 +165,7 @@ public class Sword : MonoBehaviour
         if (point || edge) { stage = Stage.Stuck; aloft = 0; flight = Vector3.zero; Lie(point ? at + axis * .07f - q * tip : at + n * .01f - q * new Vector3(0, along, 0), q); Shiver(0, 3); } else { Loosen(); Shiver(0, 1.5f); }
         rang = Time.time; Struck?.Invoke(Hit.Clang, at, v); Wear(1); Strain();
     }
-    void Loosen() { stage = Stage.Loose; aloft = still = 0; Shell(true); Body.isKinematic = false; Body.linearVelocity = hadSpeed = flight; Body.angularVelocity = hadSpin = whirl; }
+    void Loosen() { tossed = twirls = false; stage = Stage.Loose; aloft = still = 0; Shell(true); Body.isKinematic = false; Body.linearVelocity = hadSpeed = flight; Body.angularVelocity = hadSpin = whirl; }
     void Settle() { Quiet(); stage = Stage.Stuck; aloft = 0; flight = Vector3.zero; if (Middle.y < 0) Lie(Body.position + Vector3.up * (.03f - Middle.y), Body.rotation); }
 
     Vector3 Pivot => Thrown ? Middle : At(Grip);
@@ -157,7 +179,7 @@ public class Sword : MonoBehaviour
 
     void Meet(Hit hit, Hittable what, bool dull)
     {
-        var at = what.Where; float fast = what.Way.magnitude, work = 130 * what.Girth / Bite; if (fast < .01f) return; var n = what.Way / -fast; if (stage == Stage.Back) { flight *= hit == Hit.Cut ? .9f : .6f; return; }
+        var at = what.Where; float fast = what.Way.magnitude, work = 130 * what.Girth / Bite; if (fast < .01f) return; var n = what.Way / -fast; if (stage is Stage.Back or Stage.Bend) { flight *= hit == Hit.Cut ? .9f : .6f; return; }
         if (hit == Hit.Stab) { Against = what.Facet; Lodge(Tuning.LodgeStab); Feel(n, Mathf.Min(fast, 6) * Body.mass * .5f, Vector3.zero); Shiver(.15f, .3f); return; } Against = what.Facet; if (!Thrown && what is not Spell) Lodge(hit switch { Hit.Cut => Tuning.LodgeCut, Hit.Clang => 0, _ => dull ? 0 : what.Hard <= Tuning.Flesh ? Tuning.LodgeFlesh : what.Hard <= Tuning.Wood ? Tuning.LodgeWood : Tuning.LodgeHard }); if (hit == Hit.Clang) n = Vector3.Slerp(n, what.Facet, .8f).normalized; if (Thrown) { if (hit == Hit.Cut) { float keeps = Mathf.Sqrt(Mathf.Clamp(1 - 2 * work / (Body.mass * flight.sqrMagnitude), .5f, 1)); flight *= keeps; spin *= keeps; return; } if (what is Spell) return; Loosen(); }
         float ease = Yield(at, n, out _), v = Mathf.Max(0, -Vector3.Dot(Body.GetPointVelocity(at), n)); if (hit == Hit.Cut) { Push(at, n, (v - Mathf.Sqrt(Mathf.Max(v * v - 2 * work * ease, v * v * .15f))) / ease); Shiver(.35f, 0); return; }
         float back = dull ? 0 : hit switch { Hit.Clang => Tuning.Rebound, Hit.Bash => .08f, _ => 0 }, much = (1 + back) * v / (ease + 1 / (what is Spell ? .2f : 30f)); Push(at, n, much); float hard = Mathf.Clamp01(v / 7); if (!dull && what is not Spell) Shiver(hard * (hit == Hit.Clang ? 1 : .5f), hit == Hit.Clang ? 2.2f * hard : 0);
@@ -212,23 +234,25 @@ public class Sword : MonoBehaviour
     void OnCollisionEnter(Collision c)
     {
         if (!placed || c.collider.GetComponentInParent<Hittable>()) return; var touch = c.GetContact(0); var at = touch.point; var v = hadSpeed + Vector3.Cross(hadSpin, at - Middle); float into = Mathf.Abs(Vector3.Dot(v, touch.normal)); if (Time.time < rang + .1f) return;
-        if (stage == Stage.Loose) { if (into < .8f) return; rang = Time.time; Sounds.Now?.Play("clang", at, Mathf.Clamp(into / 9, .08f, .6f)); Shiver(0, Mathf.Min(1.5f, into * .3f)); for (int i = 0; i < Mathf.Min(into * 1.5f, 8); i++) Effects.Now?.Spark(at, touch.normal * Random.Range(.4f, 1.6f) + Random.insideUnitSphere * into * .3f, new(3, 1.7f, .6f), .35f, .005f, true); return; }
+        if (stage == Stage.Loose) { if (tossed && !(floats && twirls)) { tossed = twirls = false; Body.linearDamping = .2f; Body.angularDamping = .8f; } if (into < .8f) return; rang = Time.time; Sounds.Now?.Play("clang", at, Mathf.Clamp(into / 9, .08f, .6f)); Shiver(0, Mathf.Min(1.5f, into * .3f)); for (int i = 0; i < Mathf.Min(into * 1.5f, 8); i++) Effects.Now?.Spark(at, touch.normal * Random.Range(.4f, 1.6f) + Random.insideUnitSphere * into * .3f, new(3, 1.7f, .6f), .35f, .005f, true); return; }
         if (!live || skip > 0 || Thrown || into < Hittable.MinSpeed) return; rang = Time.time; var n = Vector3.Dot(v, touch.normal) > 0 ? -touch.normal : touch.normal; away = Against = n; float hard = Mathf.Clamp01(into / 7); Yield(at, n, out var turned); Feel(n, c.impulse.magnitude, turned); Shiver(hard, 2.2f * hard); Struck?.Invoke(Hit.Clang, at, v); Wear(Tuning.WearClang * Tuning.Stone); Strain();
     }
 
+    Vector3 stoppedWay;
     void Sweep(Vector3 h, Vector3 t)
     {
         var hit = Hit.None; Hittable what = null; var edge = Thrown ? edgeWay : Body.rotation * Vector3.right; part = -1; var go = (h + t - lastHilt - lastTip).normalized; var lead = edge * (Vector3.Dot(go, edge) * Wide); hit = Try(lastHilt + lead, lastTip + lead * .5f, h + lead, t + lead * .5f);
         for (int i = 0; i < rims.Length && hit == Hit.None && !Thrown; i++) { part = rims[i]; hit = Try(lastA[i], lastB[i], At(Data.lines[part].a), At(Data.lines[part].b)); } part = -1;
         Hit Try(Vector3 h0, Vector3 t0, Vector3 h1, Vector3 t1) { for (int i = Hittable.All.Count - 1; i >= 0; i--) { what = Hittable.All[i]; var got = what.Strike(h0, t0, h1, t1, edge, Time.fixedDeltaTime, this); if (got != Hit.None) return got; } return Hit.None; }
         if (Thrown && hit == Hit.Bash && what.Way.magnitude < Hittable.MinSpeed) return; if (hit == Hit.Clang && !Thrown && Time.time < rang + .15f) { if (Vector3.Dot(what.Way, away) < 0) Meet(hit, what, true); return; }
-        bool stuck = hit is Hit.Bash or Hit.Gash or Hit.Stab, pierces = hit == Hit.Stab, fresh = hit != Hit.None && (!(inside && stuck) || pierces && !pierced); inside = stuck; pierced = pierces; if (fresh && stuck && !pierces) { fresh = Time.time > stopped + .3f; stopped = Time.time; }
+        bool stuck = hit is Hit.Bash or Hit.Gash or Hit.Stab, pierces = hit == Hit.Stab, turned = hit is Hit.Bash or Hit.Gash && Time.time > stopped + .10f && Vector3.Dot(what.Way.normalized, stoppedWay) < .2f, fresh = hit != Hit.None && (!(inside && stuck) || pierces && !pierced || turned); inside = stuck; pierced = pierces; if (fresh && stuck && !pierces) { var now = what.Way.normalized; fresh = Time.time > stopped + .3f || turned; if (fresh) { stopped = Time.time; stoppedWay = now; } }
         if (!fresh) return; if (hit == Hit.Clang) { rang = Time.time; away = what.Way.normalized * -1; } Meet(hit, what, false); Dull = what is Enemy { Carved: true }; Struck?.Invoke(hit, what.Where, what.Way); if (Dull) return; Wear(what.Hard * hit switch { Hit.Clang => Tuning.WearClang, Hit.Gash or Hit.Stab => Tuning.WearGash, Hit.Bash => Tuning.WearBash, _ => Tuning.WearCut }); if (what is not Spell && (hit == Hit.Clang || hit == Hit.Bash && what.Hard >= Tuning.Bone || hit == Hit.Gash && what.Hard >= Tuning.Plate)) Strain();
     }
 
     void LateUpdate()
     {
         if (Away) { look.SetPositionAndRotation(sideAt, sideTurn); return; } if (!placed) return; var (p, q) = Drawn;
+        if (seat > 0) { seat = Mathf.Max(0, seat - Time.deltaTime / .13f); float k = Mathf.SmoothStep(0, 1, seat); p += seatP * k; q = Quaternion.Slerp(Quaternion.identity, seatQ, k) * q; }
         if (ring > .03f) { ring *= Mathf.Exp(-Time.deltaTime * 12); var fixedAt = Stuck ? tip : Thrown ? Body.centerOfMass : Grip; var bent = q * Quaternion.Euler(ring * Mathf.Sin(Time.time * 150), 0, 0); p += q * fixedAt - bent * fixedAt; q = bent; } look.SetPositionAndRotation(p, q);
     }
     void OnDestroy() { if (hand) Destroy(hand.gameObject); }

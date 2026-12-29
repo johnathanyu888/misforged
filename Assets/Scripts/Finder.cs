@@ -27,7 +27,7 @@ public class Finder : MonoBehaviour
     void Face(Words w, Vector3 at, bool on) { if (w.gameObject.activeSelf != on) w.gameObject.SetActive(on); if (!on) return; w.transform.SetPositionAndRotation(at, Quaternion.LookRotation(at - player.Head)); }
     void LateUpdate()
     {
-        float dt = Time.deltaTime; if (dt <= 0) return; var s = player.sword; bool lies = s.Thrown && !s.Flying && !player.paused; away = lies ? away + dt : 0; bool on = away > .7f; if (beam.gameObject.activeSelf != on) { beam.gameObject.SetActive(on); ring.gameObject.SetActive(on); }
+        float dt = Time.deltaTime; if (dt <= 0) return; var s = player.sword; bool lies = s.Thrown && !s.Flying && !s.Tossed && !player.paused; away = lies ? away + dt : 0; bool on = away > .7f; if (beam.gameObject.activeSelf != on) { beam.gameObject.SetActive(on); ring.gameObject.SetActive(on); }
         if (on)
         {
             var at = s.Middle; float beat = .5f + .5f * Mathf.Sin(Time.time * 4), far = Mathf.Clamp(Vector3.Distance(at, player.Head) * .003f, .006f, .03f); beam.SetPositionAndRotation(at + Vector3.up * 1.0f, Quaternion.identity); beam.localScale = new(far, .85f, far); ring.position = new(at.x, .012f, at.z); ring.localScale = new(.05f + .03f * beat, .002f, .05f + .03f * beat);

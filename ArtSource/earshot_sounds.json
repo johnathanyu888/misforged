@@ -460,5 +460,440 @@
     "decay": 0.22
    }
   ]
+ },
+ {
+  "name": "toss1",
+  "says": "toss1",
+  "space": "dry",
+  "layers": [
+   {
+    "sound": "swing/blade",
+    "pitch": -3,
+    "seed": 1,
+    "gain": -3
+   },
+   {
+    "sound": "whoosh/soft",
+    "pitch": 1,
+    "seed": 1,
+    "gain": -6
+   },
+   {
+    "sound": "whoosh/cloth",
+    "seed": 1,
+    "gain": -12,
+    "highpass": 600
+   }
+  ]
+ },
+ {
+  "name": "toss2",
+  "says": "toss2",
+  "space": "dry",
+  "layers": [
+   {
+    "sound": "swing/blade",
+    "pitch": -4,
+    "seed": 2,
+    "gain": -3
+   },
+   {
+    "sound": "whoosh/soft",
+    "pitch": 1,
+    "seed": 2,
+    "gain": -6
+   },
+   {
+    "sound": "whoosh/cloth",
+    "seed": 2,
+    "gain": -12,
+    "highpass": 600
+   }
+  ]
+ },
+ {
+  "name": "catch1",
+  "says": "catch1",
+  "space": "dry",
+  "layers": [
+   {
+    "sound": "thump/soft",
+    "seed": 1,
+    "gain": 0
+   },
+   {
+    "sound": "sword/cut",
+    "seed": 1,
+    "pitch": -3,
+    "gain": -10,
+    "lowpass": 900,
+    "cut": [
+     0,
+     0.18
+    ],
+    "decay": 0.06
+   },
+   {
+    "sound": "shine/blade",
+    "seed": 1,
+    "pitch": 3,
+    "gain": -13,
+    "decay": 0.18,
+    "at": 0.01
+   }
+  ]
+ },
+ {
+  "name": "catch2",
+  "says": "catch2",
+  "space": "dry",
+  "layers": [
+   {
+    "sound": "thump/soft",
+    "seed": 2,
+    "gain": 0
+   },
+   {
+    "sound": "sword/cut",
+    "seed": 2,
+    "pitch": -3,
+    "gain": -10,
+    "lowpass": 900,
+    "cut": [
+     0,
+     0.18
+    ],
+    "decay": 0.06
+   },
+   {
+    "sound": "shine/blade",
+    "seed": 2,
+    "pitch": 4,
+    "gain": -13,
+    "decay": 0.18,
+    "at": 0.01
+   }
+  ]
+ },
+ {
+  "name": "catch3",
+  "says": "catch3",
+  "space": "dry",
+  "layers": [
+   {
+    "sound": "thump/soft",
+    "seed": 3,
+    "gain": 0
+   },
+   {
+    "sound": "sword/cut",
+    "seed": 3,
+    "pitch": -3,
+    "gain": -10,
+    "lowpass": 900,
+    "cut": [
+     0,
+     0.18
+    ],
+    "decay": 0.06
+   },
+   {
+    "sound": "shine/blade",
+    "seed": 3,
+    "pitch": 5,
+    "gain": -13,
+    "decay": 0.18,
+    "at": 0.01
+   }
+  ]
+ },
+ {
+  "name": "bend",
+  "says": "bend",
+  "space": "room",
+  "layers": [
+   {
+    "sound": "whoosh/deep",
+    "pitch": 3,
+    "gain": -3,
+    "cut": [
+     0,
+     0.9
+    ]
+   },
+   {
+    "sound": "shine/blade",
+    "pitch": -3,
+    "gain": -8,
+    "reverse": true
+   },
+   {
+    "sound": "rise/breath",
+    "gain": -9,
+    "cut": [
+     0,
+     0.8
+    ]
+   }
+  ]
+ },
+ {
+  "name": "unbend",
+  "says": "unbend",
+  "space": "room",
+  "layers": [
+   {
+    "sound": "swoosh/out",
+    "pitch": -2,
+    "gain": -2
+   },
+   {
+    "sound": "shine/blade",
+    "pitch": -1,
+    "gain": -10,
+    "decay": 0.4
+   }
+  ]
+ },
+ {
+  "name": "shield",
+  "says": "shield",
+  "space": "room",
+  "layers": [
+   {
+    "sound": "swoosh/in",
+    "pitch": 4,
+    "gain": 0
+   },
+   {
+    "source": "sine",
+    "hz": 74,
+    "dur": 0.5,
+    "gain": -10,
+    "decay": 0.2,
+    "at": 0.16
+   },
+   {
+    "sound": "shine/blade",
+    "pitch": 6,
+    "gain": -11,
+    "at": 0.16,
+    "decay": 0.3
+   },
+   {
+    "source": "noise",
+    "color": "pink",
+    "dur": 0.3,
+    "gain": -20,
+    "lowpass": 2000,
+    "decay": 0.1
+   }
+  ]
+ },
+ {
+  "name": "unshield",
+  "says": "unshield",
+  "space": "room",
+  "layers": [
+   {
+    "sound": "swoosh/out",
+    "pitch": -4,
+    "gain": -3
+   },
+   {
+    "sound": "shine/blade",
+    "pitch": 3,
+    "gain": -14,
+    "decay": 0.25
+   }
+  ]
+ },
+ {
+  "name": "shieldhit1",
+  "says": "shieldhit1",
+  "space": "room",
+  "layers": [
+   {
+    "source": "sine",
+    "hz": 58,
+    "dur": 0.5,
+    "gain": -9,
+    "decay": 0.18
+   },
+   {
+    "sound": "boom/short",
+    "seed": 1,
+    "pitch": 2,
+    "gain": -3,
+    "lowpass": 500,
+    "decay": 0.25
+   },
+   {
+    "sound": "hit/metal",
+    "seed": 1,
+    "pitch": -3,
+    "gain": -7,
+    "lowpass": 3500
+   },
+   {
+    "sound": "shine/blade",
+    "seed": 1,
+    "pitch": 5,
+    "gain": -8,
+    "at": 0.01,
+    "decay": 0.5
+   }
+  ]
+ },
+ {
+  "name": "shieldhit2",
+  "says": "shieldhit2",
+  "space": "room",
+  "layers": [
+   {
+    "source": "sine",
+    "hz": 58,
+    "dur": 0.5,
+    "gain": -9,
+    "decay": 0.18
+   },
+   {
+    "sound": "boom/short",
+    "seed": 2,
+    "pitch": 2,
+    "gain": -3,
+    "lowpass": 500,
+    "decay": 0.25
+   },
+   {
+    "sound": "hit/metal",
+    "seed": 2,
+    "pitch": -3,
+    "gain": -7,
+    "lowpass": 3500
+   },
+   {
+    "sound": "shine/blade",
+    "seed": 2,
+    "pitch": 5,
+    "gain": -8,
+    "at": 0.01,
+    "decay": 0.5
+   }
+  ]
+ },
+ {
+  "name": "cleavewave1",
+  "says": "cleavewave1",
+  "space": "room",
+  "layers": [
+   {
+    "sound": "swing/blade",
+    "seed": 1,
+    "pitch": -3,
+    "gain": -2
+   },
+   {
+    "sound": "whoosh/deep",
+    "seed": 1,
+    "pitch": 2,
+    "gain": -3,
+    "at": 0.03
+   },
+   {
+    "sound": "shine/blade",
+    "seed": 1,
+    "pitch": 1,
+    "gain": -6,
+    "at": 0.04,
+    "decay": 0.6
+   },
+   {
+    "source": "sine",
+    "hz": 50,
+    "dur": 0.5,
+    "gain": -14,
+    "decay": 0.2,
+    "at": 0.03
+   }
+  ]
+ },
+ {
+  "name": "cleavewave2",
+  "says": "cleavewave2",
+  "space": "room",
+  "layers": [
+   {
+    "sound": "swing/blade",
+    "seed": 2,
+    "pitch": -3,
+    "gain": -2
+   },
+   {
+    "sound": "whoosh/deep",
+    "seed": 2,
+    "pitch": 2,
+    "gain": -3,
+    "at": 0.03
+   },
+   {
+    "sound": "shine/blade",
+    "seed": 2,
+    "pitch": 1,
+    "gain": -6,
+    "at": 0.04,
+    "decay": 0.6
+   },
+   {
+    "source": "sine",
+    "hz": 50,
+    "dur": 0.5,
+    "gain": -14,
+    "decay": 0.2,
+    "at": 0.03
+   }
+  ]
+ },
+ {
+  "name": "leap",
+  "says": "leap",
+  "space": "dry",
+  "layers": [
+   {
+    "sound": "whoosh/cloth",
+    "gain": -3
+   },
+   {
+    "sound": "whoosh/soft",
+    "pitch": -3,
+    "gain": -4,
+    "at": 0.03
+   }
+  ]
+ },
+ {
+  "name": "land",
+  "says": "land",
+  "space": "dry",
+  "layers": [
+   {
+    "sound": "thump/soft",
+    "pitch": -4,
+    "gain": 0
+   },
+   {
+    "sound": "boom/short",
+    "pitch": 3,
+    "gain": -9,
+    "lowpass": 260,
+    "decay": 0.2
+   },
+   {
+    "sound": "whoosh/cloth",
+    "pitch": -2,
+    "gain": -12,
+    "at": 0.02
+   }
+  ]
  }
 ]

@@ -8,7 +8,7 @@ public class Fists : MonoBehaviour
     public class Fist { public Hand h; public Vector3 a, b, c; public bool ready = true, whooshed; public float idle, near, left, lit, open; public int mix, blows, worn; public float shown; public Effects.Ribbon tail; public GameObject ball; public MeshRenderer look; }
     readonly Fist[] both = { new(), new() }; Player player; Game game; public System.Action<Hit, Vector3, float> Landed; public Fist On(Hand h) => both[h.left ? 0 : 1];
     public static Fists Make(Game g) { var f = new GameObject("Fists").AddComponent<Fists>(); f.transform.SetParent(g.transform); f.game = g; f.player = g.player; f.both[0].h = g.player.left; f.both[1].h = g.player.right; return f; }
-    bool Closed(Hand h) => h.tracked && h.Fist && !h.Unseen && !h.Full && !h.call && !h.Hurting && !(h == player.Arm && player.Armed) && h.Fingers_ == 0;
+    bool Closed(Hand h) => h.tracked && h.Fist && !h.Unseen && !h.Full && !h.call && !h.Hurting && !(h == player.Arm && (player.Armed || player.sword.Bent)) && h.Fingers_ == 0;
     void LateUpdate()
     {
         float dt = Time.deltaTime; if (dt <= 0 || player.paused) return;

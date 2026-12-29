@@ -99,7 +99,7 @@ public partial class Enemy : Hittable
     void Move(Vector3 go, Vector3 way, float dt)
     {
         foreach (var o in rounds ? rounds.Alive : None) if (o != this) { var d = transform.position - o.Spot; d.y = 0; if (d.magnitude < 1.1f && d != Vector3.zero) go += d.normalized * (1.1f - d.magnitude) * 2; }
-        var toYou = transform.position - player.Head; toYou.y = 0; if (Now != State.Coming && toYou.magnitude < .7f) go += toYou.normalized * (.7f - toYou.magnitude) * 5; push = Vector3.Lerp(push, Vector3.zero, 1 - Mathf.Exp(-dt * (Now == State.Reeling ? Mathf.Sqrt(9.81f / High) : 5))); go += push;
+        var toYou = transform.position - player.Head; toYou.y = 0; if (Now != State.Coming && toYou.magnitude < .7f) go += toYou.normalized * (.7f - toYou.magnitude) * 3; push = Vector3.Lerp(push, Vector3.zero, 1 - Mathf.Exp(-dt * (Now == State.Reeling ? Mathf.Sqrt(9.81f / High) : 5))); go += push;
         float len = go.magnitude; if (len > .02f)
         {
             var chest = transform.position + Vector3.up * .8f; if (Now != State.Coming && Physics.SphereCast(chest, .25f, go / len, out var hit, .5f, 1 << Sword.Stops) && !hit.collider.GetComponentInParent<Enemy>()) { var along = Vector3.ProjectOnPlane(go, Vector3.ProjectOnPlane(hit.normal, Vector3.up).normalized); if (along.magnitude < len * .3f) along = Vector3.Cross(Vector3.up, hit.normal) * len * (GetInstanceID() % 2 == 0 ? 1 : -1); go = along; }
@@ -120,6 +120,7 @@ public partial class Enemy : Hittable
     void Reel(Vector3 v, float hard) { var way = Vector3.ProjectOnPlane(v, Vector3.up).normalized; float light = Mathf.Clamp(Mathf.Sqrt(75 / Whole), .6f, 1.25f) * (Crest > 0 ? .6f : 1); push = Vector3.ClampMagnitude(push + way * (Tuning.HitPush * hard * light), Fells * .95f); if (Now is not State.Dead and not State.Down) Stagger(Vector3.zero); }
 
     void Parried(Vector3 at) { Effects.Now?.Land(Hit.Clang, at, rig.Weapon * 5); player.sword.Knock(.35f, at, Vector3.ClampMagnitude((rig.handR.position + rig.Weapon * blades * transform.lossyScale.y - lastTip) / Time.deltaTime * .25f, 2.5f)); player.sword.Wear(1.5f); player.sword.Strain(); Stagger(-transform.forward * 1.6f); openUntil = Time.time + 1.5f; flash = 1; }
+    public void Drive(Vector3 v) { if (Now is State.Dead or State.Down or State.Stumbling) return; push = Vector3.ClampMagnitude(push + v, Mathf.Max(push.magnitude, Fells * .9f)); }
     public void Stagger(Vector3 shove) { if (Now == State.Dead) return; if (Now == State.Down) { if (doll) doll.Push(shove); return; } if (Now == State.Stumbling) { if (shove.magnitude > Fells) Topple(shove); return; } push += Vector3.ProjectOnPlane(shove, Vector3.up); if (Now == State.Rising || push.magnitude > Fells) { Topple(push); return; } if (Now == State.Reeling) return; float fast = push.magnitude; reel = fast > .1f ? transform.InverseTransformDirection(push / fast) : Vector3.back; caught = Mathf.Clamp(fast * Mathf.Sqrt(High / 9.81f) / High, .2f, .4f); Reeled(); Go(State.Reeling); }
 
     const float Arm = 5; Vector3 reel = Vector3.back, hitOn, hitP; float caught = .28f, hitAt = -1, kickedAt = -1;
@@ -129,7 +130,7 @@ public partial class Enemy : Hittable
     void Shoved(Vector3 v, Sword by, Vector3 on, float part)
     {
         hitOn = on; hitP = v * ((by ? by.Body.mass + (by.Thrown ? 0 : Arm) : 1.24f + Arm) * part); hitAt = Time.time; if (Now == State.Down) { if (doll) doll.Blow(on, hitP); return; } if (Time.time < kickedAt + .15f) return; kickedAt = Time.time; stall = Tuning.FoeStop; jarred = v.normalized;
-        push += Vector3.ProjectOnPlane(hitP / Weight, Vector3.up); Rock(v * (by ? by.Heft : 1), on); if (Tips(push)) Stagger(Vector3.zero);
+        push += Vector3.ProjectOnPlane(hitP / Weight, Vector3.up) * (by && !by.Thrown && kind.armor <= 0 ? Tuning.CutShove : 1); if (by && !by.Thrown && health > whole * .3f) push = Vector3.ClampMagnitude(push, Fells * .9f); Rock(v * (by ? by.Heft : 1), on); if (Tips(push)) Stagger(Vector3.zero);
     }
 
     static readonly int Frost = Shader.PropertyToID("_Frost"), Fire = Shader.PropertyToID("_Fire"), Flash = Shader.PropertyToID("_Flash"); float flash, flashed; MaterialPropertyBlock look; float frost, fire;
@@ -173,7 +174,7 @@ public partial class Enemy : Hittable
                 if (swings && by) { Where = on; Way = v; if (Now == State.Striking) { landed = true; Stagger(v * .15f); } else Rock(v * (.35f * heft), on); return Barred(); }
                 if (Time.time > grazedAt + .25f) { grazedAt = Time.time; Effects.Now?.Land(Hit.Clang, on, v * .35f); Rock(v * .2f, on); } kinds &= ~Hull.Weapon; continue;
             }
-            var l = owner[c.i]; Where = on; Way = v; Girth = l.r * (1 + kind.armor); Hard = kind.name switch { "Skeleton" => Tuning.Bone, "HauntedArmor" => Tuning.Plate, _ => Plated(c, l) ? Tuning.Plate : Tuning.Flesh }; if (Time.time < stabbedAt + .45f) return Hit.Stab; if (Stabs(tip0, tip1, blade, v, f, dt, by, out float drive)) return Pierced(c, l, on, blade, edge, drive, bite, by);
+            var l = owner[c.i]; Where = on; Way = v; Girth = l.r * (1 + kind.armor); Hard = kind.name switch { "Skeleton" => Tuning.Bone, "HauntedArmor" => Tuning.Plate, _ => Plated(c, l) ? Tuning.Plate : Tuning.Flesh }; if (Time.time < stabbedAt + .45f && (Time.time < stabbedAt + .12f || Vector3.Dot(v.normalized, stabWay) > .2f)) return Hit.Stab; if (Stabs(tip0, tip1, blade, v, f, dt, by, out float drive)) return Pierced(c, l, on, blade, edge, drive, bite, by);
             if (speed < MinSpeed) Graze(speed, on, v, f, by, c, l); if (Now == State.Dead || speed < 1.2f) return Hit.Bash;
             bool cuts = Cuts(v, edge, f, by), chest = l.name == "Chest", through = cuts && speed * bite >= MinSpeed + kind.armor * (!Plated(c, l) ? Tuning.ArmorJoint : by && Game.Now && Game.Now.magic && Game.Now.magic.OnBlade > 0 ? Tuning.ArmorMagic : Tuning.ArmorPlate), arm = l.name is "Arm" or "Forearm"; float hurt = Tuning.CutHurt(l.name) * bite * Mathf.Clamp(speed / 5, .7f, 1.5f) * (Time.time < openUntil ? 1.6f : 1) * (frozen > 0 ? 1.6f : 1); bool ends = through && health <= hurt, deep = ends || through && arm && speed > 5 && health < whole * .55f; Shoved(v, by, on, deep ? .35f : 1);
             by?.Touched(this, on); if (Now == State.Dead) return Hit.Gash; if (!cuts) { if (speed * heft > 5) { Splinter(on, v, 2); Harm(.4f * heft, Vector3.zero); if (Now != State.Dead) Reel(v, .7f); } return Hit.Bash; }
@@ -192,12 +193,12 @@ public partial class Enemy : Hittable
         var (h, e) = At(hilt0, tip0, hilt1, tip1, c.t); var blade = (e - h) / len; var v = Moving(hilt0, tip0, hilt1, tip1, c.f, blade, dt); var l = owner[c.i]; if (l == null || l.gone || !Cuts(v, edge, c.f, by)) return Hit.None;
         carvedAt = Time.time; Where = c.on; Way = v; Facet = c.n; Girth = l.r; Hard = Tuning.Flesh; lain = 0; if (doll) doll.Push(v * .12f); var n = Vector3.Cross(blade, v); Off(l, Across(l, c.on, n), n, v, by); return Hit.Cut;
     }
-    float stabbedAt = -9;
+    Vector3 stabWay; float stabbedAt = -9;
     Hit Pierced(in Hull.Touch c, Limb l, Vector3 on, Vector3 blade, Vector3 edge, float drive, float bite, Sword by)
     {
         var v = blade * drive; Way = v; bool point = by.Sharp(1), plated = Plated(c, l), through = point && drive * bite * 1.7f >= MinSpeed + kind.armor * (plated ? Game.Now.magic.OnBlade > 0 ? Tuning.ArmorMagic : Tuning.ArmorPlate : Tuning.ArmorJoint); Shoved(v, by, on, through ? .7f : 1);
         if (!through) { if (plated) return Barred(); if (drive * by.Heft > 4) Harm(.3f * by.Heft, Vector3.zero); return Hit.Bash; }
-        stabbedAt = Time.time; flash = 1; stall = Tuning.FoeStab; by.Touched(this, on); Splinter(on, -v, 4); Gash.Pierce(on, c.n, edge, l.a, hot, Bleeds); Harm(Tuning.StabFull * bite * Mathf.Clamp(drive / 4, .7f, 1.4f) * l.name switch { "Head" => 1.8f, "Chest" or "Waist" => 1, _ => .5f }, v * .25f); if (Now != State.Dead) Reel(v, .8f); return Hit.Stab;
+        stabbedAt = Time.time; stabWay = Way.normalized; flash = 1; stall = Tuning.FoeStab; by.Touched(this, on); Splinter(on, -v, 4); Gash.Pierce(on, c.n, edge, l.a, hot, Bleeds); Harm(Tuning.StabFull * bite * Mathf.Clamp(drive / 4, .7f, 1.4f) * l.name switch { "Head" => 1.8f, "Chest" or "Waist" => 1, _ => .5f }, v * .25f); if (Now != State.Dead) Reel(v, .8f); return Hit.Stab;
     }
 
     bool Fleshy => kind.name is "Goblin" or "Bandit" or "Wizard" or "Knight"; public bool Bleeds => Fleshy && frozen <= 0 && Hard == Tuning.Flesh;

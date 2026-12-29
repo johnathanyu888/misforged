@@ -10,6 +10,7 @@ Shader "Misforged/Blade"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
+            #define MF_VIVID
             #include "Misforged.hlsl"
             static const float3 FORGE = float3(10, 1.7, 0); static const half3 FIRELIT = half3(1.70, 1.42, 1.22);
             CBUFFER_START(UnityPerMaterial) float4 _Quench, _CoatY; half4 _CoatA, _CoatB, _CoatC, _CoatD, _Magic, _Older, _Glow; half _Heat, _Flat, _Burn, _Worn, _Folds, _Stone; CBUFFER_END
@@ -49,7 +50,7 @@ Shader "Misforged/Blade"
                 half warm = heat + 0.06 * core - (1 - core) * lerp(0.03, 0.24, chill) - (1 - crack) * (0.25 + crust) * lerp(0.03, 0.27, chill) + crack * core * chill * 0.05;
                 half facing = saturate(dot(n, v)); half3 hot = (Hot(saturate(warm)) * (0.84 + 0.24 * facing) + pow(1 - facing, 2) * half3(0.55, 0.12, 0.02) * heat * heat) * smoothstep(0, 0.08, heat);
                 half3 c = cold + hot;
-                half run = Lumps(float3(q.x * 40, q.y * 16 - t * 2.6, q.z * 40)) , vein = smoothstep(0.17, 0, abs(run - 0.5)); if (_Older.a > 0) { half go = smoothstep(0.15, 0.55, _Older.a * 1.25 + (run - 0.5) * 0.6 - 0.25), lip3 = go * (1 - go) * 4; c += _Older.rgb * (go * (vein * 1.5 + thin * 1.2 + 0.16) * _Older.a + lip3 * 0.9); } half spread = _Magic.a > 0 ? smoothstep(0.30, 0.62, Coat(q.y) + (run - 0.5) * 0.45) : 0, lip2 = spread * (1 - spread) * 4; c += _Magic.rgb * _Magic.a * (spread * (vein * 1.5 + thin * 1.2 + 0.16 + fr * 0.8) + lip2 * 1.4) * (0.85 + 0.15 * sin(t * 7 - q.y * 9));
+                half run = Lumps(float3(q.x * 40, q.y * 16 - t * 2.6, q.z * 40)) , vein = smoothstep(0.17, 0, abs(run - 0.5)); if (_Older.a > 0) { half go = smoothstep(0.15, 0.55, _Older.a * 1.25 + (run - 0.5) * 0.6 - 0.25), lip3 = go * (1 - go) * 4; c += _Older.rgb * (go * (vein * 1.5 + thin * 1.2 + 0.16) * _Older.a + lip3 * 0.9); } half spread = _Magic.a > 0 ? smoothstep(0.30, 0.62, Coat(q.y) + (run - 0.5) * 0.45) : 0, lip2 = spread * (1 - spread) * 4; half pulse = 0.90 + 0.10 * sin(t * 5 - q.y * 7), inner = saturate(1 - thin * 1.3); half3 pale = lerp(_Magic.rgb, half3(1, 1, 1), 0.74); c = lerp(c, pale * (1.05 + 0.35 * vein), spread * _Magic.a * (0.42 + 0.46 * inner) * pulse); c += _Magic.rgb * _Magic.a * (spread * (vein * 0.35 + thin * 1.3 + fr * 0.6) + lip2 * 1.2) * pulse;
                 return half4(Finish(c + ember), 1);
             }
             ENDHLSL

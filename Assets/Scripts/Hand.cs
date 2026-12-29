@@ -33,9 +33,15 @@ public class Hand
         if (Unseen) { Shut = Opened = false; speed = Vector3.zero; last = palm; return; }
         if (fresh) { last = palm; speed = Vector3.zero; trails = 0; } else if (dt > 0) speed = Vector3.Lerp(speed, (palm - last) / dt, 1 - Mathf.Exp(-dt * 30)); last = palm; fresh = false; if (dt > 0) { step = (step + 1) % 24; trail[step] = (palm, Time.time); trails = Mathf.Min(trails + 1, 24); }
         if (tracked) { var gap = (points[XRHandJointID.ThumbTip.ToIndex()] - points[XRHandJointID.IndexTip.ToIndex()]).magnitude; Pinch = gap < (Pinch ? .045f : .022f); } else Pinch = false;
-        bool was = Fist, firm = Pinch && loose; flat = Mathf.Min(flat + dt * .5f, Curl4); wide = Curl4 < (held && held.jaws ? .17f : loose ? Mathf.Clamp(gripped - .14f, .16f, .34f) : .34f) && !firm ? wide + dt : 0;
+        Slip(dt); bool was = Fist, firm = Pinch && loose; flat = Mathf.Min(flat + dt * .5f, Curl4); wide = Curl4 < (held && held.jaws ? .17f : loose ? Mathf.Clamp(gripped - .14f, .16f, .34f) : .34f) && !firm ? wide + dt : 0;
         bool closing = tracked && eager && !was && (Pinch && !pinched || Curl4 > .38f && Curl4 - flat > .13f && Least > .24f); pinched = Pinch; if (closing) { loose = true; gripped = Curl4; } else if (!was) loose = false; else gripped = Mathf.Max(gripped, Curl4);
         Fist = closing || (!tracked ? grab : was && loose && !(Full || armed) ? firm || Curl4 > Mathf.Max(.2f, gripped - .14f) : was ? Full || armed ? wide < (speed.magnitude > 2.2f ? .30f : .13f) : Curl4 > .42f : Curl4 > .56f && Least > .42f); Shut = Fist && !was; if (Shut) shutAt = Time.time; Opened = was && !Fist;
+    }
+    float tight, slips = -1; Quaternion turnWas; Vector3 spins; public Vector3 Flick { get; private set; } public Vector3 Twist { get; private set; }
+    void Slip(float dt)
+    {
+        if (dt <= 0) return; (turn * Quaternion.Inverse(turnWas)).ToAngleAxis(out float a, out var axis); if (a > 180) a -= 360; spins = Vector3.Lerp(spins, float.IsInfinity(axis.x) ? Vector3.zero : axis * (a * Mathf.Deg2Rad / dt), 1 - Mathf.Exp(-dt * 30)); turnWas = turn; tight = Fist || Full || armed ? Mathf.Max(tight - dt * .25f, Curl4) : 0;
+        if (Curl4 > tight - .12f) { slips = -1; Flick = speed; Twist = spins; return; } if (slips < 0) slips = 0; if ((slips += dt) > .09f) return; if (speed.sqrMagnitude > Flick.sqrMagnitude) Flick = speed; if (spins.sqrMagnitude > Twist.sqrMagnitude) Twist = spins;
     }
     public float force; public Vector3 kick, snap; Vector3 kicking; public void Jolt(Vector3 speed) => kicking = Vector3.ClampMagnitude(kicking + speed, 3);
     public void Ease(float dt) { for (int i = 0; i < 4; i++) { kicking += (kick * -700 - kicking * 30) * (dt / 4); kick += kicking * (dt / 4); } }

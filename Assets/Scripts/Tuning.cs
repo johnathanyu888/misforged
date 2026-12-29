@@ -3,9 +3,9 @@ public static class Tuning
     public static float CutHurt(string limb) => limb switch { "Head" => 1.9f, "Waist" => 1.35f, "Chest" => 1.1f, "Thigh" => .95f, "Shin" => .8f, _ => .7f };
     public const float RollMost = 60, RollRate = 600;
     public const float SlideKeep = .72f, Rebound = .12f;
-    public const float LodgeCut = .060f, LodgeWood = .11f, LodgeFlesh = .105f, LodgeHard = .02f, LodgeSpeed = .10f, FoeStop = .08f, FoeGash = .12f, FoeCut = .16f, FoeStab = .20f, HitPush = 1.05f, HitRock = 2.1f, StabFrom = 1.8f, StabFull = 1.7f, LodgeStab = .17f;
+    public const float LodgeCut = .060f, LodgeWood = .11f, LodgeFlesh = .105f, LodgeHard = .02f, LodgeSpeed = .10f, FoeStop = .08f, FoeGash = .12f, FoeCut = .16f, FoeStab = .20f, HitPush = .70f, HitRock = 2.1f, StabFrom = 1.8f, StabFull = 1.7f, LodgeStab = .17f;
     public const float GrazeFrom = .25f, GrazeEvery = .55f, GrazeHurt = .06f;
-    public const float Topple = 2.1f, CrashFrom = 2.6f, CrashHurt = 1.5f, GrabNear = .085f, GrabCalm = 1.5f, ShoveFrom = 1.5f, ShoveFells = 2.1f, HeaveMost = 7.5f, ForceGrip = .10f;
+    public const float Topple = 2.1f, CutShove = .62f, CrashFrom = 2.6f, CrashHurt = 1.5f, GrabNear = .085f, GrabCalm = 1.5f, ShoveFrom = 1.5f, ShoveFells = 2.1f, HeaveMost = 7.5f, ForceGrip = .10f, BendCost = .07f, WardCost = .035f, WardHit = .05f, WardHeal = .45f, WardGust = 15, WaveCut = .55f;
     public const float ThrowLeast = 1.1f, ThrowFull = 6.2f, ThrowCurve = 1.6f, ThrowWeak = 1.2f, ThrowMost = 21, LooseMost = 4.2f, SwipeWindow = .12f;
     public const float PourTilt = 74, PourWrist = 34;
     public const float SmeltTime = .6f, HammerFull = 4.2f, HammerPack = .24f, BellGain = 2.1f, BellMost = .55f;

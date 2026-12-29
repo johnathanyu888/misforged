@@ -53,7 +53,7 @@ All CC0. The first six rows are from [150 Combat Sound Effects](https://opengame
 | Stone, pages, gems, fire, chains, dragon voice | [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) | CC0 |
 | All enemy voices except the dragon | [Male Grunt/Yelling sounds](https://opengameart.org/content/male-gruntyelling-sounds), HaelDB. Offered as CC0 or OGA-BY 3.0; we use it as CC0 | CC0 |
 | Part of the dragon voice | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | CC0 |
-| Sword slashes and hits (`ink*`), charged swing (`void*`), magic shockwave (`shock*`); recipes in `ArtSource/earshot_sounds.json` | Made with [earshot](https://github.com/Leonxlnx/earshot) from its public domain recordings | Public domain |
+| Sword slashes and hits (`ink*`), charged swing (`void*`), magic shockwave (`shock*`), toss, catch, steering (`bend`, `unbend`), shield (`shield*`, `unshield`), flying cut (`cleavewave*`), jump (`leap`, `land`); recipes in `ArtSource/earshot_sounds.json` | Made with [earshot](https://github.com/Leonxlnx/earshot) from its public domain recordings | Public domain |
 | Swings | [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) | CC0 |
 | Footsteps | [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | CC0 |
 | Night in the courtyard | [Forest Ambience](https://opengameart.org/content/forest-ambience) and [Crickets Ambient Noise](https://opengameart.org/content/crickets-ambient-noise-loopable) | CC0 |

@@ -5,8 +5,8 @@ float4 _MfWake, _MfMood, _MfMagic, _MfInk;
 static const float3 MOON = float3(-0.1045, 0.515, 0.851);
 static const float3 MOON_DISC = float3(-0.030, 0.292, 0.956);
 static const float3 SUN = float3(0.317, 0.375, 0.871);
-#define C_MOON  half3(1.30, 1.44, 1.72)
-#define C_AMB   half3(0.135, 0.168, 0.262)
+#define C_MOON  half3(1.52, 1.68, 2.02)
+#define C_AMB   half3(0.178, 0.212, 0.330)
 #define C_FIRE  half3(2.7, 1.42, 0.60)
 #define C_SUN   half3(2.9, 1.72, 0.86)
 #define C_DAY   half3(0.30, 0.32, 0.44)
@@ -25,7 +25,7 @@ half3 Fae(float3 w, half3 n)
     {
         [unroll] for (int k = 0; k < FAE; k++) { float3 l = _FaeP[k].xyz - w; float d = dot(l, l); half f = saturate(1 - d * _FaeP[k].w); f *= f; half on = saturate(dot(n, l / sqrt(d + 0.0004)) * 0.75 + 0.25); half live = 0.86 + 0.14 * sin(_Time.y * (0.6 + 0.17 * k) + k * 2.1); if (k == 0) { float2 q = w.xz * 2.1 + w.y * float2(1.3, -0.9); half net = 1 - abs(sin(q.x + 1.2 * sin(q.y + _Time.y * 0.8)) + sin(q.y * 1.3 + 1.1 * sin(q.x * 0.9 - _Time.y * 0.6))) * 0.7; live *= 0.62 + 1.5 * saturate(net) * saturate(net); } c += _FaeC[k].rgb * (f * on * live / (d * 0.55 + 0.45)); }
     }
-    return c * lerp(1, 0.4, _MfWake.x);
+    return c * lerp(0.85, 0.3, _MfWake.x);
 }
 half3 Lin2(half3 c) { return c * c; }
 static const float2 WIND = float2(0.93, -0.36);
@@ -70,12 +70,15 @@ half3 SkyBase(float3 d, half wake)
     w = lerp(w, half3(0.060, 0.105, 0.24), smoothstep(0.3, 1, h)) + half3(1.0, 0.52, 0.2) * (pow(s, 7) * 0.34 + pow(s, 60) * 1.1);
     return lerp(n, w, wake);
 }
+half3 Murk(half moon, half wake) { return lerp(half3(0.050, 0.070, 0.090) + half3(0.10, 0.125, 0.15) * moon * moon, half3(0.27, 0.225, 0.20), wake); }
 half4 Fog(float3 ws, half wake)
 {
     float3 v = ws - _WorldSpaceCameraPos; float d = length(v); float3 dir = v / max(d, 0.01);
     float low = exp2(-max(0, ws.y + 46) / 34.0);
     half a = 1 - exp(-(d * 0.00050 + max(0, d - 60) * 0.00140 * low)), m = saturate(dot(dir, MOON_DISC)); m *= m; m *= m; m *= m;
-    return half4(SkyBase(normalize(float3(dir.x, abs(dir.y) * 0.4 + 0.02, dir.z)), wake) + half3(0.15, 0.185, 0.25) * m * m * (1 - wake), min(a, 0.93));
+    half3 far = SkyBase(normalize(float3(dir.x, abs(dir.y) * 0.4 + 0.02, dir.z)), wake) + half3(0.15, 0.185, 0.25) * m * m * (1 - wake); a = min(a, 0.93);
+    float roll = 1 + 0.45 * sin(ws.x * 0.21 + _Time.y * 0.10 + 1.3 * sin(ws.z * 0.17 - _Time.y * 0.06)); half b = 1 - exp(-min(d, 42) * (0.0085 + 0.034 * exp(-max(0, ws.y) * 0.60) * roll)), all = 1 - (1 - a) * (1 - b);
+    return half4((far * a + (Murk(m, wake) + min(length(Hearth(ws)), 1) * C_FIRE * 0.030 * _MfWake.w) * b * (1 - a)) / max(all, 0.001), all);
 }
 half _MfHush;
 half3 Finish(half3 c)
@@ -83,7 +86,13 @@ half3 Finish(half3 c)
 #ifndef MF_LUCID
     c *= lerp(half3(1, 1, 1), half3(.40, .42, .54), _MfHush);
 #endif
-    c = min(max(0, c) * 1.04, 60); c = max(0, lerp(dot(c, half3(0.3, 0.6, 0.1)), c, 1.10)); half m = max(max(c.r, c.g), max(c.b, 0.001));
+    c = min(max(0, c) * 1.04, 60); half m = max(max(c.r, c.g), max(c.b, 0.001));
+#if defined(MF_LUCID) || defined(MF_VIVID)
+    half sat = 1.10;
+#else
+    half sat = lerp(0.82, 1.08, saturate((c.r - c.b) / m * 1.6));
+#endif
+    c = max(0, lerp(dot(c, half3(0.3, 0.6, 0.1)), c, sat)); m = max(max(c.r, c.g), max(c.b, 0.001));
     float4 x = float4(c, m); x = saturate((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14) * 1.06);
     half3 o = lerp(x.rgb, c * (x.a / m), 0.55 * smoothstep(0.35, 1.8, m)); o += (1 - o) * 0.10 * smoothstep(4, 12, m);
     o = lerp(o, o * o * (3 - 2 * o), 0.22); o += (1 - o) * (1 - o) * half3(-0.004, 0.005, 0.017) * smoothstep(0, 0.05, m); o = max(o, 0); o *= lerp(half3(1, 1, 1), half3(1.03, 1.0, 0.955), saturate(o.r * 1.6 - 0.35));

@@ -5,7 +5,7 @@ using UnityEngine;
 public class Vitals : MonoBehaviour
 {
     class Row { public Transform all; public Material glass; public float level = 1, ghost = 1, fade, stir, was = 1, wide; public Words label; public string called; }
-    static readonly Vector3 Seat = new(-.53f, .32f, .72f); const float Size = 1.2f; public const int Teaches = 2; Game game; Row life, mana, medal; Words number; Vector3 way; float beat; bool warned; static readonly int Full = Shader.PropertyToID("_Level"), Low = Shader.PropertyToID("_Low"), Ghost = Shader.PropertyToID("_Ghost"), Fade = Shader.PropertyToID("_Fade"), Stirred = Shader.PropertyToID("_Stir"); float jar; public bool Named => life.label != null && !life.label.Leaving;
+    static readonly Vector3 Seat = new(-.24f, -.30f, .72f); const float Size = 1.2f; public const int Teaches = 2; Game game; Row life, mana, medal; Words number; Vector3 way; float beat; bool warned; static readonly int Full = Shader.PropertyToID("_Level"), Low = Shader.PropertyToID("_Low"), Ghost = Shader.PropertyToID("_Ghost"), Fade = Shader.PropertyToID("_Fade"), Stirred = Shader.PropertyToID("_Stir"); float jar; public bool Named => life.label != null && !life.label.Leaving;
     public bool Shown => mana.fade > 0; public float Level => mana.level; public bool LifeShown => life.fade > 0; public float Life => life.level; public Vector3 At => life.all.position; public bool Danger => game.rounds.Fighting && game.rounds.health < Rounds.Full * .35f;
 
     public static Vitals Make(Game g)

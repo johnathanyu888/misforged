@@ -63,7 +63,7 @@ public static class HullTest
     static void Crowd()
     {
         Enemy a = who[0], b = who[2]; a.transform.position = b.transform.position + new Vector3(.1f, 0, 0); for (int i = 0; i < 40; i++) { a.SendMessage("FixedUpdate"); b.SendMessage("FixedUpdate"); }
-        var apart = (a.transform.position - b.transform.position).magnitude; Note(apart > .5f, $"two enemies in one spot step apart ({apart:F2} m)"); var eye = Game.Now.player.Head; b.transform.position = new(eye.x + .1f, 0, eye.z); b.SendMessage("FixedUpdate"); var gap = b.transform.position - eye; gap.y = 0; Note(gap.magnitude > .45f, $"an enemy backs out of you ({gap.magnitude:F2} m)");
+        var apart = (a.transform.position - b.transform.position).magnitude; Note(apart > .5f, $"two enemies in one spot step apart ({apart:F2} m)"); var eye = Game.Now.player.Head; b.transform.position = new(eye.x + .1f, 0, eye.z); for (int i = 0; i < 20; i++) b.SendMessage("FixedUpdate"); var gap = b.transform.position - eye; gap.y = 0; Note(gap.magnitude > .45f, $"an enemy backs out of you ({gap.magnitude:F2} m)");
     }
 
     static void Measure(string name, SkinnedMeshRenderer skin, byte[] cloth, Hull h, bool big)

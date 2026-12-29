@@ -10,7 +10,7 @@ public class Duo : MonoBehaviour
         var d = new GameObject("Two-handed magic").AddComponent<Duo>(); d.transform.SetParent(magic.transform); d.magic = magic; d.player = player; d.cam = Camera.main.transform; d.ball = Spell.Ball("Shared", 1, .1f); d.ball.transform.SetParent(d.transform); d.look = d.ball.GetComponent<MeshRenderer>(); d.ball.SetActive(false); d.bits = Spell.Bits(d.transform); d.strandA = new Sheet("Reach", d.transform); d.strandB = new Sheet("Reach back", d.transform); d.seam = new Sheet("Seam", d.transform); return d;
     }
     bool Can(Hand h) => h.tracked && !h.held && !h.call && !h.Hurting && !(h == player.Arm && player.Armed);
-    int Sign(Hand h) { var to = (player.Head - h.palm).normalized; return Can(h) && Vector3.Dot(h.Fingers, Vector3.up) > .1f && Vector3.Dot(-to, player.Aiming) > .55f ? h.Fingers_ : 0; }
+    int Sign(Hand h) { var to = (player.Head - h.palm).normalized; return Can(h) && Vector3.Dot(h.Fingers, Vector3.up) > -.25f && Vector3.Dot(-to, player.Aiming) > .25f ? h.Fingers_ : 0; }
     static Vector3 Tip(Hand h) => (h.points[10] + h.points[15] + h.palm) / 3;
 
     void LateUpdate()
@@ -38,11 +38,17 @@ public class Duo : MonoBehaviour
     void Part() { Lap = touch = 0; foreach (var s in new[] { strandA, strandB, seam }) { s.Clear(); s.Draw(1, default); } }
     void Meet(Hand l, Hand r, float dt)
     {
-        if (!magic.Body(out int a, out int na, out var pa, out float ra) || !magic.other.Body(out int b, out int nb, out var pb, out float rb)) { if (Lap > 0) Part(); return; }
+        bool two = magic.Body(out int a, out int na, out var pa, out float ra) & magic.other.Body(out int b, out int nb, out var pb, out float rb); Tug(two, ra + rb, dt);
+        if (!two) { if (Lap > 0) Part(); return; }
         var gap = pb - pa; float d = gap.magnitude, lap = 1 - d / (ra + rb); if (lap <= -.35f) { if (Lap > 0) Part(); return; } Lap = Mathf.Max(.001f, lap); var axis = d > .002f ? gap / d : cam.right; var on = pa + axis * Mathf.Clamp(d * .5f + (ra * ra - rb * rb) / Mathf.Max(.01f, 2 * d), 0, d);
         Join(pa, pb, axis, on, ra, rb, a, b, lap); if (lap > 0) React(a, b, on, axis, Mathf.Sqrt(Mathf.Max(.0001f, ra * ra - d * d * .25f)), lap, dt);
-        touch = lap > .42f ? touch + dt : 0; if (touch < .08f) return; var hand = magic.Full || magic.other.Full; Part(); int mixed = a | b, n = Mathf.Min(na + nb, 8); var at = (pa + pb) / 2; magic.Say("join", at, n, mixed); magic.Strike(mixed, at, 1.1f); Effects.Now?.Break(mixed, at, Vector3.up * .4f, 34, 1.7f, .12f); Effects.Now?.Halo(mixed, at, (cam.position - at).normalized, 1.6f);
+        touch = lap > .33f ? touch + dt : 0; if (touch < .08f) return; var hand = magic.Full || magic.other.Full; Part(); int mixed = a | b, n = Mathf.Min(na + nb, 8); var at = (pa + pb) / 2; magic.Say("join", at, n, mixed); magic.Strike(mixed, at, 1.1f); Effects.Now?.Break(mixed, at, Vector3.up * .4f, 34, 1.7f, .12f); Effects.Now?.Halo(mixed, at, (cam.position - at).normalized, 1.6f);
         if (hand || Sign(l) == 0 || Sign(r) == 0) { magic.Hush(); magic.other.Hush(); magic.Give(mixed, n, at); return; } signL = Sign(l); signR = Sign(r); sumOf = n; Begin(mixed, l, r); mid = at;
+    }
+    public const float Near = .60f, Pull = .45f; float drawn, beside; public float Drawn => drawn;
+    void Tug(bool two, float reach, float dt)
+    {
+        var o = magic.other; var gap = o.Poised - magic.Poised; bool near = two && !magic.Full && !o.Full && gap.magnitude < reach * 1.04f && player.left.speed.magnitude < 1.4f && player.right.speed.magnitude < 1.4f; beside = near ? beside + dt : Mathf.Max(0, beside - dt * 3); drawn = Mathf.MoveTowards(drawn, near && beside > Near ? 1 : 0, dt / (near ? Pull : .25f)); float k = drawn * drawn; magic.tug = gap * (.46f * k); o.tug = gap * (-.46f * k);
     }
     void Join(Vector3 pa, Vector3 pb, Vector3 axis, Vector3 on, float ra, float rb, int a, int b, float lap)
     {

@@ -58,9 +58,9 @@ public partial class Enemy
 
     void FixedUpdate()
     {
-        if (!Alive || !player) return; Clear(player.Head, .48f, 1); if (rounds) foreach (var o in rounds.Alive) if (o && o != this && o.Alive) Clear(o.transform.position, .54f, .5f);
+        if (!Alive || !player) return; Clear(player.Head, .56f, 1, Vector3.ProjectOnPlane(transform.position - player.Head, Vector3.up).sqrMagnitude < .1f ? 4 : 1.1f); if (rounds) foreach (var o in rounds.Alive) if (o && o != this && o.Alive) Clear(o.transform.position, .54f, .5f);
         if (Now != State.Coming && Game.Now && Game.Now.Boss is { } boss && boss && boss.Alive) { var way = boss.Out(transform.position + Vector3.up * .9f, .3f); if (way != Vector3.zero) Slide(way); }
-        void Clear(Vector3 at, float room, float share) { var d = transform.position - at; d.y = 0; float far = d.magnitude; if (Now != State.Coming && far < room) Slide((far > .01f ? d / far : -transform.forward) * ((room - far) * share)); }
+        void Clear(Vector3 at, float room, float share, float most = 99) { var d = transform.position - at; d.y = 0; float far = d.magnitude; if (Now != State.Coming && far < room) Slide((far > .01f ? d / far : -transform.forward) * Mathf.Min((room - far) * share, most * Time.fixedDeltaTime)); }
     }
     void Slide(Vector3 way)
     {
