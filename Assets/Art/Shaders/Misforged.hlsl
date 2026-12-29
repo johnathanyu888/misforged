@@ -1,7 +1,7 @@
 #ifndef MISFORGED_INCLUDED
 #define MISFORGED_INCLUDED
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-float4 _MfWake, _MfMood, _MfMagic;
+float4 _MfWake, _MfMood, _MfMagic, _MfInk;
 static const float3 MOON = float3(-0.1045, 0.515, 0.851);
 static const float3 MOON_DISC = float3(-0.030, 0.292, 0.956);
 static const float3 SUN = float3(0.317, 0.375, 0.871);
@@ -10,10 +10,11 @@ static const float3 SUN = float3(0.317, 0.375, 0.871);
 #define C_FIRE  half3(2.7, 1.42, 0.60)
 #define C_SUN   half3(2.9, 1.72, 0.86)
 #define C_DAY   half3(0.30, 0.32, 0.44)
-float4 _MfCast[2]; half4 _MfCastC[2];
+float4 _MfCast[4]; half4 _MfCastC[4];
+half3 CastOne(int k, float3 ws, half3 n) { float3 l = _MfCast[k].xyz - ws; float d = dot(l, l); return _MfCastC[k].rgb * (_MfCast[k].w / (1 + d * _MfCastC[k].a)) * saturate(dot(n, l / sqrt(d + 0.0004)) * 0.75 + 0.25); }
 half3 CastLight(float3 ws, half3 n)
 {
-    half3 c = half3(0, 0, 0); [unroll] for (int k = 0; k < 2; k++) { float3 l = _MfCast[k].xyz - ws; float d = dot(l, l); c += _MfCastC[k].rgb * (_MfCast[k].w / (1 + d * _MfCastC[k].a)) * saturate(dot(n, l / sqrt(d + 0.0004)) * 0.75 + 0.25); } return c;
+    half3 c = CastOne(0, ws, n) + CastOne(1, ws, n); [branch] if (_MfCast[2].w > 0) c += CastOne(2, ws, n) + CastOne(3, ws, n); return c;
 }
 float Sqr(float x) { return x * x; }
 #define FAE 5
@@ -86,7 +87,11 @@ half3 Finish(half3 c)
     float4 x = float4(c, m); x = saturate((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14) * 1.06);
     half3 o = lerp(x.rgb, c * (x.a / m), 0.55 * smoothstep(0.35, 1.8, m)); o += (1 - o) * 0.10 * smoothstep(4, 12, m);
     o = lerp(o, o * o * (3 - 2 * o), 0.22); o += (1 - o) * (1 - o) * half3(-0.004, 0.005, 0.017) * smoothstep(0, 0.05, m); o = max(o, 0); o *= lerp(half3(1, 1, 1), half3(1.03, 1.0, 0.955), saturate(o.r * 1.6 - 0.35));
-    half3 tense = o * (0.62 + 0.76 * o * (1.5 - 0.5 * o)) * half3(1.06, 0.98, 0.95); o = lerp(o, tense, _MfMood.x * 0.65); half grey = dot(o, half3(0.35, 0.5, 0.15)); return lerp(o, half3(grey * 1.15, grey * 0.72, grey * 0.70), _MfMood.y * 0.45);
+    half3 tense = o * (0.62 + 0.76 * o * (1.5 - 0.5 * o)) * half3(1.06, 0.98, 0.95); o = lerp(o, tense, _MfMood.x * 0.65); half grey = dot(o, half3(0.35, 0.5, 0.15)); 
+#ifndef MF_LUCID
+    { half g = dot(o, half3(0.3, 0.6, 0.1)); o = lerp(o, (g * 0.86 + 0.10 * smoothstep(0, 0.4, g)) * half3(1, 0.985, 0.95), _MfInk.x); o = lerp(o, (1 - smoothstep(0.10, 0.22, g)) * half3(0.94, 0.93, 0.90), _MfInk.y); }
+#endif
+    return lerp(o, half3(grey * 1.15, grey * 0.72, grey * 0.70), _MfMood.y * 0.45);
 }
 half Lamp(float3 w)
 {

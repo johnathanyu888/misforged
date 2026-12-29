@@ -37,6 +37,10 @@ Every feature in [PLAN.md](../PLAN.md), and whether it works. "Tested" means an 
 | Forge: melt ore, pour with two hands, hammer (bare hands no longer shape metal), dip, reheat, add metal to a finished sword | Tested |
 | Hold the work down with one hand, strike with the other; the hammer bounces and kicks back | Tested by mouse. Two real hands need a headset |
 | Bodies fall by their center of balance, then go limp as a real ragdoll | Tested |
+| Enemies can be knocked over alive, and get back up; hard landings hurt them | Tested with pretend headset hands |
+| Grab, shove and throw enemies, or lift them from afar | Tested with pretend headset hands. Needs a headset |
+| Charged swing that cuts past the blade | Tested with pretend headset hands. Needs a headset |
+| Human voices for every enemy but the dragon | Built. The takes were sorted by measuring, not by ear |
 | Items, tools and cut pieces have real weight, balance and grip | Tested |
 | Capes and skirts swing as cloth | Built, seen in pictures |
 | Soft shadows under everything that moves | Built, seen in pictures. Speed needs a headset |
@@ -72,8 +76,15 @@ Every feature in [PLAN.md](../PLAN.md), and whether it works. "Tested" means an 
 | Dragon 1.7 times bigger, neck bends joint by joint, steps round to face you | Tested, seen in pictures |
 | Knights' plate turns weak hits; skeletons splinter; the living bleed | Tested, seen in pictures |
 | Swing warnings on the weapon, not the floor; parry cue | Seen in pictures. Timing needs a person |
-| Paint an element along a flat blade, full at 60% | Tested by keyboard. Two real hands need a headset |
+| Paint an element along a flat blade, full at 60% | Tested with pretend headset hands |
 | Hand signs show a circle and finger ribbons; spells have a core, flames and light on nearby things | Tested by keyboard, seen in pictures |
+| Ink brush slashes, spiked hits, world drained to ink on a charged cut | Seen in pictures. Frame rate on a headset not measured |
+| Hit stop, shake and body reaction on every hit | Tested |
+| Enemies get up from their back or front in real steps; the wizard floats upright; no limb passes through the body | Tested on all six, seen in pictures |
+| A shove makes enemies stagger back and land on their butt, or stumble forward if hit from behind; only throws and very hard hits drop them outright | Tested on all six, seen in pictures |
+| Every element, circle, spell and blade glow grows in and fades out, also when the enemy dies or the element changes | Tested for all fifteen elements |
+| Magic shockwave: knocks down near enemies, pushes further ones, no extra damage | Tested |
+| Moving light from spells, slashes and hits, on the yard, plants, enemies and hands | Tested, seen in pictures. Frame rate on a headset not measured |
 | Animated text, round banners, callouts | Tested. Cinzel and Alegreya Sans |
 | Red edge and muffled sound when hurt, tense colors in a fight | Tested |
 | Rune drawn on the blade, glow color | Built |

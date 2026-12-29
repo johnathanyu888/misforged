@@ -53,7 +53,7 @@ public class Rounds : MonoBehaviour
     void Fell(Enemy e)
     {
         foreach (var o in Alive) if (o && o != e && o.Alive) o.SawFall();
-        string what = gift ?? e.kind.drop switch { "Metal" => Metal(round), "Crystal" => Crystal(round), "Oak" when round >= 7 => "Moonwood", var d => d }; gift = null; Dropped?.Invoke(what, e.transform.position + Vector3.up * .8f);
+        string what = gift ?? e.kind.drop switch { "Metal" => Metal(round), "Crystal" => Crystal(round), "Oak" when round >= 7 => "Moonwood", var d => d }; gift = null; Dropped?.Invoke(what, e.Spot + Vector3.up * .8f);
     }
 
     public bool Turn(Enemy e) { turns.RemoveWhere(t => !t || !t.Alive); if (turns.Contains(e)) return true; if (turns.Count >= Attackers) return false; turns.Add(e); return true; }

@@ -22,14 +22,14 @@ public class Guide : MonoBehaviour
         const int n = 32; var p = new Vector3[n * 2]; var c = new Color[n * 2]; var t = new int[n * 12]; for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2 / n; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); p[i * 2] = d * .94f; p[i * 2 + 1] = d; c[i * 2] = c[i * 2 + 1] = new(1, .6f, .2f); int x = i * 2, y = (i + 1) % n * 2; new[] { x, x + 1, y, y, x + 1, y + 1, x, y, x + 1, y, y + 1, x + 1 }.CopyTo(t, i * 12); } var m = new Mesh { name = "Hoop", vertices = p, colors = c, triangles = t }; m.RecalculateNormals(); return m;
     }
 
-    readonly Wisp wisp = new();
+    readonly Wisp wisp = new(); float gone;
     public void Mark(Cue? cue)
     {
         var i = cue?.item; if (i != lit) { if (lit) { lit.guided = false; lit.Light(null); } lit = i; if (lit) { lit.guided = true; lit.Light(null); } }
-        bool on = cue != null && cue.Value.show is not ("slash" or "jog" or "join" or "" or null); if (gem.gameObject.activeSelf != on) { gem.gameObject.SetActive(on); ring.gameObject.SetActive(on); seen = 0; } if (!on) return;
-        var to = cue.Value.at; if (seen == 0 || (to - at).magnitude > .5f) { at = to; seen = 0; } at = Vector3.Lerp(at, to, 1 - Mathf.Exp(-Time.deltaTime * 14)); seen += Time.deltaTime; float far = Vector3.Distance(at, player.Head), big = Mathf.Clamp(far * .75f, .8f, 3), pop = Mathf.SmoothStep(0, 1, seen * 4), t = Time.time;
-        gem.SetPositionAndRotation(at + Vector3.up * ((.15f + .02f * Mathf.Sin(t * 3.4f)) * Mathf.Sqrt(big)), Quaternion.Euler(0, t * 90, 0)); gem.localScale = Vector3.one * (big * pop); float beat = Mathf.Repeat(t * .8f, 1); ring.position = at + Vector3.up * .012f; ring.localScale = Vector3.one * ((.07f + .06f * beat) * big * pop); ring.gameObject.SetActive(beat < .8f);
-        wisp.Step(player, at, new(2.4f, 1.4f, .5f), Time.deltaTime);
+        bool on = cue != null && cue.Value.show is not ("slash" or "jog" or "join" or "" or null); gone = on ? 0 : Mathf.Min(1, gone + Time.deltaTime * 4); bool live = on || gone < 1 && gem.gameObject.activeSelf; if (gem.gameObject.activeSelf != live) { gem.gameObject.SetActive(live); ring.gameObject.SetActive(live); seen = 0; } if (!live) return;
+        var to = on ? cue.Value.at : at; if (seen == 0 || (to - at).magnitude > .5f) { at = to; seen = 0; } at = Vector3.Lerp(at, to, 1 - Mathf.Exp(-Time.deltaTime * 14)); seen += Time.deltaTime; float far = Vector3.Distance(at, player.Head), big = Mathf.Clamp(far * .75f, .8f, 3), pop = Mathf.SmoothStep(0, 1, seen * 4) * (1 - Mathf.SmoothStep(0, 1, gone)), t = Time.time;
+        gem.SetPositionAndRotation(at + Vector3.up * ((.15f + .02f * Mathf.Sin(t * 3.4f)) * Mathf.Sqrt(big)), Quaternion.Euler(0, t * 90, 0)); gem.localScale = Vector3.one * (big * pop); float beat = Mathf.Repeat(t * .8f, 1); ring.position = at + Vector3.up * .012f; ring.localScale = Vector3.one * ((.07f + .06f * beat) * big * pop * Mathf.SmoothStep(0, 1, Mathf.Min(beat * 8, (.8f - beat) * 5))); ring.gameObject.SetActive(beat < .8f);
+        if (on) wisp.Step(player, at, new(2.4f, 1.4f, .5f), Time.deltaTime);
     }
 
     static bool Metal_(Item i) => System.Array.IndexOf(Stuff.MetalNames, i.kind) >= 0; static bool Wood_(Item i) => System.Array.IndexOf(Stuff.WoodNames, i.kind) >= 0; static bool Crystal_(Item i) => System.Array.IndexOf(Stuff.CrystalNames, i.kind) >= 0;

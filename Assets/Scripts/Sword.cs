@@ -8,7 +8,7 @@ public class Sword : MonoBehaviour
     public static readonly Vector3 Grip = new(0, -.085f, 0);
     public const int Stops = 8;
     public Vector3 hilt = new(0, .03f, 0), tip = new(0, .77f, 0);
-    [System.NonSerialized] public bool live = true;
+    [System.NonSerialized] public bool live = true, ghost; [System.NonSerialized] public float might = 1;
     public Vector3 TipWay => Body.GetPointVelocity(Body.position + Body.rotation * tip); public float Tip => TipWay.magnitude;
     public Rigidbody Body { get; private set; }
     public SwordData Data { get; private set; }
@@ -20,7 +20,7 @@ public class Sword : MonoBehaviour
         if (Data == null) return true; if (part >= 0) return Data.lines[part].sharp; float y = Mathf.Lerp(hilt.y, tip.y, f), best = 9; bool sharp = true; foreach (var (a, b, thin) in Data.lines) { float d = Mathf.Max(a.y - y, y - b.y, 0); if (d < best) { best = d; sharp = thin; } } return sharp;
     }
     public bool Extra => part >= 0;
-    public float Bite => Data == null ? 1 : Mathf.Clamp(Data.Average(m => m.hard) * Mathf.Lerp(.8f, 1.2f, Data.thinness) * Mathf.Pow(Heft, .25f) * (Game.Now && Game.Now.flow ? Game.Now.flow.Power : 1), .6f, 3.2f);
+    public float Bite => Data == null ? might : might * Mathf.Clamp(Data.Average(m => m.hard) * Mathf.Lerp(.8f, 1.2f, Data.thinness) * Mathf.Pow(Heft, .25f) * (Game.Now && Game.Now.flow ? Game.Now.flow.Power : 1), .6f, 3.2f);
     public float Heft => Body ? Body.mass / 1.24f : 1;
     public bool Held => placed && isActiveAndEnabled && !Away && !Thrown;
     public float Thick { get; private set; } = .015f; public float Half { get; private set; } = .004f; public float Wide { get; private set; } = .025f;
@@ -172,7 +172,7 @@ public class Sword : MonoBehaviour
     void FixedUpdate()
     {
         if (!placed || Away) return; if (Thrown) { Travel(Time.fixedDeltaTime); return; } hand.MovePosition(palm); hand.MoveRotation(turn); Vector3 h = At(hilt), t = At(tip); if (slack > 0) { slack = Mathf.Max(0, slack - Time.fixedDeltaTime / .18f); Firm(); } if (lodged > 0) { lodged -= Time.fixedDeltaTime; Body.angularVelocity *= .3f; } Stop(); hadSpeed = Body.linearVelocity; hadSpin = Body.angularVelocity;
-        if (skip > 0) skip--; else { if (live) Sweep(h, t); if (t.y < 0 && Held) Scrape(t); }
+        if (skip > 0) skip--; else { if (live && !ghost) Sweep(h, t); if (t.y < 0 && Held && !ghost) Scrape(t); }
         lastHilt = h; lastTip = t; for (int i = 0; i < rims.Length; i++) { lastA[i] = At(Data.lines[rims[i]].a); lastB[i] = At(Data.lines[rims[i]].b); }
     }
     public System.Func<Quaternion, Quaternion> Allow;

@@ -73,10 +73,10 @@ public class Duo : MonoBehaviour
     void Throw(Vector3 way)
     {
         float s = squeeze, d = draw; int e = mix; if (!magic.Spend(2)) { End(true); return; } var at = mid; way = magic.Guide(way, at); player.left.Jolt(-way * 1.8f); player.right.Jolt(-way * 1.8f); magic.known.Add(e);
-        if (d > .12f) { Wave.Send(e, new() { mid - side * (Span / 2), mid + side * (Span / 2) }, way, 1 + 1.6f * d, Thick); magic.Say("wave", at, 1.6f + d, e); }
+        if (d > .12f) { Wave.Send(e, new() { mid - side * (Span / 2), mid + side * (Span / 2) }, way, 1 + 1.6f * d, Thick); Shock.Make(e, new(mid.x, 0, mid.z), 1 + d, false, null, false); magic.Say("wave", at, 1.6f + d, e); }
         else { var ball_ = Spell.Send(e, at, way, 1.3f + 1.2f * s, false, 1.25f + .25f * s); ball_.blast = s; Effects.Now?.Launched(e, at, way, 1.5f + s); magic.Say("launch", at, 1.5f + s, e); } magic.Say(d > .12f ? "duo-wave" : s > .12f ? "duo-blast" : "duo-throw", at, 1, e); End(false); spent = 1.4f;
     }
-    void End(bool fades) { if (fades) { magic.Strike(mix, mid, .5f); Effects.Now?.Break(mix, mid, Vector3.up * .35f, 40, 1.5f, .14f); magic.Say("cancel", mid, 1, mix); } mix = 0; squeeze = draw = same = broke = 0; ball.SetActive(false); foreach (var r in bits) r.gameObject.SetActive(false); magic.Hush(); magic.other.Hush(); }
+    void End(bool fades) { if (fades) { magic.Strike(mix, mid, .5f); Effects.Now?.Break(mix, mid, Vector3.up * .35f, 40, 1.5f, .14f); magic.Say("cancel", mid, 1, mix); Leaving.Go(mix, mid, Mathf.Min(.125f, ball.transform.localScale.x)); foreach (var r in bits) if (r.gameObject.activeSelf) Leaving.Go(mix, r.transform.position, r.transform.localScale.x); } mix = 0; squeeze = draw = same = broke = 0; ball.SetActive(false); foreach (var r in bits) r.gameObject.SetActive(false); magic.Hush(); magic.other.Hush(); }
     public void Stop() { if (On) End(true); }
     void OnDestroy() { strandA?.Free(); strandB?.Free(); seam?.Free(); }
 }

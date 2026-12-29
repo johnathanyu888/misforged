@@ -50,10 +50,10 @@ All CC0. The first six rows are from [150 Combat Sound Effects](https://opengame
 | Forge tools, wood, metal, footsteps, armor, skeleton rattle | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) and [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | CC0 |
 | Sword on sword, drawing and sheathing | [20 Sword Sound Effects](https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes), StarNinjas | CC0 |
 | Pouring, quenching, waterfall, wet cuts | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | CC0 |
-| Stone, pages, gems, fire, dragon and spirit voices | [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) | CC0 |
-| Bandit, knight, wizard and haunted armor voices, part of the dragon voice | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | CC0 |
-| Goblin voices | [Goblins Sound Pack](https://opengameart.org/content/goblins-sound-pack) | CC0 |
-| Skeleton voice | [SkeletonSFXShortPack](https://opengameart.org/content/skeletonsfxshortpack) | CC0 |
+| Stone, pages, gems, fire, chains, dragon voice | [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) | CC0 |
+| All enemy voices except the dragon | [Male Grunt/Yelling sounds](https://opengameart.org/content/male-gruntyelling-sounds), HaelDB. Offered as CC0 or OGA-BY 3.0; we use it as CC0 | CC0 |
+| Part of the dragon voice | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | CC0 |
+| Sword slashes and hits (`ink*`), charged swing (`void*`), magic shockwave (`shock*`); recipes in `ArtSource/earshot_sounds.json` | Made with [earshot](https://github.com/Leonxlnx/earshot) from its public domain recordings | Public domain |
 | Swings | [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) | CC0 |
 | Footsteps | [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | CC0 |
 | Night in the courtyard | [Forest Ambience](https://opengameart.org/content/forest-ambience) and [Crickets Ambient Noise](https://opengameart.org/content/crickets-ambient-noise-loopable) | CC0 |

@@ -1,0 +1,464 @@
+[
+ {
+  "name": "inkhit1",
+  "says": "inkhit1",
+  "space": "room",
+  "layers": [
+   {
+    "source": "sine",
+    "hz": 52,
+    "dur": 0.5,
+    "gain": -12,
+    "decay": 0.2
+   },
+   {
+    "sound": "boom/short",
+    "pitch": -1,
+    "seed": 0,
+    "gain": -3,
+    "lowpass": 220,
+    "decay": 0.3
+   },
+   {
+    "sound": "sword/cut",
+    "pitch": -1,
+    "seed": 0,
+    "gain": -3,
+    "highpass": 500
+   },
+   {
+    "sound": "shine/blade",
+    "pitch": 5,
+    "seed": 0,
+    "gain": -4,
+    "at": 0.015,
+    "decay": 0.4,
+    "highpass": 2500
+   },
+   {
+    "source": "noise",
+    "color": "white",
+    "dur": 0.25,
+    "highpass": 3500,
+    "gain": -6,
+    "decay": 0.09
+   }
+  ]
+ },
+ {
+  "name": "inkhit2",
+  "says": "inkhit2",
+  "space": "room",
+  "layers": [
+   {
+    "source": "sine",
+    "hz": 47,
+    "dur": 0.5,
+    "gain": -12,
+    "decay": 0.2
+   },
+   {
+    "sound": "boom/short",
+    "pitch": -1,
+    "seed": 1,
+    "gain": -3,
+    "lowpass": 220,
+    "decay": 0.3
+   },
+   {
+    "sound": "sword/cut",
+    "pitch": -4,
+    "seed": 1,
+    "gain": -3,
+    "highpass": 400
+   },
+   {
+    "sound": "shine/blade",
+    "pitch": 5,
+    "seed": 1,
+    "gain": -4,
+    "at": 0.015,
+    "decay": 0.4,
+    "highpass": 2500
+   },
+   {
+    "source": "noise",
+    "color": "white",
+    "dur": 0.25,
+    "highpass": 3500,
+    "gain": -6,
+    "decay": 0.09
+   }
+  ]
+ },
+ {
+  "name": "inkhit3",
+  "says": "inkhit3",
+  "space": "room",
+  "layers": [
+   {
+    "source": "sine",
+    "hz": 56,
+    "dur": 0.5,
+    "gain": -27,
+    "decay": 0.2
+   },
+   {
+    "sound": "boom/short",
+    "pitch": -1,
+    "seed": 2,
+    "gain": -3,
+    "lowpass": 220,
+    "decay": 0.3
+   },
+   {
+    "sound": "hit/metal",
+    "pitch": 2,
+    "seed": 2,
+    "gain": -3,
+    "highpass": 1800
+   },
+   {
+    "sound": "shine/blade",
+    "pitch": 5,
+    "seed": 2,
+    "gain": -4,
+    "at": 0.015,
+    "decay": 0.4,
+    "highpass": 2500
+   },
+   {
+    "source": "noise",
+    "color": "white",
+    "dur": 0.25,
+    "highpass": 3500,
+    "gain": -6,
+    "decay": 0.09
+   }
+  ]
+ },
+ {
+  "name": "inkslash1",
+  "says": "inkslash1",
+  "space": "room",
+  "layers": [
+   {
+    "sound": "swing/blade",
+    "pitch": 0,
+    "seed": 0
+   },
+   {
+    "sound": "swish/blade",
+    "pitch": 2,
+    "seed": 0,
+    "gain": 0,
+    "at": 0.02,
+    "highpass": 1800
+   },
+   {
+    "sound": "shine/blade",
+    "pitch": 5,
+    "seed": 0,
+    "gain": -5,
+    "at": 0.04,
+    "decay": 0.35,
+    "highpass": 2500
+   },
+   {
+    "source": "noise",
+    "color": "white",
+    "dur": 0.22,
+    "highpass": 4000,
+    "gain": -10,
+    "at": 0.02,
+    "fade_in": 0.03,
+    "decay": 0.1
+   },
+   {
+    "source": "sine",
+    "hz": 62,
+    "dur": 0.3,
+    "gain": -22,
+    "at": 0.03,
+    "decay": 0.12
+   }
+  ]
+ },
+ {
+  "name": "inkslash2",
+  "says": "inkslash2",
+  "space": "room",
+  "layers": [
+   {
+    "sound": "swing/heavy",
+    "pitch": 3,
+    "seed": 1
+   },
+   {
+    "sound": "swish/blade",
+    "pitch": 2,
+    "seed": 1,
+    "gain": 0,
+    "at": 0.02,
+    "highpass": 1800
+   },
+   {
+    "sound": "shine/blade",
+    "pitch": 5,
+    "seed": 1,
+    "gain": -5,
+    "at": 0.04,
+    "decay": 0.35,
+    "highpass": 2500
+   },
+   {
+    "source": "noise",
+    "color": "white",
+    "dur": 0.22,
+    "highpass": 4000,
+    "gain": -10,
+    "at": 0.02,
+    "fade_in": 0.03,
+    "decay": 0.1
+   },
+   {
+    "source": "sine",
+    "hz": 62,
+    "dur": 0.3,
+    "gain": -22,
+    "at": 0.03,
+    "decay": 0.12
+   }
+  ]
+ },
+ {
+  "name": "inkslash3",
+  "says": "inkslash3",
+  "space": "room",
+  "layers": [
+   {
+    "sound": "whoosh/blade",
+    "pitch": 0,
+    "seed": 2
+   },
+   {
+    "sound": "swish/blade",
+    "pitch": 2,
+    "seed": 2,
+    "gain": 0,
+    "at": 0.02,
+    "highpass": 1800
+   },
+   {
+    "sound": "shine/blade",
+    "pitch": 5,
+    "seed": 2,
+    "gain": -5,
+    "at": 0.04,
+    "decay": 0.35,
+    "highpass": 2500
+   },
+   {
+    "source": "noise",
+    "color": "white",
+    "dur": 0.22,
+    "highpass": 4000,
+    "gain": -10,
+    "at": 0.02,
+    "fade_in": 0.03,
+    "decay": 0.1
+   },
+   {
+    "source": "sine",
+    "hz": 62,
+    "dur": 0.3,
+    "gain": -22,
+    "at": 0.03,
+    "decay": 0.12
+   }
+  ]
+ },
+ {
+  "name": "shock1",
+  "says": "shock1",
+  "space": "room",
+  "layers": [
+   {
+    "sound": "boom/short",
+    "pitch": -1,
+    "seed": 1,
+    "lowpass": 260,
+    "decay": 0.35,
+    "gain": -5
+   },
+   {
+    "source": "sine",
+    "hz": 54,
+    "glide": -5,
+    "dur": 0.5,
+    "gain": -15,
+    "decay": 0.25
+   },
+   {
+    "sound": "whoosh/fast",
+    "pitch": -4,
+    "seed": 1,
+    "gain": 0,
+    "at": 0,
+    "highpass": 180
+   },
+   {
+    "source": "noise",
+    "color": "pink",
+    "dur": 0.6,
+    "gain": -6,
+    "highpass": 300,
+    "lowpass": [
+     5000,
+     500
+    ],
+    "decay": 0.22
+   }
+  ]
+ },
+ {
+  "name": "shock2",
+  "says": "shock2",
+  "space": "room",
+  "layers": [
+   {
+    "sound": "boom/short",
+    "pitch": -1,
+    "seed": 2,
+    "lowpass": 260,
+    "decay": 0.35,
+    "gain": -5
+   },
+   {
+    "source": "sine",
+    "hz": 58,
+    "glide": -5,
+    "dur": 0.5,
+    "gain": -15,
+    "decay": 0.25
+   },
+   {
+    "sound": "swing/heavy",
+    "pitch": -4,
+    "seed": 2,
+    "gain": 0,
+    "at": 0,
+    "highpass": 180
+   },
+   {
+    "source": "noise",
+    "color": "pink",
+    "dur": 0.6,
+    "gain": -6,
+    "highpass": 300,
+    "lowpass": [
+     5000,
+     500
+    ],
+    "decay": 0.22
+   }
+  ]
+ },
+ {
+  "name": "voidsnap",
+  "says": "voidsnap",
+  "space": "hall",
+  "layers": [
+   {
+    "sound": "boom/deep",
+    "pitch": -3,
+    "lowpass": 170,
+    "decay": 0.7,
+    "gain": -10
+   },
+   {
+    "source": "sine",
+    "hz": 46,
+    "dur": 0.6,
+    "gain": -11,
+    "decay": 0.35
+   },
+   {
+    "sound": "sword/cut",
+    "pitch": -2,
+    "gain": 0
+   },
+   {
+    "sound": "hit/metal",
+    "pitch": 3,
+    "gain": -4,
+    "at": 0.01,
+    "decay": 0.5,
+    "highpass": 1500
+   },
+   {
+    "sound": "shine/blade",
+    "pitch": 6,
+    "gain": -2,
+    "at": 0.03,
+    "decay": 0.7,
+    "highpass": 2500
+   },
+   {
+    "source": "noise",
+    "color": "white",
+    "dur": 0.35,
+    "highpass": 4000,
+    "gain": -4,
+    "decay": 0.12
+   }
+  ]
+ },
+ {
+  "name": "voidtear",
+  "says": "voidtear",
+  "space": "hall",
+  "layers": [
+   {
+    "sound": "swing/heavy",
+    "pitch": -3
+   },
+   {
+    "sound": "swing/blade",
+    "pitch": 0,
+    "gain": -1,
+    "at": 0.02,
+    "highpass": 1200
+   },
+   {
+    "source": "sine",
+    "hz": 50,
+    "dur": 0.7,
+    "gain": -14,
+    "at": 0.05,
+    "decay": 0.35
+   },
+   {
+    "sound": "sword/draw",
+    "cut": [
+     0.7,
+     1.5
+    ],
+    "pitch": 4,
+    "gain": -3,
+    "at": 0.06,
+    "decay": 0.5,
+    "highpass": 1800
+   },
+   {
+    "source": "noise",
+    "color": "white",
+    "dur": 0.5,
+    "highpass": 4000,
+    "gain": -8,
+    "at": 0.03,
+    "decay": 0.22
+   }
+  ]
+ }
+]

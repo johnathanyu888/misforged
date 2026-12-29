@@ -1,6 +1,6 @@
 Shader "Misforged/Blade"
 {
-    Properties { _Heat ("Heat", Range(0,1)) = 0 _Flat ("Lies on the slab", Range(0,1)) = 0 _Magic ("Element light", Color) = (0,0,0,0) _Glow ("Rune light", Color) = (0,0,0,0) _Burn ("Burned away", Range(0,1)) = 0 _Worn ("Cracked", Range(0,1)) = 0 _Folds ("Times dipped", Float) = 1 _Stone ("Knapped stone", Range(0,1)) = 0 _CoatA ("Painted 1", Vector) = (1,1,1,1) _CoatB ("Painted 2", Vector) = (1,1,1,1) _CoatC ("Painted 3", Vector) = (1,1,1,1) _CoatD ("Painted 4", Vector) = (1,1,1,1) _CoatY ("Where the blade starts, one over its length", Vector) = (0,1,0,0) _Quench ("Water line, way, soaked", Vector) = (9,1,0,0) }
+    Properties { _Heat ("Heat", Range(0,1)) = 0 _Flat ("Lies on the slab", Range(0,1)) = 0 _Magic ("Element light", Color) = (0,0,0,0) _Older ("Element fading out", Color) = (0,0,0,0) _Glow ("Rune light", Color) = (0,0,0,0) _Burn ("Burned away", Range(0,1)) = 0 _Worn ("Cracked", Range(0,1)) = 0 _Folds ("Times dipped", Float) = 1 _Stone ("Knapped stone", Range(0,1)) = 0 _CoatA ("Painted 1", Vector) = (1,1,1,1) _CoatB ("Painted 2", Vector) = (1,1,1,1) _CoatC ("Painted 3", Vector) = (1,1,1,1) _CoatD ("Painted 4", Vector) = (1,1,1,1) _CoatY ("Where the blade starts, one over its length", Vector) = (0,1,0,0) _Quench ("Water line, way, soaked", Vector) = (9,1,0,0) }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" } Cull Off
@@ -12,7 +12,7 @@ Shader "Misforged/Blade"
             #pragma multi_compile_instancing
             #include "Misforged.hlsl"
             static const float3 FORGE = float3(10, 1.7, 0); static const half3 FIRELIT = half3(1.70, 1.42, 1.22);
-            CBUFFER_START(UnityPerMaterial) float4 _Quench, _CoatY; half4 _CoatA, _CoatB, _CoatC, _CoatD, _Magic, _Glow; half _Heat, _Flat, _Burn, _Worn, _Folds, _Stone; CBUFFER_END
+            CBUFFER_START(UnityPerMaterial) float4 _Quench, _CoatY; half4 _CoatA, _CoatB, _CoatC, _CoatD, _Magic, _Older, _Glow; half _Heat, _Flat, _Burn, _Worn, _Folds, _Stone; CBUFFER_END
             struct A { float4 p : POSITION; half3 n : NORMAL; half4 c : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 p : SV_POSITION; half4 c : COLOR; half3 n : TEXCOORD0; float3 ws : TEXCOORD1; float3 os : TEXCOORD2; UNITY_VERTEX_OUTPUT_STEREO };
             V vert(A i) { V o; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o); o.ws = TransformObjectToWorld(i.p.xyz); o.p = TransformWorldToHClip(o.ws); o.n = TransformObjectToWorldNormal(i.n); o.os = i.p.xyz; o.c = i.c; return o; }
@@ -23,7 +23,7 @@ Shader "Misforged/Blade"
             half Streak(float3 along, float3 n, float3 v, float3 l) { float3 h = normalize(v + l); float a = dot(along, h), u = saturate(dot(n, h)); u *= u; return pow(saturate(1 - a * a), 160) * u * u * saturate(dot(n, l) * 4 + 0.2); }
             half Coat(float y)
             {
-                float u = clamp((y - _CoatY.x) * _CoatY.y * 16 - 0.5, 0, 14.999); int a = (int)u; half s[16] = { _CoatA.x, _CoatA.y, _CoatA.z, _CoatA.w, _CoatB.x, _CoatB.y, _CoatB.z, _CoatB.w, _CoatC.x, _CoatC.y, _CoatC.z, _CoatC.w, _CoatD.x, _CoatD.y, _CoatD.z, _CoatD.w }; return lerp(s[a], s[a + 1], frac(u));
+                float u = clamp((y - _CoatY.x) * _CoatY.y * 16 - 0.5, 0, 15); float4 k = float4(0, 1, 2, 3); return dot(_CoatA, saturate(1 - abs(u - k))) + dot(_CoatB, saturate(1 - abs(u - k - 4))) + dot(_CoatC, saturate(1 - abs(u - k - 8))) + dot(_CoatD, saturate(1 - abs(u - k - 12)));
             }
             half4 frag(V i, bool face : SV_IsFrontFace) : SV_Target
             {
@@ -49,7 +49,7 @@ Shader "Misforged/Blade"
                 half warm = heat + 0.06 * core - (1 - core) * lerp(0.03, 0.24, chill) - (1 - crack) * (0.25 + crust) * lerp(0.03, 0.27, chill) + crack * core * chill * 0.05;
                 half facing = saturate(dot(n, v)); half3 hot = (Hot(saturate(warm)) * (0.84 + 0.24 * facing) + pow(1 - facing, 2) * half3(0.55, 0.12, 0.02) * heat * heat) * smoothstep(0, 0.08, heat);
                 half3 c = cold + hot;
-                half run = Lumps(float3(q.x * 40, q.y * 16 - t * 2.6, q.z * 40)) , vein = smoothstep(0.17, 0, abs(run - 0.5)); half spread = _Magic.a > 0 ? smoothstep(0.30, 0.62, Coat(q.y) + (run - 0.5) * 0.45) : 0, lip2 = spread * (1 - spread) * 4; c += _Magic.rgb * _Magic.a * (spread * (vein * 1.5 + thin * 1.2 + 0.16 + fr * 0.8) + lip2 * 1.4) * (0.85 + 0.15 * sin(t * 7 - q.y * 9));
+                half run = Lumps(float3(q.x * 40, q.y * 16 - t * 2.6, q.z * 40)) , vein = smoothstep(0.17, 0, abs(run - 0.5)); if (_Older.a > 0) { half go = smoothstep(0.15, 0.55, _Older.a * 1.25 + (run - 0.5) * 0.6 - 0.25), lip3 = go * (1 - go) * 4; c += _Older.rgb * (go * (vein * 1.5 + thin * 1.2 + 0.16) * _Older.a + lip3 * 0.9); } half spread = _Magic.a > 0 ? smoothstep(0.30, 0.62, Coat(q.y) + (run - 0.5) * 0.45) : 0, lip2 = spread * (1 - spread) * 4; c += _Magic.rgb * _Magic.a * (spread * (vein * 1.5 + thin * 1.2 + 0.16 + fr * 0.8) + lip2 * 1.4) * (0.85 + 0.15 * sin(t * 7 - q.y * 9));
                 return half4(Finish(c + ember), 1);
             }
             ENDHLSL

@@ -4,8 +4,8 @@ using UnityEngine;
 
 public class Game : MonoBehaviour
 {
-    public Mesh sword, walls; public Material swordMat, gauntletMat, skin, hot, streak, propsRaw, bladeMat, slabMat, spellMat, timberMat, moonMat, ghostMat, pageMat, riftMat, tearMat, edgeMat, haloMat, woundMat, vialMat, auraMat, surgeMat, essenceMat, graceMat, shadeMat, smeltMat, lettersMat; public TMPro.TMP_FontAsset fontBig, fontSmall; public GameObject gauntlet; public GameObject[] foes; public Mesh[] props;
-    public const string Version = "0.2.3";
+    public Mesh sword, walls; public Material swordMat, gauntletMat, skin, hot, streak, propsRaw, bladeMat, slabMat, spellMat, timberMat, moonMat, ghostMat, pageMat, riftMat, tearMat, edgeMat, haloMat, woundMat, vialMat, auraMat, surgeMat, voidMat, essenceMat, graceMat, shadeMat, smeltMat, lettersMat; public TMPro.TMP_FontAsset fontBig, fontSmall; public GameObject gauntlet; public GameObject[] foes; public Mesh[] props;
+    public const string Version = "0.2.4";
     public static Game Now { get; private set; } public Player player; public Rounds rounds; public Forge forge; public Cuttable dummy; public Magic magic; public Tutor tutor; public Menu menu; public Smithy smithy; public Guide guide; public Board board; public Dragon Boss { get; private set; } public bool Dragon => Boss; public World world { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -27,9 +27,9 @@ public class Game : MonoBehaviour
         p.sword.Snapped += at => { Sounds.Now?.Play("break", at); Hint.Say("Your blade snapped! Fight on with the stump, or reforge it.", 4, Style.Crit); forge.Kept(); };
         rounds.Swung += e => { var to = Vector3.ProjectOnPlane(e.transform.position - p.Head, Vector3.up); if (Save.Now.settings.subtitles && Vector3.Angle(to, Vector3.ProjectOnPlane(p.Aiming, Vector3.up)) > 80) Hint.Say("Behind you!", 1.2f, Style.Crit); };
         rounds.Began += n => Hint.Say(n == Rounds.Last ? "The Dragon" : n > Rounds.Last ? "Endless" : "Round " + Words.Count(n), 2.6f, Style.Banner); rounds.Lost += () => magic.Cancel(); rounds.Lost += () => Hint.Say("You fell", 2.8f, Style.Banner); rounds.Won += n => { world.Woken(n, true); Hint.Say(n == Rounds.Last ? "Dragonslayer" : "Round won", 3, Style.Banner); if (n < World.Wakes.Length) Hint.Say(World.Wakes[n] + ".", 4); };
-        Sounds.Make(this); Shadows.Make(transform, shadeMat, this); Comfort.Make(this); guide = Guide.Make(this); tutor = Tutor.Make(this); menu = Menu.Make(this); smithy = Smithy.Make(this); board = Board.Make(this); Finder.Make(this); fists = Fists.Make(this); flow = Combo.Make(this); Bar.Make(this); mana = Mana.Make(this); p.rune = Rune.Make(p);
+        Sounds.Make(this); Shadows.Make(transform, shadeMat, this); Comfort.Make(this); guide = Guide.Make(this); tutor = Tutor.Make(this); menu = Menu.Make(this); smithy = Smithy.Make(this); board = Board.Make(this); Finder.Make(this); fists = Fists.Make(this); grapple = Grapple.Make(this); cleave = Cleave.Make(this); flow = Combo.Make(this); Bar.Make(this); mana = Mana.Make(this); p.rune = Rune.Make(p);
     }
-    [System.NonSerialized] public Mana mana; [System.NonSerialized] public Fists fists; [System.NonSerialized] public Combo flow;
+    [System.NonSerialized] public Mana mana; [System.NonSerialized] public Fists fists; [System.NonSerialized] public Grapple grapple; [System.NonSerialized] public Cleave cleave; [System.NonSerialized] public Combo flow;
     void Start()
     {
         player.Ready_(); var s = Save.Now; rounds.round = s.round; world.Woken(s.round - 1); foreach (int k in s.known) magic.known.Add(k); foreach (var d in s.swords) if (d.Build()) forge.rack.Add(d); if (s.held >= 0 && s.held < s.swords.Count && forge.rack.Contains(s.swords[s.held])) player.Wield(s.swords[s.held]); forge.Hang(); Apply();

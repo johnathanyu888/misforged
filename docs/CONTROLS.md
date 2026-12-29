@@ -92,6 +92,17 @@ Either hand can make magic, as long as it is empty, and each hand can hold its o
 | Wave | Pull your hands apart. The element stretches between them. Then flick both signs forward. The stretched element itself flies the way you aim and hits what it covered in your view |
 | Cancel | Open your hands |
 
+**Hands on the enemy:** with an empty hand, no controller and no button.
+
+| To do this | Do this |
+|---|---|
+| Grab | Put your hand on them and close it. Hit them with your other hand while you hold on |
+| Throw | Push your arm out and open your hand. Aim at another enemy to knock both down |
+| Shove | Push them hard with a flat, open hand. A gentle push only makes them stagger |
+| Lift from afar | Hold your open palm toward an enemy until they are marked, then close your hand. Move your hand to move them, and throw them the same way. In a wave this uses mana |
+
+**Charged swing:** cock your wrist so the blade points behind you and hold it for about a second, until the blade glows and rings. The next swing cuts past the end of your blade. The world turns to ink while the cut is open; turn Flashes off in the menu to skip the black and white flash.
+
 **Element fists:** hold an element in one hand and touch it with your other fist. That fist burns, freezes or shocks for its next 8 hits, or 25 seconds.
 
 <details>

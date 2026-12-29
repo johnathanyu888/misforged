@@ -52,6 +52,7 @@ Shader "Misforged/World"
                 c += moss * tuft * half3(0.10, 0.14, 0.04) * fz * (sky * ambC + moon * moonC + fire * C_FIRE) * 6 * d.b;
                 c += f0 * gl * SkyBase(float3(r.x, abs(r.y), r.z), _MfWake.x) * lerp((0.15 + sky * 1.5) * 1.5, 0.62, pool); c += pool * f0 * Fae(i.ws + r * 1.2, r) * 1.6;
                 c += gl * gl * lerp(0.55, 1.6, _Metal) * (pow(saturate(dot(r, MOON)), ex) * l.r * moonC + pow(saturate(dot(r, SUN)), ex) * l.a * sunC) * (0.4 + f0 * 3);
+                [branch] if (_MfCast[2].w > 0) { float3 cl = _MfCast[2].xyz - i.ws; float cd = dot(cl, cl); c += _MfCastC[2].rgb * (_MfCast[2].w / (1 + cd * _MfCastC[2].a)) * gl * gl * pow(saturate(dot(r, cl / sqrt(cd + 0.0004))), max(ex * 0.12, 1)) * (0.06 + f0); }
                 c += gl * fire * C_FIRE * f0 * 0.9;
                 float3 hearth = 0; if (l.b > 0.01) hearth = Hearth(i.ws); float heat = length(hearth); if (heat > 0.001) c += saturate(heat * 4) * gl * gl * pow(saturate(dot(r, hearth / heat)), max(ex * 0.35, 1)) * (0.5 + f0 * 3) * fire * C_FIRE * 2.5;
                 c += gl * gl * gl * pow(saturate(dot(r, MOON_DISC)), 90) * l.r * moonC * 2 * saturate(ng.y);

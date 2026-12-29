@@ -9,7 +9,7 @@ public class Hand
     public readonly Vector3[] points = new Vector3[26];
     public bool Fist { get; private set; } public bool Shut { get; private set; } public bool Opened { get; private set; }
     public bool grab, eager; bool loose, pinched; float shutAt = -9, gripped = 1, flat = 1; public bool Pinch { get; private set; } public bool Grips => tracked ? Fist && Time.time - shutAt < .4f : Shut; public void Used() => shutAt = -9;
-    public Item held, call;
+    public Item held, call; public Grapple.Hold foe; public float lifts; public bool Full => held || foe != null;
     public Vector3 Facing => turn * Vector3.down;
     public Vector3 Fingers => turn * Vector3.forward;
     public Vector3 Finger => points[XRHandJointID.IndexTip.ToIndex()];
@@ -35,7 +35,7 @@ public class Hand
         if (tracked) { var gap = (points[XRHandJointID.ThumbTip.ToIndex()] - points[XRHandJointID.IndexTip.ToIndex()]).magnitude; Pinch = gap < (Pinch ? .045f : .022f); } else Pinch = false;
         bool was = Fist, firm = Pinch && loose; flat = Mathf.Min(flat + dt * .5f, Curl4); wide = Curl4 < (held && held.jaws ? .17f : loose ? Mathf.Clamp(gripped - .14f, .16f, .34f) : .34f) && !firm ? wide + dt : 0;
         bool closing = tracked && eager && !was && (Pinch && !pinched || Curl4 > .38f && Curl4 - flat > .13f && Least > .24f); pinched = Pinch; if (closing) { loose = true; gripped = Curl4; } else if (!was) loose = false; else gripped = Mathf.Max(gripped, Curl4);
-        Fist = closing || (!tracked ? grab : was && loose && !(held || armed) ? firm || Curl4 > Mathf.Max(.2f, gripped - .14f) : was ? held || armed ? wide < (speed.magnitude > 2.2f ? .30f : .13f) : Curl4 > .42f : Curl4 > .56f && Least > .42f); Shut = Fist && !was; if (Shut) shutAt = Time.time; Opened = was && !Fist;
+        Fist = closing || (!tracked ? grab : was && loose && !(Full || armed) ? firm || Curl4 > Mathf.Max(.2f, gripped - .14f) : was ? Full || armed ? wide < (speed.magnitude > 2.2f ? .30f : .13f) : Curl4 > .42f : Curl4 > .56f && Least > .42f); Shut = Fist && !was; if (Shut) shutAt = Time.time; Opened = was && !Fist;
     }
     public float force; public Vector3 kick, snap; Vector3 kicking; public void Jolt(Vector3 speed) => kicking = Vector3.ClampMagnitude(kicking + speed, 3);
     public void Ease(float dt) { for (int i = 0; i < 4; i++) { kicking += (kick * -700 - kicking * 30) * (dt / 4); kick += kicking * (dt / 4); } }
@@ -45,10 +45,10 @@ public class Hand
     public void Recoil(float dt) { hurt += dt; if (!Hurting) return; float k = hurt < .07f ? hurt / .07f : 1 - Mathf.SmoothStep(0, 1, (hurt - .07f) / .48f); glove.Curl(1 - k > .9f ? Curl4 : .05f); glove.transform.position += (away * .24f + Random.insideUnitSphere * .012f * k) * k; }
     public void Jumped() => fresh = true;
 
-    [System.NonSerialized] public bool pulled; float lost; Vector3 spaceAt; public bool Lingers => tracked && lost < (held || armed ? 1.5f : .6f); public bool Unseen => tracked && lost > 0;
+    [System.NonSerialized] public bool pulled; float lost; Vector3 spaceAt; public bool Lingers => tracked && lost < (Full || armed ? 1.5f : .6f); public bool Unseen => tracked && lost > 0;
     public bool Track(XRHand hand, Transform space)
     {
-        bool was = tracked, sees = hand.isTracked && glove.Track(hand, space, out var wrist) && Read(hand, space, wrist); if (sees) { if (!was) Jumped(); else if (lost > 0) last = palm - (palm - last) * Mathf.Min(1, Time.deltaTime / (lost + Time.deltaTime)); lost = 0; } else { lost += Time.deltaTime; if (Lingers) { var by = space.position - spaceAt; palm += by; for (int i = 0; i < points.Length; i++) points[i] += by; glove.transform.position += by; } } spaceAt = space.position; tracked = sees || Lingers; if (was && !tracked) { Jumped(); grab = held || armed; } return tracked;
+        bool was = tracked, sees = hand.isTracked && glove.Track(hand, space, out var wrist) && Read(hand, space, wrist); if (sees) { if (!was) Jumped(); else if (lost > 0) last = palm - (palm - last) * Mathf.Min(1, Time.deltaTime / (lost + Time.deltaTime)); lost = 0; } else { lost += Time.deltaTime; if (Lingers) { var by = space.position - spaceAt; palm += by; for (int i = 0; i < points.Length; i++) points[i] += by; glove.transform.position += by; } } spaceAt = space.position; tracked = sees || Lingers; if (was && !tracked) { Jumped(); grab = Full || armed; } return tracked;
     }
     bool Read(XRHand hand, Transform space, Pose wrist)
     {
@@ -80,6 +80,7 @@ public class Hand
     public const float Fold = 68, Cock = 58, ToThumb = 22, ToLittle = 38;
     public static Vector2 Wrist(Vector3 along, Quaternion hand, bool left) { var to = Quaternion.Inverse(hand) * along; if (left) to.x = -to.x; var d = new Vector2(to.x, to.y); return d.normalized * (Mathf.Atan2(d.magnitude, to.z) * Mathf.Rad2Deg); }
     public static float Strain(Vector2 d) => new Vector2(d.x / (d.x < 0 ? ToLittle : ToThumb), d.y / (d.y > 0 ? Fold : Cock)).magnitude;
+    public static Vector3 Elbow(Transform head, Vector3 wrist, bool left) => Joint(head, wrist, left, 35);
     static Vector3 Joint(Transform head, Vector3 wrist, bool left, float swivel)
     {
         var (face, side) = Body(head, left); const float u = .30f, l = .26f; var way = wrist - Shoulder(head, left); float far = way.magnitude, d = Span(far); way = far > .001f ? way / far : face; float cos = Mathf.Clamp((u * u + d * d - l * l) / (2 * u * d), -1, 1);

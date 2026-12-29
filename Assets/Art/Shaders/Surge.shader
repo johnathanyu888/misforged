@@ -1,6 +1,6 @@
 Shader "Misforged/Surge"
 {
-    Properties { _Noise ("Noise", 2D) = "gray" {} _Kind ("Fire, flow, rock, spark", Vector) = (1,0,0,0) _Trait ("Gas, wet, ice, crust", Vector) = (0,0,0,0) _Core ("Heart", Color) = (1,.8,.3,1) _Edge ("Edge", Color) = (1,.2,.02,1) _Flow ("Clear air", Vector) = (0,0,0,0) }
+    Properties { _Noise ("Noise", 2D) = "gray" {} _Fade ("Shown", Range(0,1)) = 1 _Kind ("Fire, flow, rock, spark", Vector) = (1,0,0,0) _Trait ("Gas, wet, ice, crust", Vector) = (0,0,0,0) _Core ("Heart", Color) = (1,.8,.3,1) _Edge ("Edge", Color) = (1,.2,.02,1) _Flow ("Clear air", Vector) = (0,0,0,0) }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent+15" "RenderType"="Transparent" } Blend One OneMinusSrcAlpha ZWrite Off Cull Off
@@ -12,7 +12,7 @@ Shader "Misforged/Surge"
             #pragma multi_compile_instancing
             #define MF_LUCID
             #include "Misforged.hlsl"
-            CBUFFER_START(UnityPerMaterial) half4 _Kind, _Trait, _Core, _Edge, _Flow; CBUFFER_END
+            CBUFFER_START(UnityPerMaterial) half4 _Kind, _Trait, _Core, _Edge, _Flow; half _Fade; CBUFFER_END
             TEXTURE2D(_Noise); SAMPLER(sampler_Noise);
             struct A { float4 p : POSITION; float4 u : TEXCOORD0; half4 c : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 p : SV_POSITION; float4 u : TEXCOORD0; half4 c : COLOR; float3 ws : TEXCOORD1; UNITY_VERTEX_OUTPUT_STEREO };
@@ -44,7 +44,7 @@ Shader "Misforged/Surge"
                     Under(sum, c, soft * lerp(thick, .86, gas) * max(flow, hard));
                 }
                 [branch] if (_Kind.w > .05) { float tick = floor(t * 15) + seed * 7; half a = N(p * .24 + tick * float2(.137, .311)), b = N(p * .50 - tick * float2(.271, .173) + a * .08), arc = smoothstep(.11, .015, abs(a)) + smoothstep(.07, .01, abs(b)) * .6, halo = smoothstep(.6, 0, abs(a)); half k = ends * sides * smoothstep(1, .3, length(p)) * (1 - gone) * _Kind.w; glow += (_Core.rgb * 3 * arc + _Edge.rgb * (.9 * halo + arc)) * k; Under(sum, _Edge.rgb * .5, halo * k * .30); }
-                glow += lerp(_Edge.rgb, _Core.rgb, .5) * young * exp(-dot(p, p) * 3.2) * .35; half k = i.c.g * smoothstep(-.02, .42, i.ws.y + n * .12); return half4((Finish(sum.rgb / max(sum.a, .002)) * sum.a + Finish(glow) * (1 - sum.a * .6)) * k, sum.a * k);
+                glow += lerp(_Edge.rgb, _Core.rgb, .5) * young * exp(-dot(p, p) * 3.2) * .35; half k = i.c.g * _Fade * smoothstep(-.02, .42, i.ws.y + n * .12); return half4((Finish(sum.rgb / max(sum.a, .002)) * sum.a + Finish(glow) * (1 - sum.a * .6)) * k, sum.a * k);
             }
             ENDHLSL
         }

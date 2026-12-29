@@ -174,13 +174,13 @@ public class Garment : MonoBehaviour
     {
         var P = from.vertices; var B = from.boneWeights; var tri = from.triangles; var bind = new List<Matrix4x4>(from.bindposes); var sheets = new List<Sheet>(); var p = new List<Vector3>(); var q = new List<Quaternion>(); var room = new List<float>(); var back = to.inverse;
         int Bone(string n) => System.Array.FindIndex(bones, t => t.name == n || t.name.EndsWith(":" + n) || t.name.EndsWith("_" + n));
-        var solid = Solid.Select(s => (a: Bone(s.a), b: Bone(s.b), s.r)).Where(s => s.a >= 0 && s.b >= 0).ToArray(); var ends = solid.Select(s => (a: to.MultiplyPoint3x4(bind[s.a].inverse.GetColumn(3)), b: to.MultiplyPoint3x4(bind[s.b].inverse.GetColumn(3)), s.r)).ToArray();
+        bool wizard = from.name.StartsWith("Wizard"); var solid = Solid.Select(s => (a: Bone(s.a), b: Bone(s.b), s.r)).Where(s => s.a >= 0 && s.b >= 0).ToArray(); var ends = solid.Select(s => (a: to.MultiplyPoint3x4(bind[s.a].inverse.GetColumn(3)), b: to.MultiplyPoint3x4(bind[s.b].inverse.GetColumn(3)), s.r)).ToArray();
         var spot = new Dictionary<Vector3Int, int>(); var id = new int[P.Length]; for (int i = 0; i < P.Length; i++) if (cloth[i] > 0) { var k = Vector3Int.RoundToInt(P[i] * 20000); if (!spot.TryGetValue(k, out int g)) spot[k] = g = spot.Count; id[i] = g; }
         var up = Enumerable.Range(0, spot.Count).ToArray(); int Root(int i) { while (up[i] != i) i = up[i] = up[up[i]]; return i; }
         for (int i = 0; i < tri.Length; i += 3) if (cloth[tri[i]] > 0) { up[Root(id[tri[i]])] = Root(id[tri[i + 1]]); up[Root(id[tri[i + 1]])] = Root(id[tri[i + 2]]); }
         foreach (var part in Enumerable.Range(0, P.Length).Where(i => cloth[i] > 0).GroupBy(i => Root(id[i])).ToArray())
         {
-            var pts = part.ToArray(); int bone = B[pts[0]].boneIndex0; var at = pts.Select(i => to.MultiplyPoint3x4(P[i])).ToArray(); float top = at.Max(a => a.y), high = top - at.Min(a => a.y); if (high < .1f) continue;
+            var pts = part.ToArray(); int bone = B[pts[0]].boneIndex0; var at = pts.Select(i => to.MultiplyPoint3x4(P[i])).ToArray(); float top = at.Max(a => a.y), high = top - at.Min(a => a.y); if (high < .1f || bones[bone].name is var on && (on.EndsWith("LowerLeg") || on.EndsWith("Foot") || on.EndsWith("Hand") || on.EndsWith("Head") || on.EndsWith("LowerArm") && !from.name.StartsWith("Wizard"))) continue;
             var mid = at.Aggregate(Vector3.zero, (a, b) => a + b) / at.Length; float xx = 0, zz = 0, xz = 0; foreach (var a in at) { var d = a - mid; xx += d.x * d.x; zz += d.z * d.z; xz += d.x * d.z; } float turn = .5f * Mathf.Atan2(2 * xz, xx - zz); var side = new Vector3(Mathf.Cos(turn), 0, Mathf.Sin(turn));
             var s = at.Select(a => Vector3.Dot(a - mid, side)).ToArray(); int R = Mathf.Clamp(Mathf.RoundToInt(high / .16f), 2, 5), cols = Mathf.Clamp(Mathf.RoundToInt((s.Max() - s.Min()) / .14f) + 1, 2, 5);
             var t = at.Select(a => Mathf.Clamp01(((top - a.y) / high - .07f) / .93f) * R).ToArray(); var lo = new float[R + 1]; var hi = new float[R + 1];
@@ -190,7 +190,7 @@ public class Garment : MonoBehaviour
             for (int i = 0; i <= R; i++) for (int j = 0; j < cols; j++)
                 {
                     var sum = Vector3.zero; float all = 0; for (int k = 0; k < at.Length; k++) { float d = (u[k] - j) * (u[k] - j) + (t[k] - i) * (t[k] - i) + .02f, w = 1 / (d * d * d); sum += at[k] * w; all += w; } sum /= all;
-                    p.Add(local.MultiplyPoint3x4(sum)); foreach (var c in ends) room.Add(Mathf.Min(c.r, (sum - Nearest(sum, c.a, c.b)).magnitude * .94f));
+                    p.Add(local.MultiplyPoint3x4(sum)); foreach (var c in ends) room.Add(wizard ? (sum - Nearest(sum, c.a, c.b)).magnitude < .45f ? (sum - Nearest(sum, c.a, c.b)).magnitude * 1.01f : c.r : Mathf.Min(c.r, (sum - Nearest(sum, c.a, c.b)).magnitude * .94f));
                 }
             var grid = p.ToArray(); int bones0 = bind.Count - cols; for (int i = 0; i <= R; i++) for (int j = 0; j < cols; j++) { if (i == 0) { q.Add(Quaternion.identity); continue; } var (down, across) = Around(grid, sheet, i, j); var r = Frame(down, across, Quaternion.identity); q.Add(r); bind.Add(Matrix4x4.TRS(grid[sheet.first + i * cols + j], r, Vector3.one).inverse * bind[bone]); }
             for (int k = 0; k < pts.Length; k++)
@@ -199,7 +199,12 @@ public class Garment : MonoBehaviour
                 many = 0; Give(To(i, j), (1 - f) * (1 - g)); Give(To(i, j + 1), (1 - f) * g); Give(To(i + 1, j), f * (1 - g)); Give(To(i + 1, j + 1), f * g); B[pts[k]] = Settled();
             }
         }
-        var m = Instantiate(from); m.name = from.name; m.bindposes = bind.ToArray(); m.boneWeights = B; return new Weave { mesh = m, sheets = sheets.ToArray(), p = p.ToArray(), q = q.ToArray(), room = room.ToArray(), a = solid.Select(s => s.a).ToArray(), b = solid.Select(s => s.b).ToArray() };
+        if (!wizard && sheets.Any(s => bones[s.anchor].name.EndsWith("Hips"))) for (int side = 0; side < 2; side++)
+        {
+            int leg = Bone(side == 0 ? "RightUpperLeg" : "LeftUpperLeg"), shin = Bone(side == 0 ? "RightLowerLeg" : "LeftLowerLeg"); if (leg < 0 || shin < 0) continue; Vector3 a = bind[leg].inverse.GetColumn(3), b = bind[shin].inverse.GetColumn(3), line = b - a;
+            for (int i = 0; i < P.Length; i++) if (cloth[i] == 0 && B[i].boneIndex0 == leg) { float t = Vector3.Dot(P[i] - a, line) / line.sqrMagnitude; var on = a + line * t; P[i] = on + (P[i] - on) * Mathf.Lerp(.66f, 1, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.50f, .82f, t))); }
+        }
+        var m = Instantiate(from); m.name = from.name; m.vertices = P; m.bindposes = bind.ToArray(); m.boneWeights = B; return new Weave { mesh = m, sheets = sheets.ToArray(), p = p.ToArray(), q = q.ToArray(), room = room.ToArray(), a = solid.Select(s => s.a).ToArray(), b = solid.Select(s => s.b).ToArray() };
     }
 
     Weave weave; Transform[] strand, frame; Vector3[] x, v, old, goal, was, face, a0, a1, b0, b1; float[] drop, wide, reach; float wait, floor; bool hung; Vector3 stood; Enemy foe;
@@ -225,7 +230,7 @@ public class Garment : MonoBehaviour
         for (int c = 0; c < a1.Length; c++) { a1[c] = frame[weave.a[c]].position; b1[c] = frame[weave.b[c]].position; }
         foreach (var s in weave.sheets)
         {
-            var at = frame[s.anchor]; var to = at.localToWorldMatrix; var level = Quaternion.FromToRotation(at.rotation * s.up, Vector3.up);
+            var at = frame[s.anchor]; var to = at.localToWorldMatrix; var level = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(at.rotation * s.up, Vector3.up), Mathf.Clamp01((Vector3.Dot(at.rotation * s.up, Vector3.up) - .3f) / .4f));
             for (int k = s.first, end = s.first + s.rows * s.cols; k < end; k++) { var g = to.MultiplyPoint3x4(weave.p[k]); int top = s.first + (k - s.first) % s.cols; goal[k] = k == top ? g : goal[top] + level * (g - goal[top]); }
         }
     }
@@ -248,12 +253,12 @@ public class Garment : MonoBehaviour
         var wind = Wind(transform.position); float size = transform.lossyScale.y, time = Time.time; int caps = a1.Length;
         foreach (var s in weave.sheets)
         {
-            int c = s.cols, first = s.first, body = first + c, end = first + s.rows * c; float hold = Mathf.Clamp01((Vector3.Dot(frame[s.anchor].rotation * s.up, Vector3.up) - .3f) / .4f);
+            int c = s.cols, first = s.first, body = first + c, end = first + s.rows * c; float tip = Vector3.Dot(frame[s.anchor].rotation * s.up, Vector3.up), hold = Mathf.Clamp01((tip - .3f) / .4f), flat = Mathf.Clamp01(1 - tip * tip * (tip < 0 ? 5 : 1.5f)), pull = hold + (1 - hold) * 4 * flat, fall = (1 - hold) * (1 - .7f * flat);
             for (int k = first; k < body; k++) x[k] = Vector3.Lerp(was[k], goal[k], part);
             for (int k = body; k < end; k++)
             {
                 var u = v[k]; float f = Vector3.Dot(wind * (1 + .4f * Mathf.Sin(time * 5.1f + k * 1.7f)) - u, face[k]); u += face[k] * (f * Mathf.Min(Drag * Mathf.Abs(f) * h, .5f));
-                u += (Vector3.Lerp(was[k], goal[k], part) - x[k]) * (G / reach[k] * hold * h); u.y -= G * (1 - hold) * h; u = Vector3.ClampMagnitude(u * (1 - 1.8f * h), 9); old[k] = x[k]; x[k] += u * h;
+                u += (Vector3.Lerp(was[k], goal[k], part) - x[k]) * (G / reach[k] * pull * h); u.y -= G * fall * h; u = Vector3.ClampMagnitude(u * (1 - 1.8f * h), 9); old[k] = x[k]; x[k] += u * h;
             }
             for (int pass = 0; pass < 3; pass++) for (int k = body; k < end; k++)
                 {
