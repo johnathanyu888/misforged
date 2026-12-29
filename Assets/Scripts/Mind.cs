@@ -15,7 +15,7 @@ public partial class Enemy
     };
     Style mind; float sawFor, sawAt = -9, restless, dodgedAt = -9, wary; bool answered, feints, quick, riposte; int chains; Vector3 hop, guardWay;
     float Skill => Mathf.Clamp(.70f + .06f * (rounds ? rounds.round : 4), .7f, 1.15f);
-    float Full => kind.health;
+    float Full => whole;
 
     void Sense(float dt)
     {

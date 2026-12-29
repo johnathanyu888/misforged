@@ -54,8 +54,9 @@ public class SwordData
 {
     public const int U = 110, V = 62; public const float Cell = .01f, Thinnest = .0011f, Blunt = .014f; public const int Rings = 16, Sides = 10;
     public float[] metal = new float[U * V]; public float[] mix = new float[4]; public int wood, guard, element = -1, crystal = -1; public float[] rings; public float length = .22f, join = .7f; public Vector2[] rune; public Color glow = new(1, .6f, .25f); public string name = "Sword"; public bool starter, stone;
-    public float blows, worn; public int dips = 1; [System.NonSerialized] public float thisHeat;
-    public float Tough => (50 + blows * 1.5f + (dips - 1) * 30) * Average(m => m.hard) * Bond;
+    public float blows, worn, brittle; public int dips = 1; public const int Tempers = 5; public const float Brittle = .35f; public int Tempered => Mathf.Clamp(dips - 1, 0, Tempers); [System.NonSerialized] public float thisHeat;
+    public float Tough => (50 + blows * 1.5f + Tempered * 30) * Average(m => m.hard) * Bond * (1 - brittle);
+    public void Temper() { dips++; brittle = Mathf.Max(0, brittle - .15f); worn = Mathf.Max(0, worn - Tough * .35f); }
     public float Bond => Mathf.Lerp(.7f, 1.4f, Mathf.InverseLerp(.5f, 1, join));
     public float Left => Mathf.Clamp01(1 - worn / Tough);
     public void Blow(float force) { thisHeat++; if (stone) return; blows += force * Mathf.Min(1, 40 / Mathf.Max(thisHeat, 1) * .5f + .5f) * (thisHeat > 40 ? .3f : 1); worn = Mathf.Max(0, worn - force * 4); }

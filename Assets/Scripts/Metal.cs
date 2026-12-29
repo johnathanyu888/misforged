@@ -51,7 +51,7 @@ public class Metal
     public float Hammer(Vector3 p, float force, float radius = .042f)
     {
         if (heat < .2f) return 0; var s = Spot(p); float r = radius / Cell, moved = 0, mean = 0; int n = 0; var lean = Vector2.zero; for (int u = Mathf.Max(1, (int)(s.x - r)); u <= Mathf.Min(U - 2, s.x + r + 1); u++) for (int v = Mathf.Max(1, (int)(s.y - r)); v <= Mathf.Min(V - 2, s.y + r + 1); v++) if ((new Vector2(u, v) - s).magnitude <= r && T[u * V + v] > 0) { mean += T[u * V + v]; lean += (new Vector2(u, v) - s) * T[u * V + v]; n++; }
-        if (n == 0) return 0; lean /= mean * r; mean /= n; if (lean.magnitude > Tuning.HammerPack) return Pack(s, r, lean.normalized, Mathf.Clamp01(force * Soft(.55f))) * Cell * Cell; float to = Mathf.Max(.0032f, mean * (1 - .45f * Mathf.Clamp01(force * Soft(.55f))));
+        if (n == 0) return 0; lean /= mean * r; mean /= n; if (lean.magnitude > Tuning.HammerPack) return Pack(s, r, lean.normalized, Mathf.Clamp01(force * Soft(.55f))) * Cell * Cell; float hard = Mathf.Clamp01(force * Soft(.55f)), to = Mathf.Max(.0032f, mean * (1 - .64f * hard)); if (!data.stone) data.brittle = Mathf.Min(SwordData.Brittle, data.brittle + .022f * hard);
         for (int u = Mathf.Max(1, (int)(s.x - r)); u <= Mathf.Min(U - 2, s.x + r + 1); u++) for (int v = Mathf.Max(1, (int)(s.y - r)); v <= Mathf.Min(V - 2, s.y + r + 1); v++) { float d = (new Vector2(u, v) - s).magnitude; int i = u * V + v; float bowl = to * (1 + .25f * d * d / (r * r)); if (d > r || T[i] <= bowl) continue; float e = (T[i] - bowl) * Mathf.Clamp01((r - d) * .8f + .35f); T[i] -= e; moved += e; }
         if (moved > 0) { Ring(s, r * .8f, r + 1.6f, Vector2.zero, moved); Even(s, r + 3); changed = true; } return moved * Cell * Cell;
     }

@@ -12,7 +12,7 @@ public class World : MonoBehaviour
     Vector4 now; float magic, lit, wantMagic, wantLit, surge = -1; Mesh motes;
 
     static readonly Vector4[] Steps = { new(0, 0, 0, 1), new(.05f, 0, 0, 1.1f), new(.08f, .05f, .02f, 1.15f), new(.11f, .10f, .04f, 1.15f), new(.14f, .14f, .06f, 1.2f), new(.18f, .20f, .08f, 1.2f), new(.22f, .25f, .10f, 1.25f), new(.28f, .40f, .16f, 1.25f), new(1, 1, 1, 1.3f) };
-    static readonly float[] Levels = { 0, .20f, .34f, .48f, .62f, .76f, .90f, 1.05f, .85f };
+    static readonly float[] Levels = { .10f, .20f, .34f, .48f, .62f, .76f, .90f, 1.05f, .85f };
     public static readonly string[] Wakes = { "", "The forge chimney glows again", "The lanterns on the walls are lit", "Windows light up in the village", "The bell tower wakes", "Watch fires burn along the hills", "The castle windows shine", "The river catches the light", "The sun rises" };
     public float Level => magic;
     public void Woken(int beaten, bool burst = false) { int n = Mathf.Clamp(beaten, 0, 8); var s = Steps[n]; (courtyard, valley, sky, fire) = (s.x, s.y, s.z, s.w); wantMagic = Levels[n]; wantLit = n; if (burst) surge = 0; else { magic = wantMagic; lit = wantLit; } }
@@ -25,7 +25,13 @@ public class World : MonoBehaviour
     {
         float dt = Time.deltaTime; now = Application.isPlaying ? Vector4.MoveTowards(now, Target, dt / fadeSeconds) : Target; Shader.SetGlobalVector(Wake, now); if (!Application.isPlaying) return;
         float reach = 0, strong = 0; if (surge >= 0) { surge += dt; reach = 7 * surge + 9 * surge * surge; strong = Mathf.Clamp01(surge * 6) * Mathf.Clamp01((9 - surge) / 3); if (surge > 9) surge = -1; }
-        magic = Mathf.MoveTowards(magic, wantMagic, dt * .10f); lit = Mathf.MoveTowards(lit, wantLit, dt * .30f); Shader.SetGlobalVector(Magic, new(magic, reach, strong, lit));
+        magic = Mathf.MoveTowards(magic, wantMagic, dt * .10f); lit = Mathf.MoveTowards(lit, wantLit, dt * .30f); Embers(dt); Shader.SetGlobalVector(Magic, new(magic, reach, strong, lit));
+    }
+
+    static readonly (Vector3 at, float wide, float rate)[] Hearths = { (new(4.14f, 1.75f, 6.13f), .22f, 9), (new(-4.14f, 1.75f, 6.13f), .22f, 9), (new(5.63f, 1.75f, -4.16f), .22f, 9), (new(-5.63f, 1.75f, -4.16f), .22f, 9), (new(9.7f, 1.45f, 0), .55f, 22) };
+    void Embers(float dt)
+    {
+        if (Effects.Now is not { } fx || !Camera.main) return; var eye = Camera.main.transform.position; foreach (var (at, wide, rate) in Hearths) { if ((at - eye).sqrMagnitude > 196) continue; for (float k = dt * rate * now.w; k > Random.value; k--) fx.Spark(at + new Vector3(Random.Range(-.3f, .3f) * wide, Random.Range(0, .3f), Random.Range(-1f, 1) * wide), new Vector3(Random.Range(-.35f, .15f) - (wide > .3f ? .35f : 0), Random.Range(.7f, 1.7f), Random.Range(-.25f, .25f)), new Color(3.2f, 1.15f, .22f), Random.Range(.9f, 2.0f), Random.Range(.010f, .020f)); }
     }
 
     void Motes()

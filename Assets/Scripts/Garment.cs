@@ -22,6 +22,10 @@ public class Garment : MonoBehaviour
         hilts.Clear(); tips.Clear(); return off;
     }
 
+    bool Touched()
+    {
+        if (cloth == null || System.Array.IndexOf(cloth, (byte)1) < 0) return false; if (weave == null) return true; float wide = .22f * transform.lossyScale.y; for (int k = 0; k < x.Length; k++) for (int i = 0; i < tips.Count; i++) if ((x[k] - Nearest(x[k], hilts[i], tips[i])).sqrMagnitude < wide * wide) return true; return false;
+    }
     bool Near() { var b = skin.bounds; b.Expand(.3f); for (int i = 0; i < tips.Count; i++) if (b.Contains(tips[i]) || b.Contains(hilts[i]) || b.IntersectRay(new Ray(hilts[i], tips[i] - hilts[i]), out float d) && d < (tips[i] - hilts[i]).magnitude) return true; return false; }
 
     struct Point { public Vector3 p, n, w, wn; public Vector4 t; public Vector2 uv; public Color c; public BoneWeight b; }
@@ -29,7 +33,7 @@ public class Garment : MonoBehaviour
     void Cut(List<Scrap> off)
     {
         Own();
-        if (own.vertexCount > start + MaxExtra) return;
+        if (own.vertexCount > start + MaxExtra || !Touched()) return;
         skin.BakeMesh(posed, true); var to = skin.transform.localToWorldMatrix;
         Vector3[] P = own.vertices, N = own.normals, W = posed.vertices, WN = posed.normals; var T = own.tangents; var U = own.uv; var C = own.colors; var B = own.boneWeights; int[] tri = own.GetTriangles(0), glow = own.subMeshCount > 1 ? own.GetTriangles(1) : null;
         var v = new List<Point>(P.Length + 256);
@@ -102,14 +106,17 @@ public class Garment : MonoBehaviour
         own.triangles = new int[0]; own.vertices = P; own.normals = N; own.tangents = T; own.uv = U; own.colors = C; own.boneWeights = B; own.subMeshCount = glow == null ? 1 : 2; own.SetTriangles(body, 0); if (glow != null) own.SetTriangles(glow as int[] ?? glow.ToArray(), 1); skin.sharedMesh = own;
     }
 
-    public (Vector3[] p, Vector3[] n, int[] t) Posed() { Own(); if (skin.sharedMesh != own) skin.sharedMesh = own; skin.BakeMesh(posed, true); var to = skin.transform.localToWorldMatrix; return (posed.vertices.Select(q => to.MultiplyPoint3x4(q)).ToArray(), posed.normals.Select(q => to.MultiplyVector(q).normalized).ToArray(), own.GetTriangles(0)); }
+    public (Vector3[] p, Vector3[] n, int[] t) Posed()
+    {
+        Own(); if (skin.sharedMesh != own) skin.sharedMesh = own; skin.BakeMesh(posed, true); var to = skin.transform.localToWorldMatrix; var p = posed.vertices; var n = posed.normals; for (int i = 0; i < p.Length; i++) { p[i] = to.MultiplyPoint3x4(p[i]); n[i] = to.MultiplyVector(n[i]).normalized; } return (p, n, own.GetTriangles(0));
+    }
 
     public Mesh Sever(HashSet<Transform> limb, Vector3 at, Vector3 n, Material hot, out Vector3 mid)
     {
-        mid = at; var (W, WN, tri) = Posed(); Vector3[] P = own.vertices, N = own.normals; var T = own.tangents; var U = own.uv; var C = own.colors; var B = own.boneWeights; int[] old = own.subMeshCount > 1 ? own.GetTriangles(1) : new int[0]; var bones = skin.bones; var on = bones.Select(limb.Contains).ToArray(); if (C.Length == 0) C = Enumerable.Repeat(Color.white, P.Length).ToArray();
-        var v = new List<Point>(P.Length + 400); for (int i = 0; i < P.Length; i++) v.Add(new Point { p = P[i], n = N[i], t = T[i], uv = U[i], c = C[i], b = B[i], w = W[i], wn = WN[i] }); bool In(int i) => on[v[i].b.boneIndex0]; float Side(int i) => Vector3.Dot(v[i].w - at, n);
+        mid = at; var (W, WN, tri) = Posed(); Vector3[] P = own.vertices, N = own.normals; var T = own.tangents; var U = own.uv; var C = own.colors; var B = own.boneWeights; int[] old = own.subMeshCount > 1 ? own.GetTriangles(1) : new int[0]; var bones = skin.bones; var on = System.Array.ConvertAll(bones, limb.Contains); if (C.Length == 0) C = Enumerable.Repeat(Color.white, P.Length).ToArray();
+        int had = P.Length; var v = new List<Point>(400); Point V(int i) => i >= had ? v[i - had] : new Point { p = P[i], n = N[i], t = T[i], uv = U[i], c = C[i], b = B[i], w = W[i], wn = WN[i] }; Vector3 At(int i) => i >= had ? v[i - had].w : W[i]; var sides = new float[P.Length]; for (int i = 0; i < sides.Length; i++) sides[i] = Vector3.Dot(W[i] - at, n); bool In(int i) => on[B[i].boneIndex0]; float Side(int i) => sides[i];
         List<int> stay = new(), fall = new(), stayCap = new(), fallCap = new(); var made = new Dictionary<(int, int), int>(); var rim = new List<(int a, int b)>();
-        int New(int a, int b) { var key = a < b ? (a, b) : (b, a); if (made.TryGetValue(key, out int i)) return i; Point x = v[key.Item1], y = v[key.Item2]; float s = Side(key.Item1), t = s / (s - Side(key.Item2)); i = v.Count; made[key] = i; tag.Add(tag[key.Item1] > 0 ? (byte)1 : (byte)0); v.Add(new Point { p = Vector3.Lerp(x.p, y.p, t), n = Vector3.Lerp(x.n, y.n, t).normalized, w = Vector3.Lerp(x.w, y.w, t), wn = Vector3.Lerp(x.wn, y.wn, t).normalized, t = x.t, uv = Vector2.Lerp(x.uv, y.uv, t), c = Singe(Color.Lerp(x.c, y.c, t), .2f), b = tag[key.Item1] > 0 ? Mix(x.b, y.b, t) : x.b }); return i; }
+        int New(int a, int b) { var key = a < b ? (a, b) : (b, a); if (made.TryGetValue(key, out int i)) return i; Point x = V(key.Item1), y = V(key.Item2); float s = Side(key.Item1), t = s / (s - Side(key.Item2)); i = had + v.Count; made[key] = i; tag.Add(tag[key.Item1] > 0 ? (byte)1 : (byte)0); v.Add(new Point { p = Vector3.Lerp(x.p, y.p, t), n = Vector3.Lerp(x.n, y.n, t).normalized, w = Vector3.Lerp(x.w, y.w, t), wn = Vector3.Lerp(x.wn, y.wn, t).normalized, t = x.t, uv = Vector2.Lerp(x.uv, y.uv, t), c = Singe(Color.Lerp(x.c, y.c, t), .2f), b = tag[key.Item1] > 0 ? Mix(x.b, y.b, t) : x.b }); return i; }
         void Sort(int[] from, List<int> keep, List<int> off, bool edge)
         {
             for (int i = 0; i < from.Length; i += 3)
@@ -121,28 +128,31 @@ public class Garment : MonoBehaviour
         }
         Sort(tri, stay, fall, true); Sort(old, stayCap, fallCap, false); if (fall.Count < 30) { tag.RemoveRange(P.Length, tag.Count - P.Length); return null; }
 
-        var spot = new Dictionary<Vector3Int, int>(); int Id(int i) { var k = Vector3Int.RoundToInt(v[i].w * 4000); if (!spot.TryGetValue(k, out int g)) spot[k] = g = spot.Count; return g; } var ends = rim.Select(e => (Id(e.a), Id(e.b))).ToArray(); var up = Enumerable.Range(0, spot.Count).ToArray(); int Root(int i) { while (up[i] != i) i = up[i] = up[up[i]]; return i; } foreach (var (a, b) in ends) up[Root(a)] = Root(b);
+        var spot = new Dictionary<Vector3Int, int>(); int Id(int i) { var k = Vector3Int.RoundToInt(At(i) * 4000); if (!spot.TryGetValue(k, out int g)) spot[k] = g = spot.Count; return g; } var ends = rim.Select(e => (Id(e.a), Id(e.b))).ToArray(); var up = Enumerable.Range(0, spot.Count).ToArray(); int Root(int i) { while (up[i] != i) i = up[i] = up[up[i]]; return i; } foreach (var (a, b) in ends) up[Root(a)] = Root(b);
         Vector3 e1 = Vector3.Cross(n, Mathf.Abs(n.y) < .9f ? Vector3.up : Vector3.right).normalized, e2 = Vector3.Cross(n, e1), ln = skin.transform.InverseTransformDirection(n);
         foreach (var loop in Enumerable.Range(0, rim.Count).GroupBy(i => Root(ends[i].Item1)))
         {
-            var ids = loop.ToArray(); if (ids.Length < 3) continue; Vector3 cw = Vector3.zero, cp = Vector3.zero; foreach (int i in ids) { cw += (v[rim[i].a].w + v[rim[i].b].w) / (2 * ids.Length); cp += (v[rim[i].a].p + v[rim[i].b].p) / (2 * ids.Length); }
-            foreach (int i in ids) { var (a, b) = rim[i]; if (Vector3.Dot(Vector3.Cross(v[a].w - cw, v[b].w - cw), n) < 0) (a, b) = (b, a); int k = v.Count; foreach (var (p, w) in new[] { (cp, cw), (v[a].p, v[a].w), (v[b].p, v[b].w) }) { v.Add(new Point { p = p, w = w, n = ln, wn = n, t = new(1, 0, 0, 1), uv = Ember(w == cw ? 0 : 1, wet), c = Grain(Vector3.Dot(w - cw, e1), Vector3.Dot(w - cw, e2)), b = v[a].b }); tag.Add(0); } stayCap.AddRange(new[] { k, k + 1, k + 2 }); fallCap.AddRange(new[] { k, k + 2, k + 1 }); }
+            var ids = loop.ToArray(); if (ids.Length < 3) continue; Vector3 cw = Vector3.zero, cp = Vector3.zero; foreach (int i in ids) { cw += (At(rim[i].a) + At(rim[i].b)) / (2 * ids.Length); cp += (V(rim[i].a).p + V(rim[i].b).p) / (2 * ids.Length); }
+            foreach (int i in ids) { var (a, b) = rim[i]; if (Vector3.Dot(Vector3.Cross(At(a) - cw, At(b) - cw), n) < 0) (a, b) = (b, a); int k = had + v.Count; foreach (var (p, w) in new[] { (cp, cw), (V(a).p, At(a)), (V(b).p, At(b)) }) { v.Add(new Point { p = p, w = w, n = ln, wn = n, t = new(1, 0, 0, 1), uv = Ember(w == cw ? 0 : 1, wet), c = Grain(Vector3.Dot(w - cw, e1), Vector3.Dot(w - cw, e2)), b = V(a).b }); tag.Add(0); } stayCap.AddRange(new[] { k, k + 1, k + 2 }); fallCap.AddRange(new[] { k, k + 2, k + 1 }); }
         }
-        int m = v.Count; P = new Vector3[m]; N = new Vector3[m]; T = new Vector4[m]; U = new Vector2[m]; C = new Color[m]; B = new BoneWeight[m]; for (int i = 0; i < m; i++) { var q = v[i]; P[i] = q.p; N[i] = q.n; T[i] = q.t; U[i] = q.uv; C[i] = q.c; B[i] = q.b; }
-        Fill(P, N, T, U, C, B, stay, stayCap); if (skin.sharedMaterials.Length < 2) skin.sharedMaterials = new[] { skin.sharedMaterial, hot }; start = Mathf.Max(start, m - MaxExtra); return Piece(v, fall, fallCap, out mid);
+        var piece = Piece(had + v.Count, V, fall, fallCap, out mid); int m = had + v.Count; System.Array.Resize(ref P, m); System.Array.Resize(ref N, m); System.Array.Resize(ref T, m); System.Array.Resize(ref U, m); System.Array.Resize(ref C, m); System.Array.Resize(ref B, m); for (int i = had; i < m; i++) { var q = v[i - had]; P[i] = q.p; N[i] = q.n; T[i] = q.t; U[i] = q.uv; C[i] = q.c; B[i] = q.b; }
+        Fill(P, N, T, U, C, B, stay, stayCap); if (skin.sharedMaterials.Length < 2) skin.sharedMaterials = new[] { skin.sharedMaterial, hot }; start = Mathf.Max(start, m - MaxExtra); return piece;
     }
 
-    static Mesh Piece(List<Point> v, List<int> tri, List<int> caps, out Vector3 mid)
+    static int[] places = new int[0]; static readonly List<Vector3> pp = new(), pn = new(); static readonly List<Vector4> pt = new(); static readonly List<Vector2> pu = new(); static readonly List<Color> pc = new();
+    static Mesh Gather(int count, List<int> tri, List<int> caps, System.Func<int, Vector3> at, System.Action<int> put, out Vector3 mid)
     {
-        var map = new Dictionary<int, int>(); var q = new List<Point>(); List<int> Pack(List<int> t) => t.ConvertAll(i => { if (!map.TryGetValue(i, out int k)) { map[i] = k = q.Count; q.Add(v[i]); } return k; }); List<int> s = Pack(tri), c = Pack(caps); var box = new Bounds(q[0].w, Vector3.zero); foreach (var x in q) box.Encapsulate(x.w); var o = mid = box.center;
-        var m = new Mesh { name = "Limb", subMeshCount = 2 }; m.SetVertices(q.ConvertAll(x => x.w - o)); m.SetNormals(q.ConvertAll(x => x.wn)); m.SetTangents(q.ConvertAll(x => x.t)); m.SetUVs(0, q.ConvertAll(x => x.uv)); m.SetColors(q.ConvertAll(x => x.c)); m.SetTriangles(s, 0); m.SetTriangles(c, 1); return m;
+        if (places.Length < count) places = new int[count + 2048]; System.Array.Clear(places, 0, count); pp.Clear(); pn.Clear(); pt.Clear(); pu.Clear(); pc.Clear(); var lo = Vector3.one * 1e9f; var hi = -lo; int used = 0;
+        void Pack(List<int> t) { for (int i = 0; i < t.Count; i++) { int k = t[i]; if (places[k] == 0) { places[k] = ++used; var w = at(k); lo = Vector3.Min(lo, w); hi = Vector3.Max(hi, w); put(k); } t[i] = places[k] - 1; } } Pack(tri); Pack(caps); mid = (lo + hi) / 2; for (int i = 0; i < pp.Count; i++) pp[i] -= mid;
+        var m = new Mesh { name = "Limb", subMeshCount = 2 }; if (used > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32; m.SetVertices(pp); m.SetNormals(pn); m.SetTangents(pt); m.SetUVs(0, pu); m.SetColors(pc); m.SetTriangles(tri, 0); m.SetTriangles(caps, 1); return m;
     }
+    static Mesh Piece(int count, System.Func<int, Point> v, List<int> tri, List<int> caps, out Vector3 mid) => Gather(count, tri, caps, i => v(i).w, i => { var q = v(i); pp.Add(q.w); pn.Add(q.wn); pt.Add(q.t); pu.Add(q.uv); pc.Add(q.c); }, out mid);
 
     public IEnumerable<(Mesh mesh, Vector3 mid)> Shatter(System.Func<Transform, int> group)
     {
-        var (W, WN, tri) = Posed(); var T = own.tangents; var U = own.uv; var C = own.colors; var B = own.boneWeights; if (C.Length == 0) C = Enumerable.Repeat(Color.white, W.Length).ToArray(); var g = skin.bones.Select(group).ToArray(); int[] caps = own.subMeshCount > 1 ? own.GetTriangles(1) : new int[0];
-        var v = new List<Point>(W.Length); for (int i = 0; i < W.Length; i++) v.Add(new Point { w = W[i], wn = WN[i], t = T[i], uv = U[i], c = C[i] }); var parts = new Dictionary<int, (List<int> t, List<int> c)>(); void Share(int[] from, bool cap) { for (int i = 0; i < from.Length; i += 3) { int k = g[B[from[i]].boneIndex0]; if (!parts.TryGetValue(k, out var p)) parts[k] = p = (new(), new()); var to = cap ? p.c : p.t; to.Add(from[i]); to.Add(from[i + 1]); to.Add(from[i + 2]); } } Share(tri, false); Share(caps, true);
-        skin.enabled = false; foreach (var (t, c) in parts.Values) if (t.Count > 30) { var m = Piece(v, t, c, out var mid); yield return (m, mid); }
+        var (W, WN, tri) = Posed(); var T = own.tangents; var U = own.uv; var C = own.colors; var B = own.boneWeights; bool plain = C.Length == 0; var bones = skin.bones; var g = new int[bones.Length]; for (int i = 0; i < g.Length; i++) g[i] = group(bones[i]); int[] caps = own.subMeshCount > 1 ? own.GetTriangles(1) : new int[0];
+        var parts = new Dictionary<int, (List<int> t, List<int> c)>(); void Share(int[] from, bool cap) { for (int i = 0; i < from.Length; i += 3) { int k = g[B[from[i]].boneIndex0]; if (!parts.TryGetValue(k, out var p)) parts[k] = p = (new(from.Length / 3), new()); var to = cap ? p.c : p.t; to.Add(from[i]); to.Add(from[i + 1]); to.Add(from[i + 2]); } } Share(tri, false); Share(caps, true);
+        skin.enabled = false; foreach (var (t, c) in parts.Values) if (t.Count > 30) { var m = Gather(W.Length, t, c, i => W[i], i => { pp.Add(W[i]); pn.Add(WN[i]); pt.Add(T[i]); pu.Add(U[i]); pc.Add(plain ? Color.white : C[i]); }, out var mid); yield return (m, mid); }
     }
 
     public static Vector2 Ember(float rim, bool wet = false) => new(2 + rim + (wet ? 4 : 0), Time.time);
@@ -237,11 +247,12 @@ public class Garment : MonoBehaviour
     void Still() { System.Array.Copy(goal, x, x.Length); System.Array.Clear(v, 0, v.Length); Keep(); }
     void Keep() { System.Array.Copy(goal, was, was.Length); System.Array.Copy(a1, a0, a0.Length); System.Array.Copy(b1, b0, b0.Length); stood = transform.position; }
 
+    static int live, turns; int turnOf; public static int Live => live; void OnEnable() { live++; turnOf = turns++; } void OnDisable() => live--;
     void LateUpdate()
     {
         if (!hung) Hang(); if (weave == null || !skin.enabled || foe && foe.frozen > 0) return;
-        wait += Time.deltaTime; if (wait < .002f) return; float dt = Mathf.Min(wait, .05f); wait = 0; if (transform.up.y > .98f) floor = transform.position.y;
-        Aim(); if ((transform.position - stood).sqrMagnitude > 1) Still(); else { int steps = Mathf.Clamp(Mathf.CeilToInt(dt * 120), 1, 5); for (int i = 1; i <= steps; i++) Swing(dt / steps, (float)i / steps); Keep(); }
+        wait += Time.deltaTime; if (wait < .002f || Live > 3 && (Time.frameCount + turnOf) % (Live > 5 ? 3 : 2) != 0) return; float dt = Mathf.Min(wait, .05f); wait = 0; if (transform.up.y > .98f) floor = transform.position.y;
+        Aim(); if ((transform.position - stood).sqrMagnitude > 1) Still(); else { int steps = Mathf.Clamp(Mathf.CeilToInt(dt * (Live > 2 ? 60 : 120)), 1, 5); for (int i = 1; i <= steps; i++) Swing(dt / steps, (float)i / steps); Keep(); }
         foreach (var s in weave.sheets) for (int i = 1; i < s.rows; i++) for (int j = 0; j < s.cols; j++) { int k = s.first + i * s.cols + j; var (down, across) = Around(x, s, i, j); var r = Frame(down, across, strand[k].rotation); face[k] = r * Vector3.up; strand[k].SetPositionAndRotation(x[k], r); }
     }
 

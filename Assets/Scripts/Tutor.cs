@@ -19,7 +19,7 @@ public class Tutor : MonoBehaviour
         aheads = Ahead; string K(Act a) => Binds.Name(a); string grab = K(Act.Grab);
         Do(0, "", "", "sword", "", Ahead, 1, null, Goal.Stone);
         Do(0, "The dark seals the smithy. Slash it open", "The dark seals the smithy. Hold the left button and drag to slash it open", "slice", "slash", Ahead);
-        Do(0, "A goblin is coming. Jog on the spot to run at it", "A goblin is coming. Run at it with W A S D", "", "jog", Him, 1, () => !foe || !foe.Alive || Far() < 2.6f || Vector3.ProjectOnPlane(player.transform.position - began, Vector3.up).magnitude > 3.5f);
+        Do(0, "A goblin is coming. Look at it and jog on the spot to run there", "A goblin is coming. Run at it with W A S D", "", "jog", Him, 1, () => !foe || !foe.Alive || Far() < 2.6f || Vector3.ProjectOnPlane(player.transform.position - began, Vector3.up).magnitude > 3.5f);
         Do(0, "Swing fast to cut it down", "Hold the left button and drag across it to cut it down", "", "slash", Him, 1, () => !foe || !foe.Alive);
         Do(0, "The goblin dropped ore. Enemies carry the metal you forge with. Pick it up", $"The goblin dropped ore. Point at it and press {grab}", "", "grab", () => ore ? ore.transform.position : Ahead(), 1, () => !ore || ore.by != null, Goal.None, () => ore);
         Do(0, "", "", "sword", "", Ahead, 1, null, Goal.New);

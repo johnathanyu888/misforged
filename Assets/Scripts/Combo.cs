@@ -5,7 +5,7 @@ public class Combo : MonoBehaviour
     const float Keeps = 4; static readonly int[] Steps = { 4, 8, 14 }; Game game; float left, struck = -9; public int Count { get; private set; } public int Tier { get; private set; } public float Power => 1 + .15f * Tier;
     public static Combo Make(Game g)
     {
-        var c = new GameObject("Combo").AddComponent<Combo>(); c.transform.SetParent(g.transform); c.game = g; g.player.sword.Struck += (hit, at, _) => { if (hit is Hit.Cut or Hit.Gash or Hit.Stab) c.Add(at); }; g.fists.Landed += (hit, at, _) => { if (hit != Hit.Clang) c.Add(at); }; g.rounds.Wounded += _ => c.Drop(); g.rounds.Began += _ => c.Drop(); return c;
+        var c = new GameObject("Combo").AddComponent<Combo>(); c.transform.SetParent(g.transform); c.game = g; g.player.sword.Struck += (hit, at, _) => { if (!g.player.sword.Dull && hit is Hit.Cut or Hit.Gash or Hit.Stab) c.Add(at); }; g.fists.Landed += (hit, at, _) => { if (hit != Hit.Clang) c.Add(at); }; g.rounds.Wounded += _ => c.Drop(); g.rounds.Began += _ => c.Drop(); return c;
     }
     void Add(Vector3 at)
     {

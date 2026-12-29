@@ -17,24 +17,6 @@ public static class Pad
     }
 }
 
-public class Mana : MonoBehaviour
-{
-    const float Long = .10f; Game game; Transform all; Material glass; float shown = 1; public bool Shown => all.gameObject.activeSelf; public float Level => shown;
-    public static Mana Make(Game g)
-    {
-        var m = new GameObject("Mana").AddComponent<Mana>(); m.transform.SetParent(g.transform); m.game = g; m.all = new GameObject("Bar").transform; m.all.SetParent(m.transform, false); m.glass = new Material(g.vialMat);
-        Transform Quad(string name, Material mat) { var o = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(o.GetComponent<Collider>()); o.name = name; o.transform.SetParent(m.all, false); var r = o.GetComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return o.transform; }
-        Quad("Vial", m.glass).localScale = new(Long * 1.25f, Long * 1.25f / 8, 1); Words.Make(m.all, new(0, .017f, 0), .013f, Style.Plain, .2f).Said = "Mana"; m.all.gameObject.SetActive(false); return m;
-    }
-    void LateUpdate()
-    {
-        var magic = game.magic; if (!magic.Busy && magic.other.Busy) magic = magic.other; var h = magic.By; var p = game.player; bool on = !p.paused && (game.rounds.Fighting && !(magic.main && game.player.Armed) || magic.Busy) && !h.held && h.glove && (!p.Hands || h.tracked); if (Shown != on) all.gameObject.SetActive(on); if (!on) return;
-        var wrist = h.glove.transform.position; var to = (wrist - p.Head).normalized; var side = Vector3.Cross(Vector3.up, to).normalized * (h.left ? -1 : 1); var at = wrist + side * .10f - to * .05f + Vector3.down * .02f; all.SetPositionAndRotation(at, Quaternion.LookRotation(p.Aiming));
-        shown = Mathf.MoveTowards(shown, magic.charge, Time.deltaTime * 1.5f); glass.SetFloat("_Level", shown); glass.SetFloat("_Low", magic.Low ? 1 : 0);
-    }
-    void OnDestroy() { Destroy(glass); }
-}
-
 public class Bar : MonoBehaviour
 {
     static readonly (string name, Act act)[] Keys = { ("Grab", Act.Grab), ("Stab", Act.Stab), ("Sheathe", Act.Sheathe), ("Hurl", Act.Hurl), ("Fire", Act.Fire), ("Wind", Act.Wind), ("Water", Act.Water), ("Stone", Act.Stone), ("Merge", Act.Combine), ("Throw", Act.Throw), ("Wave", Act.Wave), ("Imbue", Act.Smear), ("Rune", Act.Rune), ("Menu", Act.Menu), ("Turn left", Act.Menu), ("Look up", Act.Menu), ("Walk", Act.Forward), ("Look down", Act.Menu), ("Turn right", Act.Menu) };

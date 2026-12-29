@@ -33,6 +33,6 @@ Material:
     - _Sky: 0
     m_Colors:
     - _Move: {r: 0.35, g: 0.22, b: 0.01, a: 0.006}
-    - _Tint: {r: 0.42, g: 0.6, b: 0.88, a: 0.13}
+    - _Tint: {r: 0.42, g: 0.6, b: 0.88, a: 0.22}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

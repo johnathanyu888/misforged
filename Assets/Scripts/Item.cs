@@ -106,8 +106,9 @@ public class Item : MonoBehaviour
         if (flying > 0) { flying -= Time.deltaTime; float k = 1 - Mathf.Clamp01(flying / .16f); transform.SetPositionAndRotation(Vector3.Lerp(transform.position, p, k), Quaternion.Slerp(transform.rotation, q, k)); } else if (head > 0 && by != null) { var g = by.palm + by.kick; q = Swing(p, q, Time.deltaTime); if (by != null) transform.SetPositionAndRotation(g - q * Vector3.Scale(grip, transform.localScale), q); } else transform.SetPositionAndRotation(p, q);
         Feel(Time.deltaTime);
     }
+    float astray;
     void Idle()
     {
-        if (!own) return; if (!firm) Firm(true); if (!spared) Spare(); if (own.isKinematic) return; var p = transform.position; lost = p.x * p.x + p.z * p.z > 110 ? lost + Time.deltaTime : 0; if (p.y < -1 || lost > 2) Home();
+        if (!own) return; if (!firm) Firm(true); if (!spared) Spare(); if (own.isKinematic) return; var p = transform.position; astray = tool && p.y < .5f ? astray + Time.deltaTime : 0; if (astray > 2.5f) { astray = 0; Home(); return; } lost = p.x * p.x + p.z * p.z > 110 ? lost + Time.deltaTime : 0; if (p.y < -1 || lost > 2) Home();
     }
 }

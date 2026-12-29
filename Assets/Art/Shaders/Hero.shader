@@ -48,7 +48,7 @@ Shader "Misforged/Hero"
                 half high = saturate(i.ws.y * 0.95 + 0.05), feet = lerp(lerp(0.34, 1, high * (2 - high)), 1, _Stone), under = saturate(0.5 - 0.5 * n.y);
                 half3 moonC = C_MOON * (1 - w * 0.75), sunC = C_SUN * w, amb = lerp(C_AMB * 1.5, C_DAY, w) * (0.68 + 0.46 * n.y) * lerp(1, feet, 0.4 + 0.6 * under), warm = C_FIRE * (fires * 0.09 * under * (1.2 - 0.6 * high) + 0.04);
                 half3 soak = alb * flesh * 0.65; half lm = dot(n, MOON), ls = dot(n, SUN), lf = dot(n, f), nv = saturate(dot(n, v)), away = 1 - nv;
-                half3 c = (saturate((lm + soak) / (1 + soak)) * moonC + saturate((ls + soak) / (1 + soak)) * sunC) * 0.85 + amb + (saturate((lf + soak) / (1 + soak)) * fire + bowl) * C_FIRE + warm + CastLight(i.ws, n);
+                half3 c = (saturate((lm + soak) / (1 + soak)) * moonC + saturate((ls + soak) / (1 + soak)) * sunC) * 0.85 + amb + (saturate((lf + soak) / (1 + soak)) * fire + bowl) * C_FIRE + warm + CastLight(i.ws, n) + live * nv * lerp(half3(0.30, 0.36, 0.52), half3(0.34, 0.27, 0.22), w) * (0.35 + 0.65 * high);
                 c *= alb * ao * (1 - metal * 0.92) * lerp(lerp(half3(0.62, 0.50, 0.52), 1, ao), 1, metal);
                 c += alb * fuzz * ao * feet * (away * away * away * (amb * 1.8 + moonC * 0.22 * saturate(lm + 0.4) + sunC * 0.20 * saturate(ls + 0.4) + bowl * C_FIRE * 0.35) + saturate(-lm) * pow(saturate(dot(-v, MOON)), 3) * moonC * 0.5);
                 float rough = max(1 - gl, 0.16), a2 = saturate(rough * rough * rough * rough + grainy), sk = sqrt(a2) * 4 + 2; half fr = away * away * away * away * away;
@@ -61,7 +61,7 @@ Shader "Misforged/Hero"
                 c += f0 * glint * hide * lerp(0.30, 0.55, metal);
                 c *= lerp(feet, 1, 0.35);
                 half edge = smoothstep(0.52, 0.94, away) * live * ao * feet, moonlit = saturate(lm * 0.65 + 0.42);
-                c += edge * (half3(0.30, 0.37, 0.56) * (1 - w) + half3(0.52, 0.32, 0.20) * w) * moonlit * (0.30 + 0.35 * flesh + 0.70 * metal);
+                c += edge * (half3(0.30, 0.37, 0.56) * (1 - w) + half3(0.52, 0.32, 0.20) * w) * moonlit * (0.55 + 0.45 * flesh + 0.95 * metal) * (1 + 1.6 * Sqr(saturate(dot(-v, MOON_DISC))) * (1 - w)); c += edge * C_FIRE * bowl * (0.16 + 0.30 * metal);
                 if (!face) c *= 0.38;
                 half g = i.c.a; float flow = i.ws.y * 9 - _Time.y * 1.5 + sin(i.ws.x * 13 + _Time.y * 0.6) * 1.1; half beat = 0.80 + 0.26 * sin(flow) + 0.14 * sin(flow * 2.7 + i.ws.z * 11); half vein = 0.5; if (g > 0.02) vein = smoothstep(0.3, 0.75, Lumps((i.ws - v * 0.14) * 11)); half core = nv * nv * vein; half facet = 0.22 + 0.55 * saturate(dot(ng, half3(-0.3, 0.75, 0.55))) + 0.5 * pow(saturate(dot(ng, v)), 3);
                 c = lerp(c, c * 0.22 + (alb * alb * alb * (0.35 + 1.3 * vein) + alb * core * core * 0.35) * _Power * (1 + _MfMood.x * 0.7) * g * g * facet * beat, saturate(g * 3));

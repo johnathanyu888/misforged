@@ -16,8 +16,8 @@ Clear about 2 by 2 meters. You swing your arms and lean.
 
 | To do this | Do this |
 |---|---|
-| Move | Lean the way you want to go: forward, back or sideways. Lean further to go faster. A heavy sword slows you. It works while you hold things |
-| Or jog | Menu, Settings, Move by: jogging on the spot. You run where you look. Jog faster to run faster |
+| Move | Jog on the spot. You run where you look. Jog faster to run faster. A heavy sword slows you. It works while you hold things |
+| Or lean | Menu, Settings, Move by: leaning. Lean the way you want to go, further to go faster |
 | Stop | Stand straight |
 | Small steps, dodge, duck, bend | Just do it. A real step moves you exactly that far, and bending or crouching never moves you by itself |
 | Turn | Turn your body |
@@ -78,11 +78,11 @@ On a Quest, a small menu icon can show up when your left palm faces your face. T
 | Cancel | Close your hand, at any step |
 | Take a wizard's spell | Cut it: downward if their arm is raised, sideways if their arm is out to the side |
 
-**Mana:** between waves and in the lessons, magic is free. During a wave each spell takes mana. A blue bar by your wrist shows how much is left, and cutting enemies fills it again.
+**Mana:** between waves and in the lessons, magic is free. During a wave each spell takes mana. The blue bar at the top left of your view shows how much is left, and cutting enemies fills it again.
 
 Either hand can make magic, as long as it is empty, and each hand can hold its own spell.
 
-**Two elements side by side:** hold one in each hand and bring them together. Where they touch they react: fire and water make steam, for example. They only merge once they overlap by about two thirds.
+**Two elements side by side:** hold one in each hand and bring them together. Where they touch they react: fire and water make steam, for example. They merge once they overlap by a bit less than half.
 
 **Two-handed magic:** make the same sign with both hands and keep both signs up. One big element forms between them.
 
@@ -103,7 +103,7 @@ Either hand can make magic, as long as it is empty, and each hand can hold its o
 
 **Charged swing:** cock your wrist so the blade points behind you and hold it for about a second, until the blade glows and rings. The next swing cuts past the end of your blade. The world turns to ink while the cut is open; turn Flashes off in the menu to skip the black and white flash.
 
-**Element fists:** hold an element in one hand and touch it with your other fist. That fist burns, freezes or shocks for its next 8 hits, or 25 seconds.
+**Element fists:** hold an element in one hand and touch it with your other fist. That fist burns, freezes or shocks for its next 8 hits, or 25 seconds. The element sits over your knuckles. Open the hand and it is gone.
 
 <details>
 <summary>All the mixes (spoilers)</summary>
@@ -140,18 +140,25 @@ All the steps:
 
 1. Put ore in the box and let it melt in the fire.
 2. Take the box and tip it over the slab.
-3. Loosen your grip to open the tongs, put them around the metal and squeeze. Hold it still like that, and hammer with the other. The middle stretches it, the edges narrow it.
+3. Loosen your grip to open the tongs, put them around the metal and squeeze. Hold it still like that, and hammer with the other. The middle flattens it most but makes it a little brittle, the edges narrow it.
 4. If it goes stiff, lift it with the tongs and hold it in the fire. Never touch hot metal: your hand jerks away.
 5. Lift it with the tongs and push the whole blade under the water in the barrel.
-6. Wood lies on the floor by the table, with a label. Put it on the slab. Take it as it is, or slide the knife along it to carve it.
-7. The handle comes off the table bare. Hold it in one hand and one of the three crossguards in the other, close together, until the bar is full.
+6. A finished handle with a crossguard lies ready. To make your own, put wood on the slab and slide the knife along it.
+7. Your own handle comes off the table bare. Hold it in one hand and one of the three crossguards in the other, close together, until the bar is full.
 8. Do the same with the handle and the blade. Either hand can hold either part. Holding still makes a stronger bond.
 
+- **Make it tougher:** heat the blade in the fire, then push it under the water. Each round of fire and water adds toughness and takes away brittleness, up to five times.
 - **Keep an element for good:** push a crystal into the metal while it glows.
 - **Take a kept element off the blade:** close your free hand by the blade.
 - **Draw a rune:** in the smithy with your sword in hand, draw on the blade with the index finger of your free hand.
 
 ## Fighting
+
+At the top left of your view: the red bar is your health, the blue bar your mana, and the number is the round. The ring around it shows how many enemies are left. Your view turns red from the side you were hit on. Every enemy has a health bar over its head.
+
+Most enemies take three to five cuts. A fast, clean cut to the neck can still end some at once. You can cut them while they are down, and slice their bodies afterwards.
+
+Lost your sword? It comes back to your hip by itself after a few seconds.
 
 You can punch with either empty hand: make a fist and hit fast. Hits in a row without being hit build up damage. A parry opens the enemy up for a moment: hit then. From round 2, the last enemy of each round is a champion with an element of its own. Text tells you which element it is weak to.
 
@@ -161,7 +168,7 @@ Leaving the smithy, or poking "Fight" on the sign, starts the raid 5 seconds lat
 
 1. Does it start, and are both hands visible and in the right place?
 2. Is the floor at the right height?
-3. Does leaning (or jogging) move and stop you when you want it to? Does it ever start by accident?
+3. Does jogging (or leaning) move and stop you when you want it to? Does it ever start by accident?
 4. Does each of the four signs work 9 times out of 10? Does two-handed magic work?
 5. Holding an element, throwing it, merging two, and closing your hand: which ones fail? The menu shows the version number at the top, so please send that too.
 6. Drawing, swinging and throwing the sword: does it follow your hand?

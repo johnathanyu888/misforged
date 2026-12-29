@@ -13,7 +13,7 @@ public class Magic : MonoBehaviour
     readonly float[] coat = new float[16]; int coatMix; bool spreading; Effects.Ribbon[] tips = new Effects.Ribbon[5]; readonly Vector4[] casts = new Vector4[4], colors = new Vector4[4]; float flare;
     public float Covered { get { int n = 0; foreach (float c in coat) if (c > .5f) n++; return n / 16f; } }
 
-    public static Magic Make(Player player, Rounds rounds) { var a = One(player); a.sword.Cutting += a.Carried; a.sword.Struck += (hit, _, _) => { float k = a.sword.Data == null ? 1 : Stuff.Woods[a.sword.Data.wood].magic; if (hit is Hit.Cut or Hit.Gash or Hit.Stab) a.charge = Mathf.Min(1, a.charge + (hit == Hit.Cut ? .14f : .07f) * k); }; rounds.Cast += a.Foe; var b = a.other = One(player); b.main = a; b.transform.SetParent(a.transform); b.name = "Magic, sword hand"; a.duo = Duo.Make(a, player); return a; }
+    public static Magic Make(Player player, Rounds rounds) { var a = One(player); a.sword.Cutting += a.Carried; a.sword.Struck += (hit, _, _) => { float k = a.sword.Data == null ? 1 : Stuff.Woods[a.sword.Data.wood].magic; if (!a.sword.Dull && hit is Hit.Cut or Hit.Gash or Hit.Stab) a.charge = Mathf.Min(1, a.charge + (hit == Hit.Cut ? .14f : .07f) * k); }; rounds.Cast += a.Foe; var b = a.other = One(player); b.main = a; b.transform.SetParent(a.transform); b.name = "Magic, sword hand"; a.duo = Duo.Make(a, player); return a; }
     static Magic One(Player player)
     {
         var m = new GameObject("Magic").AddComponent<Magic>(); m.player = player; m.sword = player.sword; m.pot = Spell.Ball("Pot", 1, .1f); m.potLook = m.pot.GetComponent<MeshRenderer>(); m.pot.transform.SetParent(m.transform); m.potLife = m.pot.GetComponent<Living>(); m.pot.SetActive(false); m.cam = Camera.main.transform; m.aura = new Sheet("Aura", m.transform); m.scarf = new Sheet("Scarf", m.transform); m.slash = new Sheet("Slash", m.transform); m.grace = new Grace(m.transform) { Room = m.Gap }; return m;
@@ -142,9 +142,9 @@ public class Magic : MonoBehaviour
         float vx = (now.x - was.x) / dt; if (Mathf.Abs(now.x - was.x) > .3f) return carry != null; bool real = By.tracked;
         if (carry == null && real)
         {
-            bool flat = curl < .34f && !By.Tucked && Mathf.Max(Mathf.Max(By.curl[1], By.curl[2]), Mathf.Max(By.curl[3], By.curl[4])) < .48f; bends = flat ? 0 : bends + dt; if (bends > .1f || air.Count < 2) { from = side = 0; rested = 0; return false; } float a = 9, b = -9; foreach (var m in air) { a = Mathf.Min(a, m.seat.x); b = Mathf.Max(b, m.seat.x); }
-            int at = now.x < a - .02f ? -1 : now.x > b + .02f ? 1 : 0; if (at != side || at == 0) { side = at; rested = 0; } if (at != 0 && (By.speed - player.Drift).magnitude < .4f && (rested += dt) > .12f) { from = at; fromAt = Time.time; }
-            if (from == 0 || Time.time > fromAt + .9f) return false; dir = -from; if (vx * dir < .35f || (now.x - (dir > 0 ? a : b)) * dir < 0) return false; Mote first = null; foreach (var m in air) if (first == null || m.seat.x * dir < first.seat.x * dir) first = m; if (Mathf.Abs(first.seat.y - .10f - now.y) > .45f) return false;
+            float a = 9, b = -9; foreach (var m in air) { a = Mathf.Min(a, m.seat.x); b = Mathf.Max(b, m.seat.x); } float most = Mathf.Max(Mathf.Max(By.curl[1], By.curl[2]), Mathf.Max(By.curl[3], By.curl[4])), palms = Vector3.Dot(By.Facing, Facing * Vector3.right); bool leads = Mathf.Abs(palms) > .4f, flat = leads ? curl < .52f && most < .74f : curl < .36f && !By.Tucked && most < .52f; bends = flat ? 0 : bends + dt; if (bends > .2f || air.Count < 2) { from = side = 0; rested = 0; return false; }
+            int at = leads ? now.x < a + .02f ? -1 : now.x > b - .02f ? 1 : 0 : now.x < a - .02f ? -1 : now.x > b + .02f ? 1 : 0; if (at != side || at == 0) { side = at; rested = 0; } if (at != 0 && (leads || (By.speed - player.Drift).magnitude < .4f && (rested += dt) > .12f)) { from = at; fromAt = Time.time; }
+            if (from == 0 || Time.time > fromAt + .9f) return false; dir = -from; if (vx * dir < (leads ? .22f : .35f) || (now.x - (dir > 0 ? a : b)) * dir < 0) return false; Mote first = null; foreach (var m in air) if (first == null || m.seat.x * dir < first.seat.x * dir) first = m; if (Mathf.Abs(first.seat.y - .10f - now.y) > .55f) return false;
             carry = first; lastSeat = first.seat; carryFor = slowFor = 0; begunAt = now.x; from = 0; Say("push", first.at, first.count);
         }
         else if (carry == null)
@@ -152,8 +152,8 @@ public class Magic : MonoBehaviour
             dir = 1; if (vx < Tuning.SwipeFast || curl > .62f || air.Count < 2) return false; Mote hit = null; foreach (var m in air) if (m.seat.x > was.x + .02f && m.seat.x < now.x + Lead + .02f && Mathf.Abs(m.seat.y - .10f - now.y) < Reach && (hit == null || m.seat.x < hit.seat.x)) hit = m;
             if (hit == null || Next(hit) == null) return false; carry = hit; lastSeat = hit.seat; carryFor = slowFor = 0; Say("push", hit.at, hit.count);
         }
-        float v = vx * dir, mine = carry.seat.x * dir; carryFor += dt; left = 14; waits = 0; slowFor = v < .2f ? slowFor + dt : 0; float goal = Mathf.Max(mine, real && (now.x - begunAt) * dir > .10f ? 9 : now.x * dir + (real ? .05f : Lead)); foreach (var m in air) if (m != carry && Next(m) == null) goal = Mathf.Min(goal, m.seat.x * dir); carry.seat.x = Mathf.Lerp(mine, goal, 1 - Mathf.Exp(-dt * 34)) * dir;
-        for (Mote n; (n = Next(carry)) != null && (n.seat.x - carry.seat.x) * dir < .055f;) Join(carry, n);
+        float v = vx * dir, mine = carry.seat.x * dir; carryFor += dt; left = 14; waits = 0; slowFor = v < .2f ? slowFor + dt : 0; float goal = Mathf.Max(mine, real && (now.x - begunAt) * dir > .06f ? 9 : now.x * dir + (real ? .05f : Lead)); foreach (var m in air) if (m != carry && Next(m) == null) goal = Mathf.Min(goal, m.seat.x * dir); float to = Mathf.Lerp(mine, goal, 1 - Mathf.Exp(-dt * 34));
+        for (Mote n; (n = Next(carry)) != null && n.seat.x * dir - to < .055f;) Join(carry, n); carry.seat.x = to * dir;
         if (Next(carry) != null && slowFor < .16f && v > -.3f) return true; carry.seat = lastSeat; if (air.Count == 1 && carry.count > 1) { rite = Rite; Say("hush", carry.at, carry.count); } carry = null; quiet = .3f; cupped = 0; dir = 1; return true;
     }
     void Join(Mote a, Mote b)

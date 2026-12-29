@@ -73,6 +73,7 @@ MonoBehaviour:
   shadeMat: {fileID: 2100000, guid: 1de766dc3b00dfc4da089743f4a7c931, type: 2}
   smeltMat: {fileID: 2100000, guid: b833862bbb0f8914d8cb89aa727940af, type: 2}
   lettersMat: {fileID: 2100000, guid: 14a8123c0af3f3442831960ca003eef9, type: 2}
+  gaugeMat: {fileID: 2100000, guid: ac97a127117062a47ad970040890197b, type: 2}
   fontBig: {fileID: 11400000, guid: 5f134c6b4f613ac4c831a38d6717c846, type: 2}
   fontSmall: {fileID: 11400000, guid: cd90781d4027f9347a5fc8907235e228, type: 2}
   gauntlet: {fileID: 919132149155446097, guid: 90f11cd27c49e50419d8b419bd72720b, type: 3}

@@ -19,6 +19,7 @@ public class Sword : MonoBehaviour
     {
         if (Data == null) return true; if (part >= 0) return Data.lines[part].sharp; float y = Mathf.Lerp(hilt.y, tip.y, f), best = 9; bool sharp = true; foreach (var (a, b, thin) in Data.lines) { float d = Mathf.Max(a.y - y, y - b.y, 0); if (d < best) { best = d; sharp = thin; } } return sharp;
     }
+    public bool Dull { get; private set; }
     public bool Extra => part >= 0;
     public float Bite => Data == null ? might : might * Mathf.Clamp(Data.Average(m => m.hard) * Mathf.Lerp(.8f, 1.2f, Data.thinness) * Mathf.Pow(Heft, .25f) * (Game.Now && Game.Now.flow ? Game.Now.flow.Power : 1), .6f, 3.2f);
     public float Heft => Body ? Body.mass / 1.24f : 1;
@@ -222,7 +223,7 @@ public class Sword : MonoBehaviour
         Hit Try(Vector3 h0, Vector3 t0, Vector3 h1, Vector3 t1) { for (int i = Hittable.All.Count - 1; i >= 0; i--) { what = Hittable.All[i]; var got = what.Strike(h0, t0, h1, t1, edge, Time.fixedDeltaTime, this); if (got != Hit.None) return got; } return Hit.None; }
         if (Thrown && hit == Hit.Bash && what.Way.magnitude < Hittable.MinSpeed) return; if (hit == Hit.Clang && !Thrown && Time.time < rang + .15f) { if (Vector3.Dot(what.Way, away) < 0) Meet(hit, what, true); return; }
         bool stuck = hit is Hit.Bash or Hit.Gash or Hit.Stab, pierces = hit == Hit.Stab, fresh = hit != Hit.None && (!(inside && stuck) || pierces && !pierced); inside = stuck; pierced = pierces; if (fresh && stuck && !pierces) { fresh = Time.time > stopped + .3f; stopped = Time.time; }
-        if (!fresh) return; if (hit == Hit.Clang) { rang = Time.time; away = what.Way.normalized * -1; } Meet(hit, what, false); Struck?.Invoke(hit, what.Where, what.Way); Wear(what.Hard * hit switch { Hit.Clang => Tuning.WearClang, Hit.Gash or Hit.Stab => Tuning.WearGash, Hit.Bash => Tuning.WearBash, _ => Tuning.WearCut }); if (what is not Spell && (hit == Hit.Clang || hit == Hit.Bash && what.Hard >= Tuning.Bone || hit == Hit.Gash && what.Hard >= Tuning.Plate)) Strain();
+        if (!fresh) return; if (hit == Hit.Clang) { rang = Time.time; away = what.Way.normalized * -1; } Meet(hit, what, false); Dull = what is Enemy { Carved: true }; Struck?.Invoke(hit, what.Where, what.Way); if (Dull) return; Wear(what.Hard * hit switch { Hit.Clang => Tuning.WearClang, Hit.Gash or Hit.Stab => Tuning.WearGash, Hit.Bash => Tuning.WearBash, _ => Tuning.WearCut }); if (what is not Spell && (hit == Hit.Clang || hit == Hit.Bash && what.Hard >= Tuning.Bone || hit == Hit.Gash && what.Hard >= Tuning.Plate)) Strain();
     }
 
     void LateUpdate()

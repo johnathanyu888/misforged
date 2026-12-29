@@ -18,7 +18,7 @@ public class Words : MonoBehaviour
         new() { top = new(1, .88f, .56f), low = new(.66f, .42f, .17f), enter = 1.1f, gap = .03f, leave = 1.0f, spread = .55f, big = true }
     };
     TextMeshPro text; Style style; Color top, low; float born, gone = -1, life = -1; Vector3[] rest, now; Color32[] dyes; string said = ""; bool still, floats; Vector3 up0; static readonly Material[] mats = new Material[2]; static Words lastPop; static float popped = -9;
-    public string Said { get => said; set { if (said == value && gone < 0) return; said = value; text.text = value; text.ForceMeshUpdate(); var m = text.textInfo.meshInfo[0]; int n = m.vertexCount; if (rest == null || rest.Length < m.vertices.Length) { rest = new Vector3[m.vertices.Length]; now = new Vector3[m.vertices.Length]; dyes = new Color32[m.vertices.Length]; } System.Array.Clear(now, 0, now.Length); System.Array.Copy(m.vertices, rest, n); gone = -1; born = Clock; Move(); } }
+    public string Said { get => said; set { if (said == value && gone < 0) return; said = value; text.text = value; text.ForceMeshUpdate(true); var m = text.textInfo.meshInfo[0]; int n = m.vertexCount; if (rest == null || rest.Length < m.vertices.Length) { rest = new Vector3[m.vertices.Length]; now = new Vector3[m.vertices.Length]; dyes = new Color32[m.vertices.Length]; } System.Array.Clear(now, 0, now.Length); System.Array.Copy(m.vertices, rest, n); gone = -1; born = Clock; Move(); } }
     public bool Leaving => gone >= 0; public bool Done => gone >= 0 && Clock - gone > Looks[(int)style].leave;
 
     public static Words Make(Transform on, Vector3 at, float em, Style style = Style.Plain, float wide = 9)

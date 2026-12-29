@@ -109,5 +109,5 @@ half3 Arcane(float3 w, half up)
     return c;
 }
 half3 Unband(half3 c, float2 p) { return c + (frac(52.9829189 * frac(dot(p, float2(0.06711056, 0.00583715)))) - 0.5) * (2 * sqrt(max(c, 0.0001)) + 0.02) / 255; }
-half3 Dusk(half3 a, half wake) { return lerp(a, dot(a, half3(0.3, 0.6, 0.1)) * half3(0.44, 0.86, 0.88), 0.62 * (1 - wake)); }
+half3 Dusk(half3 a, half wake) { return lerp(a, dot(a, half3(0.3, 0.6, 0.1)) * half3(0.36, 0.86, 0.80), 0.42 * (1 - wake)); }
 #endif

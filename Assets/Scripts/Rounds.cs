@@ -31,13 +31,13 @@ public class Rounds : MonoBehaviour
         if (Fighting) return; Fighting = true; health = Full; arrived = 0; coming.Clear(); turns.Clear();
         if (round <= Last) { foreach (var w in Lists[round].Split(' ')) coming.Enqueue((w, 1)); champion = round is > 1 and < Last ? coming.Count - 1 : -1; }
         else { var all = new[] { "Skeleton", "Goblin", "Bandit", "HauntedArmor", "Knight", "Wizard" }; int n = Mathf.Min(6 + round - Last, 16); for (int i = 0; i < n; i++) coming.Enqueue((all[Random.Range(0, all.Length)], Random.Range(.94f, 1 + Mathf.Min(.15f, (round - Last) * .02f)))); if (round % 5 == 0) coming.Enqueue(("Dragon", 1)); champion = n - 1; }
-        next = 1.2f; Began?.Invoke(round);
+        total = coming.Count; next = 1.2f; Began?.Invoke(round);
     }
 
     void Update()
     {
         Alive.RemoveAll(e => !e || !e.Alive); if (over > 0 && (over -= Time.deltaTime) <= 0) { Reset(); Rose?.Invoke(); }
-        if (!Fighting) return; if (Time.time > hurtAt + 5) health = Mathf.Min(Full, health + Time.deltaTime * .12f);
+        if (health > 0 && Time.time > hurtAt + (Fighting ? 5 : 2)) health = Mathf.Min(Full, health + Time.deltaTime * (Fighting ? .12f : 1)); if (!Fighting) return;
         next -= Time.deltaTime; int room = arrived == 0 ? 1 : round == 1 ? 2 : round <= 3 ? 3 : AtOnce;
         if (coming.Count > 0 && next <= 0 && Alive.Count < room) { var (who, grown) = coming.Dequeue(); int mine = arrived; var came = Send(who, mine == champion ? grown * 1.12f : grown, arrived++ % 2); if (came && mine == champion) came.Crown(Marks[round % Marks.Length]); next = Pace; }
         if (coming.Count == 0 && Alive.Count == 0 && !game.Dragon) { Fighting = false; int done = round++; Won?.Invoke(done); }
@@ -49,6 +49,8 @@ public class Rounds : MonoBehaviour
         var e = Enemy.Make(game.Foe(who), who, game.hot, player, this, p, grown); e.Fell += Fell; Alive.Add(e); Came?.Invoke(e); return e;
     }
     public Enemy Send(string who, float grown, Vector3[] path) { var e = Enemy.Make(game.Foe(who), who, game.hot, player, this, path, grown); e.Fell += Fell; Alive.Add(e); Came?.Invoke(e); return e; }
+    int total; public int Left => coming.Count + Alive.Count; public float Unbeaten => total > 0 ? Mathf.Clamp01(Left / (float)total) : 1;
+    public Vector3 HurtFrom { get; private set; }
     public string gift;
     void Fell(Enemy e)
     {
@@ -67,7 +69,7 @@ public class Rounds : MonoBehaviour
 
     public void Hurt(float much, Vector3 at, Vector3 way)
     { if (Pad.Emulator) much *= .5f;
-        if (health <= 0 || Time.time < hurtAt + .4f) return; hurtAt = Time.time; if (!Fighting) much = Mathf.Min(much, Mathf.Max(0, health - Full * .5f)); health -= much; Wounded?.Invoke(much); Effects.Now?.Burst(at, new(2.2f, .35f, .2f), 10, 1.2f, .006f, 0);
+        if (health <= 0 || Time.time < hurtAt + .4f) return; hurtAt = Time.time; HurtFrom = -way; if (!Fighting) much = Mathf.Min(much, Mathf.Max(0, health - Full * .5f)); health -= much; Wounded?.Invoke(much); Effects.Now?.Burst(at, new(2.2f, .35f, .2f), 10, 1.2f, .006f, 0);
         if (health <= 0 && Fighting) { Fighting = false; coming.Clear(); over = 3.2f; Lost?.Invoke(); }
     }
     public void Jump(int n) { Fighting = false; coming.Clear(); over = 0; Reset(); foreach (var s in Spell.Flying.ToArray()) Destroy(s.gameObject); round = n; }

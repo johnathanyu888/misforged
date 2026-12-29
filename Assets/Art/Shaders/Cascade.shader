@@ -36,7 +36,7 @@ Shader "Misforged/Cascade"
                     c = lerp(half3(0.01, 0.13, 0.15), half3(0.02, 0.34, 0.44), deep) * lerp(1, 0.75, wake) + half3(0.10, 0.85, 0.95) * net * (0.12 + 0.55 * exp(-hr * 0.7)) ; c = lerp(c, SkyBase(half3(rr.x, abs(rr.y), rr.z), _MfWake.x) * 1.6, fr); c += pow(saturate(dot(rr, MOON)), 220) * moonC * 3.5;
                     half foam = smoothstep(0.55, 0.85, n.r * 0.6 + m.g * 0.55 + exp(-hr * 2.2) * 0.55) * exp(-hr * 0.9) + smoothstep(0.90, 0.99, r + (n.g - 0.5) * 0.16) * smoothstep(0.42, 0.62, m.r) * 0.5; c += foam * half3(0.55, 0.85, 0.92) * 0.8; a = lerp(0.80, 1, fr) * smoothstep(1.0, 0.965, r + (n.r - 0.5) * 0.05); c = lerp(c, i.fog.rgb, i.fog.a);
                 }
-                else { half n = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, i.uv.xy * 0.22 + float2(i.uv.w + t * 0.018, -t * 0.045)).r; float2 q = i.uv.xy * 2 - 1; half r = saturate(1 - dot(q, q)); a = 0; c = i.c.rgb * i.c.a * r * r * (0.35 + n); return half4(Finish(c), 0); }
+                else { half n = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, i.uv.xy * 0.22 + float2(i.uv.w + t * 0.018, -t * 0.045)).r; float2 q = i.uv.xy * 2 - 1; half r = saturate(1 - dot(q, q)); a = 0; c = i.c.rgb * i.c.a * r * r * (0.35 + n) * 1.5; return half4(Finish(c), 0); }
                 return half4(Unband(Finish(c), i.p.xy) * a, a);
             }
             ENDHLSL

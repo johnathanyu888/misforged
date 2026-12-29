@@ -78,12 +78,12 @@ public class Guide : MonoBehaviour
     Cue Hot(Goal goal, string grab)
     {
         var d = forge.made; bool rings = d.rings is { Length: > 0 }; if (goal == Goal.Crystal && d.crystal < 0) { if (Held(Crystal_)) return On("Push the crystal into the glowing blade", "Point at the glowing blade with the crystal", forge.blank, "drop"); if (Best(Crystal_, null) is { } c) return On("Take the crystal in your free hand", $"Press {grab} on the crystal", c); }
-        if (goal == Goal.Improve && rings && d.thisHeat < 5) return Say("Lay it on the table to hammer it", "Point at the table and let it go", "drop", Bench(0, 0)); bool carried = forge.blank.by != null || forge.blank.on && forge.blank.on.by != null;
+        bool carried = forge.blank.by != null || forge.blank.on && forge.blank.on.by != null;
         return carried ? Say("Push the whole blade under the water", "Point at the barrel and hold there until the blade is cold", "dip", Barrel) : On(rings ? "Pick it up" : "Lift it with the tongs", $"Press {grab} on it", forge.blank);
     }
     Cue Bond(Goal goal, string grab)
     {
-        var f = forge; if (goal == Goal.Stone && !f.handle && !f.Clamped) f.Spare(); if (player.Armed) return Free();
+        var f = forge; if (!f.handle && !f.Clamped && !Held(Wood_)) f.Spare(); if (player.Armed) return Free();
         if (f.handle && !f.Guarded)
         {
             if (f.blank.by != null) return Say("Put the blade down for now. The handle needs a crossguard first", $"Press {grab} to put the blade down. The handle needs a crossguard first", "", Ahead); if (f.handle.by == null) return On("Pick up the handle", $"Press {grab} on the handle", f.handle);

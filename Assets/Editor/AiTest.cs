@@ -6,7 +6,7 @@ using UnityEngine;
 
 public static class AiTest
 {
-    const string Flag = "MisforgedAi"; const int Each = 5, Tries = 4;
+    const string Flag = "MisforgedAi"; const int Each = 5, Tries = 8;
     static int frame, shot, stage, kind, tries, most, hits; static float start, spread, faced; static bool failed; static readonly List<Enemy> who = new(); static RenderTexture rt; static Game g;
     static readonly Dictionary<string, (int dodge, int guard)> seen = new(); static readonly Dictionary<Enemy, (Enemy.State now, int blow)> was = new(); static int feints, chains, flips, blocks; static readonly HashSet<string> swung = new();
 

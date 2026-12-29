@@ -41,7 +41,7 @@ public class Duo : MonoBehaviour
         if (!magic.Body(out int a, out int na, out var pa, out float ra) || !magic.other.Body(out int b, out int nb, out var pb, out float rb)) { if (Lap > 0) Part(); return; }
         var gap = pb - pa; float d = gap.magnitude, lap = 1 - d / (ra + rb); if (lap <= -.35f) { if (Lap > 0) Part(); return; } Lap = Mathf.Max(.001f, lap); var axis = d > .002f ? gap / d : cam.right; var on = pa + axis * Mathf.Clamp(d * .5f + (ra * ra - rb * rb) / Mathf.Max(.01f, 2 * d), 0, d);
         Join(pa, pb, axis, on, ra, rb, a, b, lap); if (lap > 0) React(a, b, on, axis, Mathf.Sqrt(Mathf.Max(.0001f, ra * ra - d * d * .25f)), lap, dt);
-        touch = lap > .65f ? touch + dt : 0; if (touch < .10f) return; var hand = magic.Full || magic.other.Full; Part(); int mixed = a | b, n = Mathf.Min(na + nb, 8); var at = (pa + pb) / 2; magic.Say("join", at, n, mixed); magic.Strike(mixed, at, 1.1f); Effects.Now?.Break(mixed, at, Vector3.up * .4f, 34, 1.7f, .12f); Effects.Now?.Halo(mixed, at, (cam.position - at).normalized, 1.6f);
+        touch = lap > .42f ? touch + dt : 0; if (touch < .08f) return; var hand = magic.Full || magic.other.Full; Part(); int mixed = a | b, n = Mathf.Min(na + nb, 8); var at = (pa + pb) / 2; magic.Say("join", at, n, mixed); magic.Strike(mixed, at, 1.1f); Effects.Now?.Break(mixed, at, Vector3.up * .4f, 34, 1.7f, .12f); Effects.Now?.Halo(mixed, at, (cam.position - at).normalized, 1.6f);
         if (hand || Sign(l) == 0 || Sign(r) == 0) { magic.Hush(); magic.other.Hush(); magic.Give(mixed, n, at); return; } signL = Sign(l); signR = Sign(r); sumOf = n; Begin(mixed, l, r); mid = at;
     }
     void Join(Vector3 pa, Vector3 pb, Vector3 axis, Vector3 on, float ra, float rb, int a, int b, float lap)

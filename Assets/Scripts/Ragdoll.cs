@@ -4,7 +4,7 @@ using UnityEngine;
 public class Ragdoll : MonoBehaviour
 {
     public const int Layer = 9, Most = 3;
-    static int busy; public static bool Free => busy < Most; static readonly List<Ragdoll> all = new();
+    static int busy; public static bool Free => busy < Most; public static bool Crowded => busy >= Most - 1; static readonly List<Ragdoll> all = new();
     public static void Room() { if (Free) return; Ragdoll old = null; foreach (var d in all) if (!d.alive && !d.kept && !d.Settled && d.age > 1.2f && (!old || d.age > old.age)) old = d; if (old) old.Settled = true; }
     public bool alive, kept; public bool Calm => still > .3f; public Vector3 Speed => core != null && core.b ? core.b.linearVelocity : Vector3.zero;
     class Part { public Transform t; public Rigidbody b; public ConfigurableJoint j; public float force, now; public bool low; }

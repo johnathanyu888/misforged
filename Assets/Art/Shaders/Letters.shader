@@ -1,9 +1,9 @@
 Shader "Misforged/Letters"
 {
-    Properties { _MainTex ("Letters", 2D) = "white" {} _GradientScale ("Spread", Float) = 10 _TextureWidth ("Width", Float) = 1024 _TextureHeight ("Height", Float) = 1024 _Rim ("Outline", Color) = (.03,.02,.02,1) _Wide ("Outline width", Range(0,.4)) = .16 _Bevel ("Bevel", Range(0,1)) = .55 _Glow ("Glow", Color) = (0,0,0,.55) _Fat ("Boldness", Range(0,.2)) = 0 }
+    Properties { [HideInInspector] _Test ("Depth test", Float) = 4 _MainTex ("Letters", 2D) = "white" {} _GradientScale ("Spread", Float) = 10 _TextureWidth ("Width", Float) = 1024 _TextureHeight ("Height", Float) = 1024 _Rim ("Outline", Color) = (.03,.02,.02,1) _Wide ("Outline width", Range(0,.4)) = .16 _Bevel ("Bevel", Range(0,1)) = .55 _Glow ("Glow", Color) = (0,0,0,.55) _Fat ("Boldness", Range(0,.2)) = 0 }
     SubShader
     {
-        Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent+20" "RenderType"="Transparent" } Blend One OneMinusSrcAlpha ZWrite Off Cull Off
+        Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent+20" "RenderType"="Transparent" } Blend One OneMinusSrcAlpha ZWrite Off ZTest [_Test] Cull Off
         Pass
         {
             HLSLPROGRAM

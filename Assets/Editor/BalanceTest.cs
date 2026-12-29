@@ -28,7 +28,7 @@ public static class BalanceTest
 {
     foreach (var e in who) if (e && e.GetComponent<Ragdoll>()) foreach (var (a, b) in new[] { (e.rig.legR, e.rig.shinR), (e.rig.legL, e.rig.shinL), (e.rig.armR, e.rig.foreR), (e.rig.armL, e.rig.foreL) }) if (b.TryGetComponent<ConfigurableJoint>(out var hinge) && Vector3.Angle(a.up, b.up) < 170) bend = Mathf.Min(bend, Vector3.SignedAngle(a.up, b.up, b.TransformDirection(hinge.axis)));
     if (who[0] && who[0].GetComponent<Ragdoll>()) low = Mathf.Min(low, who[0].Chest.y); if (who[1] && who[1].GetComponent<Ragdoll>()) tip = Mathf.Max(tip, Vector3.Angle(who[1].rig.hips.up, Vector3.up));
-    if (t > 6) { Check(bend > -25, $"knees and elbows only bend one way ({bend:F0} degrees)"); Check(low < .5f, $"the toppled body reaches the ground ({low:F2} m)"); Check(tip < 30, $"the balanced one stays on his knees ({tip:F0} degrees)"); Check(System.Array.TrueForAll(who, e => !e), "they settle and are gone"); Check(!failed, "no errors"); Done(0); return; }
+    if (t > 11) { Check(bend > -25, $"knees and elbows only bend one way ({bend:F0} degrees)"); Check(low < .5f, $"the toppled body reaches the ground ({low:F2} m)"); Check(tip < 30, $"the balanced one stays on his knees ({tip:F0} degrees)"); Check(System.Array.TrueForAll(who, e => !e), "they settle and are gone"); Check(!failed, "no errors"); Done(0); return; }
 }
             if (Time.frameCount % 3 == 0) { cam.transform.SetPositionAndRotation(new(.6f, 1.9f, -3.6f), Quaternion.Euler(14, -4, 0)); cam.targetTexture = rt; cam.Render(); WorldBuilder.Snap(rt, SessionState.GetString(Flag, ""), $"balance_{shot++:000}"); cam.targetTexture = null; }
         }

@@ -70,13 +70,20 @@ public class Stance
     }
     public Vector3 Front => chest.rotation * Quaternion.Inverse(restC) * Vector3.forward; (Vector3 p, Quaternion q)[] laid;
     public void Keep() => laid = all.Select(t => (t.position, t.rotation)).ToArray();
-    public void Lay() { for (int i = 0; i < all.Length; i++) all[i].SetPositionAndRotation(laid[i].p, laid[i].q); for (int i = 0; i < all.Length; i++) laid[i] = (all[i].localPosition, all[i].localRotation); }
+    public void Lay() { for (int i = 0; i < all.Length; i++) all[i].SetPositionAndRotation(laid[i].p, laid[i].q); for (int i = 0; i < all.Length; i++) laid[i] = (all[i].localPosition, all[i].localRotation); round = new Quaternion[all.Length]; }
     public void Clear(float floor)
     {
         float k = size * root.lossyScale.y, need = 0; void Low(Transform t, float r) => need = Mathf.Max(need, floor + r * k - t.position.y); Low(hips, .12f); Low(chest, .13f); Low(head, .10f); Low(shinR, .075f); Low(shinL, .075f); Low(handR, .05f); Low(handL, .05f); if (need > 0) hips.position += Vector3.up * need;
         if (!robe) foreach (var (a, b, c) in new[] { (legR, shinR, footR), (legL, shinL, footL) }) { var q = c.rotation * Sole(c); float toe = (q * new Vector3(0, -ankle, .18f)).y, heel = (q * new Vector3(0, -ankle, -.07f)).y, low = floor + .004f - c.position.y - Mathf.Min(toe, heel) * k; if (low <= 0) continue; var was = c.rotation; Bend(a, b, c, c.position + Vector3.up * low, b.position - a.position + root.forward * .05f); c.rotation = was; }
     }
-    public void Melt(float k) { if (k <= 0 || laid == null) return; for (int i = 0; i < all.Length; i++) { all[i].localPosition = Vector3.Lerp(all[i].localPosition, laid[i].p, k); all[i].localRotation = Quaternion.Slerp(all[i].localRotation, laid[i].q, k); } }
+    public void Melt(float k) { if (k <= 0 || laid == null) return; for (int i = 0; i < all.Length; i++) { all[i].localPosition = Vector3.Lerp(all[i].localPosition, laid[i].p, k); all[i].localRotation *= Onward(i, Quaternion.Inverse(all[i].localRotation) * laid[i].q, k); } }
+    public float Astray { get { float far = 0; if (laid != null) for (int i = 0; i < all.Length; i++) far = Mathf.Max(far, Quaternion.Angle(all[i].localRotation, laid[i].q)); return far; } }
+    Quaternion[] round;
+    Quaternion Onward(int i, Quaternion d, float k)
+    {
+        if (round == null || round.Length != all.Length) round = new Quaternion[all.Length]; float same = Quaternion.Dot(round[i], d); if (same < 0 || same == 0 && d.w < 0) d = new(-d.x, -d.y, -d.z, -d.w); round[i] = d;
+        float half = Mathf.Acos(Mathf.Clamp(d.w, -1, 1)), sin = Mathf.Sin(half); if (sin < 1e-3f) return Quaternion.Slerp(Quaternion.identity, d, k); float s = Mathf.Sin(half * k) / sin; return new(d.x * s, d.y * s, d.z * s, Mathf.Cos(half * k));
+    }
 
     public Vector3 Speed(Transform t, out Vector3 spin)
     {
